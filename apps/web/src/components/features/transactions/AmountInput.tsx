@@ -10,24 +10,23 @@ interface AmountInputProps {
   onChange: (value: number) => void;
 }
 
+const formatCurrency = (cents: number) => {
+  return (cents / 100).toLocaleString("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
 export function AmountInput({ type, value, onChange }: AmountInputProps) {
-  const [displayValue, setDisplayValue] = useState("");
+  const [displayValue, setDisplayValue] = useState(() =>
+    value === 0 ? "" : formatCurrency(value)
+  );
 
-  // Formata o valor para exibicao
+  // Formata o valor para exibicao quando value muda externamente
   useEffect(() => {
-    if (value === 0) {
-      setDisplayValue("");
-    } else {
-      setDisplayValue(formatCurrency(value));
-    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync display with controlled value
+    setDisplayValue(value === 0 ? "" : formatCurrency(value));
   }, [value]);
-
-  const formatCurrency = (cents: number) => {
-    return (cents / 100).toLocaleString("pt-BR", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value.replace(/\D/g, "");

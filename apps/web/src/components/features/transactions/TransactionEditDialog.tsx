@@ -38,6 +38,7 @@ export function TransactionEditDialog({
 
   useEffect(() => {
     if (transaction) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset form when dialog opens with new transaction
       setAmount(transaction.amount);
       setCategoryId(transaction.categoryId);
       setDescription(transaction.description || "");
