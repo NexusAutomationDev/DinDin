@@ -20,9 +20,9 @@
     "build:api": "dotenv -- turbo build --filter=@dindin/api",
     "lint": "turbo lint",
     "clean": "turbo clean && rm -rf node_modules",
-    "db:generate": "dotenv -- pnpm --filter @dindin/api prisma:generate",
-    "db:push": "dotenv -- pnpm --filter @dindin/api prisma:push",
-    "db:seed": "dotenv -- pnpm --filter @dindin/api prisma:seed"
+    "db:generate": "dotenv -- turbo db:generate --filter=@dindin/api",
+    "db:push": "dotenv -- turbo db:push --filter=@dindin/api",
+    "db:seed": "dotenv -- turbo db:seed --filter=@dindin/api"
   },
   "devDependencies": {
     "dotenv-cli": "^11.0.0",
