@@ -6,7 +6,7 @@ RUN corepack enable && corepack prepare pnpm@10.26.2 --activate
 WORKDIR /app
 
 # Copy workspace files
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY .npmrc pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY packages ./packages
 COPY apps/api ./apps/api
 
@@ -30,6 +30,7 @@ ENV NODE_ENV=production
 
 # Copy workspace structure to preserve pnpm symlink resolution
 COPY --from=builder /app/package.json ./
+COPY --from=builder /app/pnpm-lock.yaml ./
 COPY --from=builder /app/pnpm-workspace.yaml ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages ./packages
