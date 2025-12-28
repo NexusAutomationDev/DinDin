@@ -1,0 +1,169 @@
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { PrismaService, TransactionType as PrismaTransactionType, Prisma } from "../prisma";
+import { UsersService } from "../users";
+import {
+  CreateTransactionDto,
+  UpdateTransactionDto,
+  QueryTransactionsDto,
+} from "./dto";
+import { Transaction, TransactionType } from "@dindin/shared";
+
+@Injectable()
+export class TransactionsService {
+  constructor(
+    private prisma: PrismaService,
+    private usersService: UsersService
+  ) {}
+
+  async findAll(userId: string, query: QueryTransactionsDto) {
+    const page = parseInt(query.page || "1", 10);
+    const limit = parseInt(query.limit || "20", 10);
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.TransactionWhereInput = { userId };
+
+    if (query.startDate) {
+      where.date = { ...where.date as object, gte: new Date(query.startDate) };
+    }
+
+    if (query.endDate) {
+      where.date = { ...where.date as object, lte: new Date(query.endDate) };
+    }
+
+    if (query.type) {
+      where.type = query.type as PrismaTransactionType;
+    }
+
+    if (query.categoryId) {
+      where.categoryId = query.categoryId;
+    }
+
+    const [transactions, total] = await Promise.all([
+      this.prisma.transaction.findMany({
+        where,
+        include: { category: true },
+        orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+        skip,
+        take: limit,
+      }),
+      this.prisma.transaction.count({ where }),
+    ]);
+
+    return {
+      data: transactions.map(this.buildTransactionResponse),
+      total,
+      page,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
+  async findById(userId: string, id: string) {
+    const transaction = await this.prisma.transaction.findFirst({
+      where: { id, userId },
+      include: { category: true },
+    });
+
+    if (!transaction) {
+      throw new NotFoundException("Transacao nao encontrada");
+    }
+
+    return this.buildTransactionResponse(transaction);
+  }
+
+  async create(userId: string, dto: CreateTransactionDto) {
+    const date = dto.date ? new Date(dto.date) : new Date();
+
+    const transaction = await this.prisma.transaction.create({
+      data: {
+        type: dto.type as PrismaTransactionType,
+        amount: dto.amount,
+        description: dto.description,
+        categoryId: dto.categoryId,
+        date,
+        userId,
+      },
+      include: { category: true },
+    });
+
+    // Update user streak
+    await this.usersService.updateStreak(userId);
+
+    return this.buildTransactionResponse(transaction);
+  }
+
+  async update(userId: string, id: string, dto: UpdateTransactionDto) {
+    const existing = await this.prisma.transaction.findFirst({
+      where: { id, userId },
+    });
+
+    if (!existing) {
+      throw new NotFoundException("Transacao nao encontrada");
+    }
+
+    const updateData: Prisma.TransactionUpdateInput = {};
+
+    if (dto.type) updateData.type = dto.type as PrismaTransactionType;
+    if (dto.amount) updateData.amount = dto.amount;
+    if (dto.description) updateData.description = dto.description;
+    if (dto.categoryId) updateData.category = { connect: { id: dto.categoryId } };
+    if (dto.date) updateData.date = new Date(dto.date);
+
+    const transaction = await this.prisma.transaction.update({
+      where: { id },
+      data: updateData,
+      include: { category: true },
+    });
+
+    return this.buildTransactionResponse(transaction);
+  }
+
+  async delete(userId: string, id: string) {
+    const existing = await this.prisma.transaction.findFirst({
+      where: { id, userId },
+    });
+
+    if (!existing) {
+      throw new NotFoundException("Transacao nao encontrada");
+    }
+
+    await this.prisma.transaction.delete({
+      where: { id },
+    });
+
+    return { success: true };
+  }
+
+  private buildTransactionResponse(transaction: {
+    id: string;
+    type: PrismaTransactionType;
+    amount: number;
+    description: string;
+    categoryId: string;
+    category: {
+      id: string;
+      name: string;
+      emoji: string;
+      color: string;
+      type: PrismaTransactionType;
+    };
+    date: Date;
+    createdAt: Date;
+  }): Transaction {
+    return {
+      id: transaction.id,
+      type: transaction.type as TransactionType,
+      amount: transaction.amount,
+      description: transaction.description,
+      categoryId: transaction.categoryId,
+      category: {
+        id: transaction.category.id,
+        name: transaction.category.name,
+        emoji: transaction.category.emoji,
+        color: transaction.category.color,
+        type: transaction.category.type as TransactionType,
+      },
+      date: transaction.date.toISOString().split("T")[0],
+      createdAt: transaction.createdAt,
+    };
+  }
+}

@@ -1,19 +1,35 @@
 {
   "name": "dindin",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "packageManager": "pnpm@10.26.2",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "bcrypt",
+      "prisma",
+      "@prisma/engines",
+      "@nestjs/core"
+    ]
+  },
   "scripts": {
-    "dev": "turbo dev",
-    "dev:web": "turbo dev --filter=@dindin/web",
-    "dev:api": "turbo dev --filter=@dindin/api",
-    "build": "turbo build",
-    "build:web": "turbo build --filter=@dindin/web",
-    "build:api": "turbo build --filter=@dindin/api",
+    "dev": "dotenv -- turbo dev",
+    "dev:web": "dotenv -- turbo dev --filter=@dindin/web",
+    "dev:api": "dotenv -- turbo dev --filter=@dindin/api",
+    "build": "dotenv -- turbo build",
+    "build:web": "dotenv -- turbo build --filter=@dindin/web",
+    "build:api": "dotenv -- turbo build --filter=@dindin/api",
     "lint": "turbo lint",
-    "clean": "turbo clean && rm -rf node_modules"
+    "clean": "turbo clean && rm -rf node_modules",
+    "db:generate": "dotenv -- turbo db:generate --filter=@dindin/api",
+    "db:push": "dotenv -- turbo db:push --filter=@dindin/api",
+    "db:seed": "dotenv -- turbo db:seed --filter=@dindin/api",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:build": "docker compose build",
+    "docker:logs": "docker compose logs -f"
   },
   "devDependencies": {
+    "dotenv-cli": "^11.0.0",
     "turbo": "^2.7.2"
   }
 }

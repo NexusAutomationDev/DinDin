@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// === USER ===
+model User {
+  id                   String    @id @default(uuid())
+  email                String?   // DEPRECATED: sera removido apos migracao
+  emailHash            String?   @unique // Hash do email para buscas
+  emailEncrypted       String?   // Email criptografado com AES-256
+  password             String?   // Hash bcrypt (opcional para OAuth)
+  name                 String
+  avatarUrl            String?   // URL da foto do OAuth
+  registrationProvider String    @default("email") // email, google, apple
+  streak               Int       @default(0)
+  longestStreak        Int       @default(0)
+  lastActiveDate       DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  accounts       Account[]
+  transactions   Transaction[]
+  goals          Goal[]
+  categories     Category[]
+  refreshTokens  RefreshToken[]
+
+  @@map("users")
+}
+
+// === OAUTH ACCOUNT ===
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String  // google, apple
+  providerAccountId String  // ID do usuario no provider
+  accessToken       String?
+  refreshToken      String?
+  expiresAt         Int?
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+// === REFRESH TOKEN ===
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+  @@map("refresh_tokens")
+}
+
+// === CATEGORY ===
+model Category {
+  id        String   @id @default(uuid())
+  name      String
+  emoji     String
+  color     String
+  type      CategoryType
+  isDefault Boolean  @default(false)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  transactions Transaction[]
+
+  @@map("categories")
+}
+
+enum CategoryType {
+  income
+  expense
+}
+
+// === TRANSACTION ===
+model Transaction {
+  id          String          @id @default(uuid())
+  type        TransactionType
+  amount      Int             // em centavos
+  description String
+  date        DateTime        @db.Date
+  categoryId  String
+  category    Category        @relation(fields: [categoryId], references: [id])
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime        @default(now())
+
+  @@index([userId, date])
+  @@index([userId, type])
+  @@map("transactions")
+}
+
+enum TransactionType {
+  income
+  expense
+}
+
+// === GOAL ===
+model Goal {
+  id            String   @id @default(uuid())
+  title         String
+  emoji         String
+  targetAmount  Int      // em centavos
+  currentAmount Int      @default(0)
+  deadline      DateTime @db.Date
+  type          GoalType
+  isCompleted   Boolean  @default(false)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+  @@map("goals")
+}
+
+enum GoalType {
+  weekly
+  monthly
+  event
+}

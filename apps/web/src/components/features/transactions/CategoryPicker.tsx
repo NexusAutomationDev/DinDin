@@ -1,7 +1,8 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { expenseCategories, incomeCategories } from "@/lib/mock";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useCategories } from "@/hooks";
 import type { TransactionType, Category } from "@dindin/shared";
 
 interface CategoryPickerProps {
@@ -11,7 +12,20 @@ interface CategoryPickerProps {
 }
 
 export function CategoryPicker({ type, selected, onSelect }: CategoryPickerProps) {
-  const categories = type === "expense" ? expenseCategories : incomeCategories;
+  const { data: categories = [], isLoading } = useCategories(type);
+
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-4 gap-2">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+          <div key={i} className="flex flex-col items-center gap-1 p-3">
+            <Skeleton className="h-8 w-8 rounded-full" />
+            <Skeleton className="h-3 w-12" />
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-4 gap-2">

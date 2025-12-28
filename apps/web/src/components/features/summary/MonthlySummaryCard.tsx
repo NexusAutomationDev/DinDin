@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { formatMoney } from "@/lib/mock";
+import { formatMoney } from "@/lib/format";
 import { ArrowUpCircle, ArrowDownCircle, Wallet } from "lucide-react";
 
 interface MonthlySummaryCardProps {

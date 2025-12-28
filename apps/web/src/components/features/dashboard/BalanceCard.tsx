@@ -1,12 +1,32 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { getTotalBalance, formatMoney } from "@/lib/mock";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useBalance } from "@/hooks";
+import { formatMoney } from "@/lib/format";
 import { TrendingUp, TrendingDown } from "lucide-react";
 
 export function BalanceCard() {
-  const balance = getTotalBalance();
+  const { data, isLoading } = useBalance();
+  const balance = data?.balance ?? 0;
   const isPositive = balance >= 0;
+
+  if (isLoading) {
+    return (
+      <Card className="bg-gradient-to-br from-zinc-900 to-zinc-800 text-white dark:from-zinc-800 dark:to-zinc-900">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <Skeleton className="h-4 w-20 bg-zinc-700" />
+              <Skeleton className="mt-2 h-8 w-32 bg-zinc-700" />
+            </div>
+            <Skeleton className="h-12 w-12 rounded-full bg-zinc-700" />
+          </div>
+          <Skeleton className="mt-4 h-4 w-48 bg-zinc-700" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="bg-gradient-to-br from-zinc-900 to-zinc-800 text-white dark:from-zinc-800 dark:to-zinc-900">
