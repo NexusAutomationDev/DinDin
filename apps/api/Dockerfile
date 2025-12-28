@@ -14,7 +14,7 @@ COPY apps/api ./apps/api
 RUN pnpm install --frozen-lockfile
 
 # Generate Prisma client
-RUN pnpm --filter @dindin/api prisma:generate
+RUN pnpm --filter @dindin/api db:generate
 
 # Build
 RUN pnpm --filter @dindin/api build
