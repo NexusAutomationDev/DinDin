@@ -1,5 +1,8 @@
 # Build stage
-FROM node:20-alpine AS builder
+FROM node:20-slim AS builder
+
+# Install OpenSSL for Prisma
+RUN apt-get update -y && apt-get install -y openssl
 
 RUN corepack enable && corepack prepare pnpm@10.26.2 --activate
 
@@ -20,7 +23,10 @@ RUN pnpm --filter @dindin/api db:generate
 RUN pnpm --filter @dindin/api build
 
 # Production stage
-FROM node:20-alpine AS runner
+FROM node:20-slim AS runner
+
+# Install OpenSSL for Prisma
+RUN apt-get update -y && apt-get install -y openssl
 
 RUN corepack enable && corepack prepare pnpm@10.26.2 --activate
 
