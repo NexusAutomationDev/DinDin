@@ -4,19 +4,28 @@
   "private": true,
   "packageManager": "pnpm@10.26.2",
   "pnpm": {
-    "onlyBuiltDependencies": ["bcrypt", "prisma", "@prisma/engines", "@nestjs/core"]
+    "onlyBuiltDependencies": [
+      "bcrypt",
+      "prisma",
+      "@prisma/engines",
+      "@nestjs/core"
+    ]
   },
   "scripts": {
-    "dev": "turbo dev",
-    "dev:web": "turbo dev --filter=@dindin/web",
-    "dev:api": "turbo dev --filter=@dindin/api",
-    "build": "turbo build",
-    "build:web": "turbo build --filter=@dindin/web",
-    "build:api": "turbo build --filter=@dindin/api",
+    "dev": "dotenv -- turbo dev",
+    "dev:web": "dotenv -- turbo dev --filter=@dindin/web",
+    "dev:api": "dotenv -- turbo dev --filter=@dindin/api",
+    "build": "dotenv -- turbo build",
+    "build:web": "dotenv -- turbo build --filter=@dindin/web",
+    "build:api": "dotenv -- turbo build --filter=@dindin/api",
     "lint": "turbo lint",
-    "clean": "turbo clean && rm -rf node_modules"
+    "clean": "turbo clean && rm -rf node_modules",
+    "db:generate": "dotenv -- pnpm --filter @dindin/api prisma:generate",
+    "db:push": "dotenv -- pnpm --filter @dindin/api prisma:push",
+    "db:seed": "dotenv -- pnpm --filter @dindin/api prisma:seed"
   },
   "devDependencies": {
+    "dotenv-cli": "^11.0.0",
     "turbo": "^2.7.2"
   }
 }

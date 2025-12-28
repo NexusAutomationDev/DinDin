@@ -45,6 +45,24 @@ DinDin/
 └── package.json
 ```
 
+## Configuracao
+
+Crie um arquivo `.env` na raiz do projeto (use `.env.example` como base):
+
+```bash
+cp .env.example .env
+```
+
+Variaveis:
+| Variavel | Descricao |
+|----------|-----------|
+| `DATABASE_URL` | URL de conexao PostgreSQL |
+| `JWT_SECRET` | Chave secreta para JWT |
+| `JWT_EXPIRES_IN` | Tempo de expiracao do token |
+| `API_PORT` | Porta da API (default: 3001) |
+| `API_HOST` | Host da API (default: 0.0.0.0) |
+| `NEXT_PUBLIC_API_URL` | URL da API para o frontend |
+
 ## Comandos
 
 ```bash
@@ -54,6 +72,9 @@ pnpm dev:api      # So backend (porta 3001)
 pnpm build        # Build com cache do Turborepo
 pnpm lint         # Lint
 pnpm clean        # Limpa node_modules e cache
+pnpm db:generate  # Gera Prisma client
+pnpm db:push      # Aplica schema no banco
+pnpm db:seed      # Popula banco com dados iniciais
 ```
 
 ## Rotas Frontend
@@ -62,14 +83,14 @@ pnpm clean        # Limpa node_modules e cache
 |------|-----------|--------|
 | `/` | Landing page | OK |
 | `/dashboard` | Tela principal (saldo, streak, transacoes) | OK |
-| `/transactions` | Lista de movimentacoes | OK |
+| `/transactions` | Lista de movimentacoes (URL state) | OK |
 | `/summary` | Resumo mensal com graficos | OK |
 | `/goals` | Metas rapidas | OK |
-| `/settings` | Configuracoes | Placeholder |
-| `/login` | Login | Placeholder |
-| `/register` | Registro | Placeholder |
+| `/settings` | Configuracoes do perfil | OK |
+| `/login` | Login com JWT | OK |
+| `/register` | Registro de usuario | OK |
 
-## Endpoints Backend (a implementar)
+## Endpoints Backend
 
 Ver [docs/FRONTEND.md](./docs/FRONTEND.md) para lista completa.
 
@@ -124,6 +145,7 @@ import { User, ApiResponse } from "@dindin/shared";
 📝 docs: update API endpoint examples in README
 
 ♻️ refactor(database): simplify database iteration logic
+
 
 ⚡️ perf: optimize message query improving time by 30%
 
