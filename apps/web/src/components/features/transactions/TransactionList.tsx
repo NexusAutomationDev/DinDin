@@ -57,7 +57,10 @@ export function TransactionList({ transactions, onTransactionClick, isLoading }:
   return (
     <div className="space-y-6">
       {sortedDates.map((date) => {
-        const dateTransactions = groupedByDate[date];
+        // Ordena por createdAt desc (mais recente primeiro)
+        const dateTransactions = groupedByDate[date].sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
         const formattedDate = formatDateHeader(date);
 
         return (
