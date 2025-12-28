@@ -22,7 +22,11 @@
     "clean": "turbo clean && rm -rf node_modules",
     "db:generate": "dotenv -- turbo db:generate --filter=@dindin/api",
     "db:push": "dotenv -- turbo db:push --filter=@dindin/api",
-    "db:seed": "dotenv -- turbo db:seed --filter=@dindin/api"
+    "db:seed": "dotenv -- turbo db:seed --filter=@dindin/api",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:build": "docker compose build",
+    "docker:logs": "docker compose logs -f"
   },
   "devDependencies": {
     "dotenv-cli": "^11.0.0",
