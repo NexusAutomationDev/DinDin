@@ -12,16 +12,16 @@ const prisma = new PrismaClient({ adapter });
 
 const defaultCategories = [
   // Gastos (expense)
-  { id: "cat-expense-1", name: "Alimentacao", emoji: "🍔", color: "#FF6B6B", type: "expense" as const, isDefault: true },
+  { id: "cat-expense-1", name: "Alimentação", emoji: "🍔", color: "#FF6B6B", type: "expense" as const, isDefault: true },
   { id: "cat-expense-2", name: "Transporte", emoji: "🚗", color: "#4ECDC4", type: "expense" as const, isDefault: true },
   { id: "cat-expense-3", name: "Lazer", emoji: "🎮", color: "#9B59B6", type: "expense" as const, isDefault: true },
-  { id: "cat-expense-4", name: "Saude", emoji: "🏥", color: "#E74C3C", type: "expense" as const, isDefault: true },
-  { id: "cat-expense-5", name: "Educacao", emoji: "📚", color: "#3498DB", type: "expense" as const, isDefault: true },
+  { id: "cat-expense-4", name: "Saúde", emoji: "🏥", color: "#E74C3C", type: "expense" as const, isDefault: true },
+  { id: "cat-expense-5", name: "Educação", emoji: "📚", color: "#3498DB", type: "expense" as const, isDefault: true },
   { id: "cat-expense-6", name: "Casa", emoji: "🏠", color: "#F39C12", type: "expense" as const, isDefault: true },
   { id: "cat-expense-7", name: "Roupas", emoji: "👕", color: "#1ABC9C", type: "expense" as const, isDefault: true },
-  { id: "cat-expense-8", name: "Outros", emoji: "📱", color: "#95A5A6", type: "expense" as const, isDefault: true },
+  { id: "cat-expense-8", name: "Outros", emoji: "📦", color: "#95A5A6", type: "expense" as const, isDefault: true },
   // Entradas (income)
-  { id: "cat-income-1", name: "Salario", emoji: "💰", color: "#27AE60", type: "income" as const, isDefault: true },
+  { id: "cat-income-1", name: "Salário", emoji: "💰", color: "#27AE60", type: "income" as const, isDefault: true },
   { id: "cat-income-2", name: "Freelance", emoji: "💼", color: "#2ECC71", type: "income" as const, isDefault: true },
   { id: "cat-income-3", name: "Presente", emoji: "🎁", color: "#E91E63", type: "income" as const, isDefault: true },
   { id: "cat-income-4", name: "Investimento", emoji: "📈", color: "#00BCD4", type: "income" as const, isDefault: true },
@@ -34,7 +34,7 @@ async function main() {
   for (const category of defaultCategories) {
     await prisma.category.upsert({
       where: { id: category.id },
-      update: {},
+      update: { name: category.name, emoji: category.emoji },
       create: category,
     });
   }
