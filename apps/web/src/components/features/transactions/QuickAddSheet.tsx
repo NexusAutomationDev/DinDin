@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CategoryPicker } from "./CategoryPicker";
@@ -47,10 +47,10 @@ export function QuickAddSheet({
   const isValid = amount > 0 && categoryId;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="h-[85vh] rounded-t-3xl">
-        <SheetHeader className="text-left">
-          <SheetTitle className="flex items-center gap-2 text-xl">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
             {type === "expense" ? (
               <>
                 <span className="text-red-500">➖</span>
@@ -62,10 +62,10 @@ export function QuickAddSheet({
                 Registrar entrada
               </>
             )}
-          </SheetTitle>
-        </SheetHeader>
+          </DialogTitle>
+        </DialogHeader>
 
-        <div className="mt-6 flex flex-col gap-6">
+        <div className="flex flex-col gap-5 pt-2">
           {/* Valor */}
           <div>
             <label className="mb-2 block text-sm font-medium text-muted-foreground">
@@ -95,7 +95,6 @@ export function QuickAddSheet({
               placeholder={type === "expense" ? "Ex: Almoco" : "Ex: Salario"}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="h-12"
             />
           </div>
 
@@ -103,13 +102,12 @@ export function QuickAddSheet({
           <Button
             onClick={handleSubmit}
             disabled={!isValid}
-            size="lg"
-            className="mt-4 h-14 text-lg"
+            className="w-full"
           >
             {type === "expense" ? "Registrar gasto" : "Registrar entrada"}
           </Button>
         </div>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }
