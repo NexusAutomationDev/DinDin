@@ -16,7 +16,7 @@ import { GoalsModule } from "./goals";
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ".env",
+      envFilePath: ["../../.env", ".env"],
     }),
     // Rate limiting: 100 requests por minuto por IP
     ThrottlerModule.forRoot({
