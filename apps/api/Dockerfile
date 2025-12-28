@@ -28,17 +28,23 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
-# Copy built files
-COPY --from=builder /app/apps/api/dist ./dist
-COPY --from=builder /app/apps/api/package.json ./
-COPY --from=builder /app/apps/api/prisma ./prisma
-COPY --from=builder /app/node_modules/.pnpm/@prisma+client* ./node_modules/.pnpm/
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
+# Copy package files for production install
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY packages ./packages
+COPY apps/api/package.json ./apps/api/
+COPY apps/api/prisma ./apps/api/prisma
 
-# Install production dependencies only
-RUN pnpm install --prod --ignore-scripts
+# Install production dependencies
+RUN pnpm install --prod --frozen-lockfile
+
+# Generate Prisma client in production
+RUN pnpm --filter @dindin/api db:generate
+
+# Copy built files
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
+
+WORKDIR /app/apps/api
 
 EXPOSE 3001
 
-CMD ["node", "dist/apps/api/src/main.js"]
+CMD ["node", "dist/main.js"]
