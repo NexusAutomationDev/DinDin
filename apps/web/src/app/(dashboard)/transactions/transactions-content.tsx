@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TransactionList, QuickAddSheet } from "@/components/features/transactions";
+import { TransactionList, QuickAddSheet, TransactionEditDialog } from "@/components/features/transactions";
 import { useTransactions, useCreateTransaction } from "@/hooks";
 import type { TransactionType, Transaction, CreateTransactionDTO } from "@dindin/shared";
 
@@ -15,6 +15,7 @@ const filterOptions = ["all", "expense", "income"] as const;
 export function TransactionsContent() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [transactionType, setTransactionType] = useState<TransactionType>("expense");
+  const [editTransaction, setEditTransaction] = useState<Transaction | null>(null);
   const [filter, setFilter] = useQueryState(
     "type",
     parseAsStringLiteral(filterOptions).withDefault("all")
@@ -55,7 +56,7 @@ export function TransactionsContent() {
   };
 
   const handleTransactionClick = (transaction: Transaction) => {
-    toast.info(`${transaction.category?.emoji} ${transaction.description || transaction.category?.name}`);
+    setEditTransaction(transaction);
   };
 
   return (
@@ -117,12 +118,19 @@ export function TransactionsContent() {
         </TabsContent>
       </Tabs>
 
-      {/* Sheet */}
+      {/* Add Dialog */}
       <QuickAddSheet
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         type={transactionType}
         onSave={handleSave}
+      />
+
+      {/* Edit Dialog */}
+      <TransactionEditDialog
+        transaction={editTransaction}
+        open={!!editTransaction}
+        onOpenChange={(open) => !open && setEditTransaction(null)}
       />
     </div>
   );
