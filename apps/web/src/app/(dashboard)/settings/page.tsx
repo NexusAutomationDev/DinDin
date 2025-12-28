@@ -19,7 +19,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (user) {
-      setName(user.name);
+      setName(user.name); // eslint-disable-line react-hooks/set-state-in-effect -- sync form with user data
     }
   }, [user]);
 
