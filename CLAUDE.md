@@ -146,7 +146,6 @@ import { User, ApiResponse } from "@dindin/shared";
 
 ♻️ refactor(database): simplify database iteration logic
 
-
 ⚡️ perf: optimize message query improving time by 30%
 
 ✅ test: add unit tests for authentication service
