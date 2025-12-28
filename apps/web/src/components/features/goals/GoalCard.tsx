@@ -2,7 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { formatMoney } from "@/lib/mock";
+import { formatMoney } from "@/lib/format";
 import { Check } from "lucide-react";
 import type { Goal } from "@dindin/shared";
 

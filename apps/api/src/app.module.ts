@@ -1,10 +1,58 @@
 import { Module } from "@nestjs/common";
-import { AppController } from "./app.controller";
-import { AppService } from "./app.service";
+import { ConfigModule } from "@nestjs/config";
+import { APP_GUARD } from "@nestjs/core";
+import { ThrottlerModule, ThrottlerGuard } from "@nestjs/throttler";
+import { PrismaModule } from "./prisma";
+import { AuthModule, JwtAuthGuard } from "./auth";
+import { UsersModule } from "./users";
+import { CategoriesModule } from "./categories";
+import { TransactionsModule } from "./transactions";
+import { SummaryModule } from "./summary";
+import { GoalsModule } from "./goals";
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ".env",
+    }),
+    // Rate limiting: 100 requests por minuto por IP
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          name: "short",
+          ttl: 1000,    // 1 segundo
+          limit: 10,    // max 10 req/seg
+        },
+        {
+          name: "medium",
+          ttl: 60000,   // 1 minuto
+          limit: 100,   // max 100 req/min
+        },
+        {
+          name: "long",
+          ttl: 3600000, // 1 hora
+          limit: 1000,  // max 1000 req/hora
+        },
+      ],
+    }),
+    PrismaModule,
+    AuthModule,
+    UsersModule,
+    CategoriesModule,
+    TransactionsModule,
+    SummaryModule,
+    GoalsModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

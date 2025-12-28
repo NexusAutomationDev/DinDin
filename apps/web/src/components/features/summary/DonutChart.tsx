@@ -1,7 +1,7 @@
 "use client";
 
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
-import { formatMoney } from "@/lib/mock";
+import { formatMoney } from "@/lib/format";
 import type { CategorySummary } from "@dindin/shared";
 
 interface DonutChartProps {

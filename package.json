@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "packageManager": "pnpm@10.26.2",
+  "pnpm": {
+    "onlyBuiltDependencies": ["bcrypt", "prisma", "@prisma/engines", "@nestjs/core"]
+  },
   "scripts": {
     "dev": "turbo dev",
     "dev:web": "turbo dev --filter=@dindin/web",

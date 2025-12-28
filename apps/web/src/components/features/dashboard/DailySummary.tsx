@@ -1,12 +1,40 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getDailySummary, formatMoney } from "@/lib/mock";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useDailySummary } from "@/hooks";
+import { formatMoney } from "@/lib/format";
 import { ArrowUpCircle, ArrowDownCircle } from "lucide-react";
 
 export function DailySummary() {
   const today = new Date().toISOString().split("T")[0];
-  const summary = getDailySummary(today);
+  const { data: summary, isLoading } = useDailySummary(today);
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-lg">Hoje</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-2 gap-4">
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <div>
+              <Skeleton className="h-3 w-12" />
+              <Skeleton className="mt-1 h-5 w-20" />
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <div>
+              <Skeleton className="h-3 w-12" />
+              <Skeleton className="mt-1 h-5 w-20" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card>
@@ -21,7 +49,7 @@ export function DailySummary() {
           <div>
             <p className="text-xs text-muted-foreground">Entrou</p>
             <p className="font-semibold text-green-600 dark:text-green-400">
-              {formatMoney(summary.totalIncome)}
+              {formatMoney(summary?.totalIncome ?? 0)}
             </p>
           </div>
         </div>
@@ -33,7 +61,7 @@ export function DailySummary() {
           <div>
             <p className="text-xs text-muted-foreground">Gastei</p>
             <p className="font-semibold text-red-600 dark:text-red-400">
-              {formatMoney(summary.totalExpense)}
+              {formatMoney(summary?.totalExpense ?? 0)}
             </p>
           </div>
         </div>

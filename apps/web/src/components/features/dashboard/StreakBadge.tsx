@@ -1,12 +1,19 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { mockStreak } from "@/lib/mock";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useStreak } from "@/hooks";
 
 export function StreakBadge() {
-  const { currentStreak, isActiveToday } = mockStreak;
+  const { data: streak, isLoading } = useStreak();
 
-  if (currentStreak === 0) return null;
+  if (isLoading) {
+    return <Skeleton className="h-24 w-full rounded-xl" />;
+  }
+
+  if (!streak || streak.currentStreak === 0) return null;
+
+  const { currentStreak, isActiveToday } = streak;
 
   return (
     <Card className="bg-gradient-to-r from-orange-500 to-red-500 text-white">

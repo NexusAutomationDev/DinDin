@@ -1,6 +1,6 @@
 "use client";
 
-import { formatMoney, formatDateFriendly } from "@/lib/mock";
+import { formatMoney, formatDateFriendly } from "@/lib/format";
 import type { Transaction } from "@dindin/shared";
 
 interface TransactionCardProps {
