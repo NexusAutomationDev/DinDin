@@ -1,0 +1,70 @@
+"use client";
+
+import { useState } from "react";
+import { toast } from "sonner";
+import {
+  BalanceCard,
+  DailySummary,
+  RecentTransactions,
+  QuickActions,
+  StreakBadge,
+} from "@/components/features/dashboard";
+import { QuickAddSheet } from "@/components/features/transactions";
+import type { TransactionType } from "@dindin/shared";
+
+export default function DashboardPage() {
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [transactionType, setTransactionType] = useState<TransactionType>("expense");
+
+  const handleAddExpense = () => {
+    setTransactionType("expense");
+    setSheetOpen(true);
+  };
+
+  const handleAddIncome = () => {
+    setTransactionType("income");
+    setSheetOpen(true);
+  };
+
+  const handleSave = (data: { amount: number; categoryId: string; description: string }) => {
+    setSheetOpen(false);
+    toast.success(
+      transactionType === "expense"
+        ? `Gasto de R$ ${(data.amount / 100).toFixed(2)} registrado! 📝`
+        : `Entrada de R$ ${(data.amount / 100).toFixed(2)} registrada! 💰`
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Saudacao */}
+      <div>
+        <h1 className="text-2xl font-bold">E ai! 👋</h1>
+        <p className="text-muted-foreground">Como ta a grana hoje?</p>
+      </div>
+
+      {/* Streak */}
+      <StreakBadge />
+
+      {/* Saldo */}
+      <BalanceCard />
+
+      {/* Botoes rapidos */}
+      <QuickActions onAddExpense={handleAddExpense} onAddIncome={handleAddIncome} />
+
+      {/* Resumo do dia */}
+      <DailySummary />
+
+      {/* Ultimas transacoes */}
+      <RecentTransactions />
+
+      {/* Sheet para adicionar */}
+      <QuickAddSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        type={transactionType}
+        onSave={handleSave}
+      />
+    </div>
+  );
+}

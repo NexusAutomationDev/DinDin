@@ -1,0 +1,59 @@
+"use client";
+
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { formatMoney } from "@/lib/mock";
+import type { CategorySummary } from "@dindin/shared";
+
+interface DonutChartProps {
+  data: CategorySummary[];
+}
+
+export function DonutChart({ data }: DonutChartProps) {
+  if (data.length === 0) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <p className="text-muted-foreground">Sem dados para exibir</p>
+      </div>
+    );
+  }
+
+  const chartData = data.map((item) => ({
+    name: `${item.category.emoji} ${item.category.name}`,
+    value: item.total,
+    color: item.category.color,
+  }));
+
+  return (
+    <ResponsiveContainer width="100%" height={280}>
+      <PieChart>
+        <Pie
+          data={chartData}
+          cx="50%"
+          cy="50%"
+          innerRadius={60}
+          outerRadius={100}
+          paddingAngle={2}
+          dataKey="value"
+        >
+          {chartData.map((entry, index) => (
+            <Cell key={`cell-${index}`} fill={entry.color} />
+          ))}
+        </Pie>
+        <Tooltip
+          formatter={(value) => formatMoney(value as number)}
+          contentStyle={{
+            backgroundColor: "hsl(var(--card))",
+            border: "1px solid hsl(var(--border))",
+            borderRadius: "8px",
+          }}
+        />
+        <Legend
+          layout="horizontal"
+          align="center"
+          verticalAlign="bottom"
+          formatter={(value) => <span className="text-sm">{value}</span>}
+        />
+      </PieChart>
+    </ResponsiveContainer>
+  );
+}
