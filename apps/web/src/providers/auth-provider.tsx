@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { authService, auth } from "@/services";
+import { signInWithGoogle, signInWithApple, signOut as firebaseSignOut } from "@/lib/firebase";
 import type { User } from "@dindin/shared";
 
 type AuthContextType = {
@@ -17,6 +18,8 @@ type AuthContextType = {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: () => Promise<void>;
+  loginWithApple: () => Promise<void>;
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
 };
@@ -55,6 +58,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Redirect handled by the page
   }, []);
 
+  const loginWithGoogle = useCallback(async () => {
+    const { idToken } = await signInWithGoogle();
+    const userData = await authService.firebaseLogin({ idToken });
+    setUser(userData);
+    // Redirect handled by the page
+  }, []);
+
+  const loginWithApple = useCallback(async () => {
+    const { idToken } = await signInWithApple();
+    const userData = await authService.firebaseLogin({ idToken });
+    setUser(userData);
+    // Redirect handled by the page
+  }, []);
+
   const register = useCallback(async (email: string, password: string, name: string) => {
     const userData = await authService.register({ email, password, name });
     setUser(userData);
@@ -64,6 +81,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     try {
       await authService.logout();
+      if (typeof window !== "undefined") {
+        await firebaseSignOut();
+      }
     } catch {
       // Ignora erro de logout (token pode ja ter expirado)
     }
@@ -79,6 +99,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         isAuthenticated: !!user,
         login,
+        loginWithGoogle,
+        loginWithApple,
         register,
         logout,
       }}

@@ -1,11 +1,15 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma";
+import { CryptoService } from "../crypto";
 import { UpdateUserDto } from "./dto";
 import { StreakInfo } from "@dindin/shared";
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private cryptoService: CryptoService
+  ) {}
 
   async findById(userId: string) {
     const user = await this.prisma.user.findUnique({
@@ -105,19 +109,30 @@ export class UsersService {
 
   private buildUserResponse(user: {
     id: string;
-    email: string;
+    email?: string | null;
+    emailEncrypted?: string | null;
     name: string;
-    avatarEmoji: string;
+    avatarUrl: string | null;
     streak: number;
     lastActiveDate: Date | null;
     createdAt: Date;
     updatedAt: Date;
   }) {
+    // Descriptografa o email (ou usa o campo antigo durante migracao)
+    let email: string;
+    if (user.emailEncrypted) {
+      email = this.cryptoService.decrypt(user.emailEncrypted);
+    } else if (user.email) {
+      email = user.email;
+    } else {
+      email = "";
+    }
+
     return {
       id: user.id,
-      email: user.email,
+      email,
       name: user.name,
-      avatarEmoji: user.avatarEmoji,
+      avatarUrl: user.avatarUrl,
       streak: user.streak,
       lastActiveDate: user.lastActiveDate?.toISOString().split("T")[0],
       createdAt: user.createdAt,

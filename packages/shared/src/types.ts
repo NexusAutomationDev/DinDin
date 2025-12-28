@@ -8,7 +8,7 @@ export interface User {
   id: string;
   email: string;
   name: string;
-  avatarEmoji: string;
+  avatarUrl?: string | null;
   streak: number;
   lastActiveDate?: string;
   createdAt: Date;

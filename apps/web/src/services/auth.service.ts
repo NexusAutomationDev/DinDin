@@ -19,6 +19,10 @@ type RegisterInput = {
   name: string;
 };
 
+type FirebaseLoginInput = {
+  idToken: string;
+};
+
 export const authService = {
   async login(input: LoginInput): Promise<User> {
     const response = await api.post<AuthResponse>("/auth/login", input);
@@ -28,6 +32,12 @@ export const authService = {
 
   async register(input: RegisterInput): Promise<User> {
     const response = await api.post<AuthResponse>("/auth/register", input);
+    auth.setTokens(response.accessToken, response.refreshToken);
+    return response.user;
+  },
+
+  async firebaseLogin(input: FirebaseLoginInput): Promise<User> {
+    const response = await api.post<AuthResponse>("/auth/firebase", input);
     auth.setTokens(response.accessToken, response.refreshToken);
     return response.user;
   },

@@ -8,7 +8,9 @@ import { ConfigService } from "@nestjs/config";
 import * as bcrypt from "bcrypt";
 import * as crypto from "crypto";
 import { PrismaService } from "../prisma";
-import { RegisterDto, LoginDto } from "./dto";
+import { FirebaseService } from "../firebase";
+import { CryptoService } from "../crypto";
+import { RegisterDto, LoginDto, FirebaseLoginDto } from "./dto";
 
 @Injectable()
 export class AuthService {
@@ -17,12 +19,16 @@ export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
-    private configService: ConfigService
+    private configService: ConfigService,
+    private firebaseService: FirebaseService,
+    private cryptoService: CryptoService
   ) {}
 
   async register(dto: RegisterDto) {
+    const emailHash = this.cryptoService.hashEmail(dto.email);
+
     const existingUser = await this.prisma.user.findUnique({
-      where: { email: dto.email },
+      where: { emailHash },
     });
 
     if (existingUser) {
@@ -30,16 +36,18 @@ export class AuthService {
     }
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
+    const emailEncrypted = this.cryptoService.encrypt(dto.email);
 
     const user = await this.prisma.user.create({
       data: {
-        email: dto.email,
+        emailHash,
+        emailEncrypted,
         password: hashedPassword,
         name: dto.name,
+        registrationProvider: "email",
       },
     });
 
-    // Gera tokens
     const tokens = await this.generateTokens(user.id);
 
     return {
@@ -49,11 +57,21 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({
-      where: { email: dto.email },
+    const emailHash = this.cryptoService.hashEmail(dto.email);
+
+    // Tenta buscar pelo hash primeiro (novos usuarios)
+    let user = await this.prisma.user.findUnique({
+      where: { emailHash },
     });
 
+    // Fallback: busca pelo email antigo (usuarios nao migrados)
     if (!user) {
+      user = await this.prisma.user.findFirst({
+        where: { email: dto.email },
+      });
+    }
+
+    if (!user || !user.password) {
       throw new UnauthorizedException("Credenciais invalidas");
     }
 
@@ -63,7 +81,113 @@ export class AuthService {
       throw new UnauthorizedException("Credenciais invalidas");
     }
 
-    // Gera tokens
+    const tokens = await this.generateTokens(user.id);
+
+    return {
+      user: this.buildUserResponse(user),
+      ...tokens,
+    };
+  }
+
+  async firebaseLogin(dto: FirebaseLoginDto) {
+    // Verifica token do Firebase
+    const decodedToken = await this.firebaseService.verifyIdToken(dto.idToken);
+
+    const provider = decodedToken.firebase.sign_in_provider;
+    const providerAccountId = decodedToken.uid;
+    const email = decodedToken.email;
+    const name = decodedToken.name || email?.split("@")[0] || "Usuario";
+    const avatarUrl = decodedToken.picture;
+
+    if (!email) {
+      throw new UnauthorizedException("Email nao encontrado no token");
+    }
+
+    const emailHash = this.cryptoService.hashEmail(email);
+    const emailEncrypted = this.cryptoService.encrypt(email);
+
+    // Busca conta OAuth existente
+    let account = await this.prisma.account.findUnique({
+      where: {
+        provider_providerAccountId: {
+          provider,
+          providerAccountId,
+        },
+      },
+      include: { user: true },
+    });
+
+    let user;
+
+    if (account) {
+      // Usuario ja existe
+      user = account.user;
+
+      // Atualiza avatar se mudou
+      if (avatarUrl && avatarUrl !== user.avatarUrl) {
+        user = await this.prisma.user.update({
+          where: { id: user.id },
+          data: { avatarUrl },
+        });
+      }
+    } else {
+      // Verifica se existe usuario com mesmo email (hash ou antigo)
+      let existingUser = await this.prisma.user.findUnique({
+        where: { emailHash },
+      });
+
+      // Fallback: busca pelo email antigo
+      if (!existingUser) {
+        existingUser = await this.prisma.user.findFirst({
+          where: { email },
+        });
+      }
+
+      if (existingUser) {
+        // Vincula conta OAuth ao usuario existente
+        await this.prisma.account.create({
+          data: {
+            userId: existingUser.id,
+            provider,
+            providerAccountId,
+          },
+        });
+        user = existingUser;
+
+        // Atualiza avatar se nao tinha
+        if (avatarUrl && !user.avatarUrl) {
+          user = await this.prisma.user.update({
+            where: { id: user.id },
+            data: { avatarUrl },
+          });
+        }
+      } else {
+        // Cria novo usuario com conta OAuth
+        // Mapeia provider do Firebase para nosso formato
+        const registrationProvider = provider.includes("google")
+          ? "google"
+          : provider.includes("apple")
+          ? "apple"
+          : provider;
+
+        user = await this.prisma.user.create({
+          data: {
+            emailHash,
+            emailEncrypted,
+            name,
+            avatarUrl,
+            registrationProvider,
+            accounts: {
+              create: {
+                provider,
+                providerAccountId,
+              },
+            },
+          },
+        });
+      }
+    }
+
     const tokens = await this.generateTokens(user.id);
 
     return {
@@ -73,7 +197,6 @@ export class AuthService {
   }
 
   async refresh(refreshToken: string) {
-    // Busca o refresh token no banco
     const storedToken = await this.prisma.refreshToken.findUnique({
       where: { token: refreshToken },
       include: { user: true },
@@ -83,21 +206,17 @@ export class AuthService {
       throw new UnauthorizedException("Refresh token invalido");
     }
 
-    // Verifica se expirou
     if (new Date() > storedToken.expiresAt) {
-      // Remove token expirado
       await this.prisma.refreshToken.delete({
         where: { id: storedToken.id },
       });
       throw new UnauthorizedException("Refresh token expirado");
     }
 
-    // Remove o token antigo (rotation)
     await this.prisma.refreshToken.delete({
       where: { id: storedToken.id },
     });
 
-    // Gera novos tokens
     const tokens = await this.generateTokens(storedToken.userId);
 
     return {
@@ -107,7 +226,6 @@ export class AuthService {
   }
 
   async logout(refreshToken: string) {
-    // Remove o refresh token do banco
     await this.prisma.refreshToken.deleteMany({
       where: { token: refreshToken },
     });
@@ -116,7 +234,6 @@ export class AuthService {
   }
 
   async logoutAll(userId: string) {
-    // Remove todos os refresh tokens do usuário
     await this.prisma.refreshToken.deleteMany({
       where: { userId },
     });
@@ -137,18 +254,15 @@ export class AuthService {
   }
 
   private async generateTokens(userId: string) {
-    // Access token (curta duração - 15 minutos)
     const accessToken = this.jwtService.sign(
       { sub: userId },
       { expiresIn: "15m" }
     );
 
-    // Refresh token (longa duração - 7 dias)
     const refreshToken = crypto.randomBytes(64).toString("hex");
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + this.refreshTokenExpiryDays);
 
-    // Salva refresh token no banco
     await this.prisma.refreshToken.create({
       data: {
         token: refreshToken,
@@ -160,25 +274,36 @@ export class AuthService {
     return {
       accessToken,
       refreshToken,
-      expiresIn: 900, // 15 minutos em segundos
+      expiresIn: 900,
     };
   }
 
   private buildUserResponse(user: {
     id: string;
-    email: string;
+    email?: string | null;
+    emailEncrypted?: string | null;
     name: string;
-    avatarEmoji: string;
+    avatarUrl: string | null;
     streak: number;
     lastActiveDate: Date | null;
     createdAt: Date;
     updatedAt: Date;
   }) {
+    // Descriptografa o email (ou usa o campo antigo durante migracao)
+    let email: string;
+    if (user.emailEncrypted) {
+      email = this.cryptoService.decrypt(user.emailEncrypted);
+    } else if (user.email) {
+      email = user.email;
+    } else {
+      email = "";
+    }
+
     return {
       id: user.id,
-      email: user.email,
+      email,
       name: user.name,
-      avatarEmoji: user.avatarEmoji,
+      avatarUrl: user.avatarUrl,
       streak: user.streak,
       lastActiveDate: user.lastActiveDate?.toISOString().split("T")[0],
       createdAt: user.createdAt,

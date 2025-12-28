@@ -1,6 +1,6 @@
 import { Controller, Post, Get, Body } from "@nestjs/common";
 import { AuthService } from "./auth.service";
-import { RegisterDto, LoginDto, RefreshTokenDto } from "./dto";
+import { RegisterDto, LoginDto, RefreshTokenDto, FirebaseLoginDto } from "./dto";
 import { Public } from "./public.decorator";
 import { CurrentUser } from "./current-user.decorator";
 import { User } from "../prisma";
@@ -19,6 +19,12 @@ export class AuthController {
   @Post("login")
   async login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  @Public()
+  @Post("firebase")
+  async firebaseLogin(@Body() dto: FirebaseLoginDto) {
+    return this.authService.firebaseLogin(dto);
   }
 
   @Public()
