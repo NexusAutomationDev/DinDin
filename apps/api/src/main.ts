@@ -15,6 +15,7 @@ async function bootstrap() {
       "http://localhost:3000",
       "http://127.0.0.1:3000",
       "http://62.169.22.90:3000",
+      "https://dindin.biellil.com.br",
     ],
     credentials: true,
   });
