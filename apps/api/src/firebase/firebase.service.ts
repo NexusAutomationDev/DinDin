@@ -1,4 +1,9 @@
-import { Injectable, OnModuleInit, Logger } from "@nestjs/common";
+import {
+  Injectable,
+  OnModuleInit,
+  Logger,
+  ServiceUnavailableException,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import * as admin from "firebase-admin";
 
@@ -15,6 +20,11 @@ export class FirebaseService implements OnModuleInit {
     const privateKey = this.configService
       .get<string>("FIREBASE_PRIVATE_KEY")
       ?.replace(/\\n/g, "\n");
+
+    // Log das envs configuradas
+    this.logger.log(`FIREBASE_PROJECT_ID: ${projectId ? "✓" : "✗"}`);
+    this.logger.log(`FIREBASE_CLIENT_EMAIL: ${clientEmail ? "✓" : "✗"}`);
+    this.logger.log(`FIREBASE_PRIVATE_KEY: ${privateKey ? "✓" : "✗"}`);
 
     // Se não tiver credenciais, Firebase fica desabilitado
     if (!projectId || !clientEmail || !privateKey) {
@@ -44,14 +54,18 @@ export class FirebaseService implements OnModuleInit {
 
   async verifyIdToken(idToken: string): Promise<admin.auth.DecodedIdToken> {
     if (!this.app) {
-      throw new Error("Firebase not configured. Add credentials to .env");
+      throw new ServiceUnavailableException(
+        "Firebase authentication is not configured"
+      );
     }
     return this.app.auth().verifyIdToken(idToken);
   }
 
   async getUser(uid: string): Promise<admin.auth.UserRecord> {
     if (!this.app) {
-      throw new Error("Firebase not configured. Add credentials to .env");
+      throw new ServiceUnavailableException(
+        "Firebase authentication is not configured"
+      );
     }
     return this.app.auth().getUser(uid);
   }
