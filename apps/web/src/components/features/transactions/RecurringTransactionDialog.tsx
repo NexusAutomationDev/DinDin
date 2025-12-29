@@ -23,7 +23,6 @@ import { CategoryPicker } from "./CategoryPicker";
 import {
   useCreateRecurringTransaction,
   useUpdateRecurringTransaction,
-  useCategories,
 } from "@/hooks";
 import type { RecurringTransaction, TransactionType } from "@dindin/shared";
 
@@ -52,7 +51,6 @@ function RecurringTransactionForm({
     recurring?.dayOfMonth || new Date().getDate()
   );
 
-  const { data: categories } = useCategories(type);
   const createMutation = useCreateRecurringTransaction();
   const updateMutation = useUpdateRecurringTransaction();
 
@@ -131,7 +129,7 @@ function RecurringTransactionForm({
         {/* Valor */}
         <div>
           <label className="mb-2 block text-sm font-medium">Valor</label>
-          <AmountInput value={amount} onChange={setAmount} autoFocus />
+          <AmountInput type={type} value={amount} onChange={setAmount} />
         </div>
 
         {/* Descricao */}
@@ -152,9 +150,8 @@ function RecurringTransactionForm({
           <label className="mb-2 block text-sm font-medium">Categoria</label>
           <CategoryPicker
             type={type}
-            value={categoryId}
-            onChange={setCategoryId}
-            categories={categories || []}
+            selected={categoryId}
+            onSelect={(cat) => setCategoryId(cat.id)}
           />
         </div>
 
