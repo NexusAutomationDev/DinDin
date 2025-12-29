@@ -13,7 +13,7 @@ export default function DashboardLayout({
       <div className="flex flex-1">
         <Sidebar />
         <main className="flex-1 overflow-auto pb-20 md:pb-6">
-          <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">{children}</div>
+          <div className="mx-auto max-w-5xl px-3 py-4 md:px-8 md:py-6">{children}</div>
         </main>
       </div>
       <MobileNav />

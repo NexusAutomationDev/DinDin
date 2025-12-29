@@ -17,8 +17,8 @@ export function MobileNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/40 bg-background/80 backdrop-blur-xl md:hidden">
-      <div className="flex h-16 items-center justify-around px-2">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/40 bg-background/95 backdrop-blur-xl md:hidden">
+      <div className="safe-area-inset-bottom flex h-16 items-center justify-around px-1">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
@@ -28,21 +28,21 @@ export function MobileNav() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-xs transition-all duration-200",
+                "flex flex-1 flex-col items-center gap-0.5 rounded-xl py-2 text-xs transition-all duration-200 active:scale-95",
                 isActive
                   ? "text-primary"
-                  : "text-muted-foreground active:scale-95"
+                  : "text-muted-foreground"
               )}
             >
               <div
                 className={cn(
-                  "flex h-8 w-8 items-center justify-center rounded-lg transition-colors",
-                  isActive && "bg-primary/10"
+                  "flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-200",
+                  isActive ? "bg-primary/10 scale-105" : "active:bg-muted/50"
                 )}
               >
-                <Icon className="h-5 w-5" />
+                <Icon className={cn("h-5 w-5 transition-all", isActive && "scale-110")} />
               </div>
-              <span className={cn("font-medium", !isActive && "font-normal")}>
+              <span className={cn("text-[10px] transition-all", isActive ? "font-semibold" : "font-normal")}>
                 {item.label}
               </span>
             </Link>

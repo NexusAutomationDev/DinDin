@@ -14,15 +14,15 @@ export function BalanceCard() {
   if (isLoading) {
     return (
       <Card className="bg-gradient-to-br from-zinc-900 to-zinc-800 text-white dark:from-zinc-800 dark:to-zinc-900">
-        <CardContent className="p-6">
+        <CardContent className="p-4 md:p-6">
           <div className="flex items-center justify-between">
             <div>
               <Skeleton className="h-4 w-20 bg-zinc-700" />
-              <Skeleton className="mt-2 h-8 w-32 bg-zinc-700" />
+              <Skeleton className="mt-2 h-7 w-28 bg-zinc-700 md:h-8 md:w-32" />
             </div>
-            <Skeleton className="h-12 w-12 rounded-full bg-zinc-700" />
+            <Skeleton className="h-10 w-10 rounded-full bg-zinc-700 md:h-12 md:w-12" />
           </div>
-          <Skeleton className="mt-4 h-4 w-48 bg-zinc-700" />
+          <Skeleton className="mt-3 h-4 w-44 bg-zinc-700 md:mt-4 md:w-48" />
         </CardContent>
       </Card>
     );
@@ -30,25 +30,25 @@ export function BalanceCard() {
 
   return (
     <Card className="bg-gradient-to-br from-zinc-900 to-zinc-800 text-white dark:from-zinc-800 dark:to-zinc-900">
-      <CardContent className="p-6">
+      <CardContent className="p-4 md:p-6">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm text-zinc-400">Sua grana</p>
-            <p className="mt-1 text-3xl font-bold">{formatMoney(balance)}</p>
+            <p className="text-xs text-zinc-400 md:text-sm">Sua grana</p>
+            <p className="mt-0.5 text-2xl font-bold md:mt-1 md:text-3xl">{formatMoney(balance)}</p>
           </div>
           <div
-            className={`flex h-12 w-12 items-center justify-center rounded-full ${
+            className={`flex h-10 w-10 items-center justify-center rounded-full md:h-12 md:w-12 ${
               isPositive ? "bg-green-500/20" : "bg-red-500/20"
             }`}
           >
             {isPositive ? (
-              <TrendingUp className="h-6 w-6 text-green-400" />
+              <TrendingUp className="h-5 w-5 text-green-400 md:h-6 md:w-6" />
             ) : (
-              <TrendingDown className="h-6 w-6 text-red-400" />
+              <TrendingDown className="h-5 w-5 text-red-400 md:h-6 md:w-6" />
             )}
           </div>
         </div>
-        <p className="mt-4 text-sm text-zinc-400">
+        <p className="mt-3 text-xs text-zinc-400 md:mt-4 md:text-sm">
           {isPositive ? "Mandou bem! Ta sobrando grana 💪" : "Opa, ta no vermelho 😅"}
         </p>
       </CardContent>

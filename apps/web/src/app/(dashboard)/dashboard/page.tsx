@@ -36,11 +36,11 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Saudacao */}
       <div>
-        <h1 className="text-2xl font-bold">E ai! 👋</h1>
-        <p className="text-muted-foreground">Como ta a grana hoje?</p>
+        <h1 className="text-xl font-bold md:text-2xl">E ai! 👋</h1>
+        <p className="text-sm text-muted-foreground md:text-base">Como ta a grana hoje?</p>
       </div>
 
       {/* Streak */}

@@ -15,19 +15,19 @@ export function RecentTransactions() {
     return (
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-lg">Ultimos movimentos</CardTitle>
+          <CardTitle className="text-base md:text-lg">Ultimos movimentos</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-2 md:space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="flex items-center justify-between p-2">
-              <div className="flex items-center gap-3">
-                <Skeleton className="h-10 w-10 rounded-full" />
+            <div key={i} className="flex items-center justify-between p-1.5 md:p-2">
+              <div className="flex items-center gap-2 md:gap-3">
+                <Skeleton className="h-8 w-8 rounded-full md:h-10 md:w-10" />
                 <div>
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="mt-1 h-3 w-16" />
+                  <Skeleton className="h-3.5 w-20 md:h-4 md:w-24" />
+                  <Skeleton className="mt-1 h-3 w-14 md:w-16" />
                 </div>
               </div>
-              <Skeleton className="h-5 w-20" />
+              <Skeleton className="h-4 w-16 md:h-5 md:w-20" />
             </div>
           ))}
         </CardContent>
@@ -38,37 +38,37 @@ export function RecentTransactions() {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-lg">Ultimos movimentos</CardTitle>
+        <CardTitle className="text-base md:text-lg">Ultimos movimentos</CardTitle>
         <Link
           href="/transactions"
-          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground md:gap-1 md:text-sm"
         >
           Ver todos
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-3.5 w-3.5 md:h-4 md:w-4" />
         </Link>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-2 md:space-y-3">
         {transactions.length === 0 ? (
-          <p className="py-4 text-center text-muted-foreground">
+          <p className="py-3 text-center text-sm text-muted-foreground md:py-4">
             Nenhum movimento ainda
           </p>
         ) : (
           transactions.map((t) => (
             <div
               key={t.id}
-              className="flex items-center justify-between rounded-lg p-2 transition-colors hover:bg-muted/50"
+              className="flex items-center justify-between rounded-lg p-1.5 transition-colors active:bg-muted/50 md:p-2 md:hover:bg-muted/50"
             >
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">{t.category?.emoji}</span>
-                <div>
-                  <p className="font-medium">{t.description}</p>
+              <div className="flex items-center gap-2 md:gap-3">
+                <span className="text-xl md:text-2xl">{t.category?.emoji}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium md:text-base">{t.description}</p>
                   <p className="text-xs text-muted-foreground">
                     {formatDateFriendly(t.date)}
                   </p>
                 </div>
               </div>
               <span
-                className={`font-semibold ${
+                className={`ml-2 flex-shrink-0 text-sm font-semibold md:text-base ${
                   t.type === "income"
                     ? "text-green-600 dark:text-green-400"
                     : "text-red-600 dark:text-red-400"
