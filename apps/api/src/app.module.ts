@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
 import { ThrottlerModule, ThrottlerGuard } from "@nestjs/throttler";
+import { ScheduleModule } from "@nestjs/schedule";
 import { PrismaModule } from "./prisma";
 import { CryptoModule } from "./crypto";
 import { FirebaseModule } from "./firebase";
@@ -11,6 +12,7 @@ import { CategoriesModule } from "./categories";
 import { TransactionsModule } from "./transactions";
 import { SummaryModule } from "./summary";
 import { GoalsModule } from "./goals";
+import { RecurringTransactionsModule } from "./recurring-transactions";
 
 @Module({
   imports: [
@@ -38,6 +40,7 @@ import { GoalsModule } from "./goals";
         },
       ],
     }),
+    ScheduleModule.forRoot(),
     PrismaModule,
     CryptoModule,
     FirebaseModule,
@@ -47,6 +50,7 @@ import { GoalsModule } from "./goals";
     TransactionsModule,
     SummaryModule,
     GoalsModule,
+    RecurringTransactionsModule,
   ],
   providers: [
     {

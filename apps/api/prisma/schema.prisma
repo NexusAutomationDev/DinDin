@@ -5,7 +5,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 // === USER ===
@@ -24,11 +23,12 @@ model User {
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
-  accounts       Account[]
-  transactions   Transaction[]
-  goals          Goal[]
-  categories     Category[]
-  refreshTokens  RefreshToken[]
+  accounts                Account[]
+  transactions            Transaction[]
+  goals                   Goal[]
+  categories              Category[]
+  refreshTokens           RefreshToken[]
+  recurringTransactions   RecurringTransaction[]
 
   @@map("users")
 }
@@ -76,7 +76,8 @@ model Category {
   user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
-  transactions Transaction[]
+  transactions            Transaction[]
+  recurringTransactions   RecurringTransaction[]
 
   @@map("categories")
 }
@@ -99,8 +100,13 @@ model Transaction {
   user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime        @default(now())
 
+  // Relacao com transacao recorrente (opcional)
+  recurringTransactionId String?
+  recurringTransaction   RecurringTransaction? @relation("GeneratedFrom", fields: [recurringTransactionId], references: [id], onDelete: SetNull)
+
   @@index([userId, date])
   @@index([userId, type])
+  @@index([recurringTransactionId])
   @@map("transactions")
 }
 
@@ -132,4 +138,33 @@ enum GoalType {
   weekly
   monthly
   event
+}
+
+// === RECURRING TRANSACTION ===
+model RecurringTransaction {
+  id              String                      @id @default(uuid())
+  type            TransactionType
+  amount          Int                         // em centavos
+  description     String
+  categoryId      String
+  category        Category                    @relation(fields: [categoryId], references: [id])
+  dayOfMonth      Int                         // 1-31
+  userId          String
+  user            User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status          RecurringTransactionStatus  @default(active)
+  startDate       DateTime                    @db.Date
+  endDate         DateTime?                   @db.Date
+  lastGeneratedAt DateTime?
+  createdAt       DateTime                    @default(now())
+  updatedAt       DateTime                    @updatedAt
+
+  generatedTransactions Transaction[] @relation("GeneratedFrom")
+
+  @@index([userId, status])
+  @@map("recurring_transactions")
+}
+
+enum RecurringTransactionStatus {
+  active
+  paused
 }

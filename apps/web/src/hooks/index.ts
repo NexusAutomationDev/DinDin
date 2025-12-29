@@ -15,3 +15,12 @@ export {
   useUpdateGoal,
   useDeleteGoal,
 } from "./use-goals";
+export {
+  useRecurringTransactions,
+  useRecurringTransaction,
+  useCreateRecurringTransaction,
+  useUpdateRecurringTransaction,
+  usePauseRecurringTransaction,
+  useResumeRecurringTransaction,
+  useDeleteRecurringTransaction,
+} from "./use-recurring-transactions";

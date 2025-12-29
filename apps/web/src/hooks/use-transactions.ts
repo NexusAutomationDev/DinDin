@@ -13,10 +13,15 @@ type QueryParams = {
   limit?: number;
 };
 
-export function useTransactions(params: QueryParams = {}) {
+type QueryOptions = {
+  enabled?: boolean;
+};
+
+export function useTransactions(params: QueryParams = {}, options: QueryOptions = {}) {
   return useQuery({
     queryKey: ["transactions", params],
     queryFn: () => transactionsService.getAll(params),
+    enabled: options.enabled ?? true,
   });
 }
 

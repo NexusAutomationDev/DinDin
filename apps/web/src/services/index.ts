@@ -5,3 +5,4 @@ export { categoriesService } from "./categories.service";
 export { transactionsService } from "./transactions.service";
 export { summaryService } from "./summary.service";
 export { goalsService } from "./goals.service";
+export { recurringTransactionsService } from "./recurring-transactions.service";

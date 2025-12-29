@@ -6,11 +6,11 @@ import { toast } from "sonner";
 import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TransactionList, QuickAddSheet, TransactionEditDialog } from "@/components/features/transactions";
+import { TransactionList, QuickAddSheet, TransactionEditDialog, RecurringTransactionList } from "@/components/features/transactions";
 import { useTransactions, useCreateTransaction } from "@/hooks";
 import type { TransactionType, Transaction, CreateTransactionDTO } from "@dindin/shared";
 
-const filterOptions = ["all", "expense", "income"] as const;
+const filterOptions = ["all", "expense", "income", "recurring"] as const;
 
 export function TransactionsContent() {
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -22,7 +22,8 @@ export function TransactionsContent() {
   );
 
   const { data, isLoading } = useTransactions(
-    filter === "all" ? {} : { type: filter }
+    filter === "all" || filter === "recurring" ? {} : { type: filter },
+    { enabled: filter !== "recurring" }
   );
   const createTransaction = useCreateTransaction();
 
@@ -103,19 +104,28 @@ export function TransactionsContent() {
 
       {/* Filtros */}
       <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="all">Todos</TabsTrigger>
           <TabsTrigger value="expense">Gastos</TabsTrigger>
           <TabsTrigger value="income">Entradas</TabsTrigger>
+          <TabsTrigger value="recurring" className="gap-1">
+            Fixos
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value={filter} className="mt-4">
-          <TransactionList
-            transactions={transactions}
-            onTransactionClick={handleTransactionClick}
-            isLoading={isLoading}
-          />
-        </TabsContent>
+        {filter === "recurring" ? (
+          <TabsContent value="recurring" className="mt-4">
+            <RecurringTransactionList />
+          </TabsContent>
+        ) : (
+          <TabsContent value={filter} className="mt-4">
+            <TransactionList
+              transactions={transactions}
+              onTransactionClick={handleTransactionClick}
+              isLoading={isLoading}
+            />
+          </TabsContent>
+        )}
       </Tabs>
 
       {/* Add Dialog */}

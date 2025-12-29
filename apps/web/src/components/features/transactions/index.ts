@@ -4,3 +4,6 @@ export { QuickAddSheet } from "./QuickAddSheet";
 export { TransactionCard } from "./TransactionCard";
 export { TransactionList } from "./TransactionList";
 export { TransactionEditDialog } from "./TransactionEditDialog";
+export { RecurringTransactionCard } from "./RecurringTransactionCard";
+export { RecurringTransactionList } from "./RecurringTransactionList";
+export { RecurringTransactionDialog } from "./RecurringTransactionDialog";

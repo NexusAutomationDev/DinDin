@@ -77,7 +77,8 @@ function LoginForm() {
     try {
       await loginWithGoogle();
       toast.success("Login realizado com sucesso!");
-      router.push(redirect);
+      // Forca navegacao completa para o middleware ler o cookie
+      window.location.href = redirect;
     } catch (error) {
       console.error("Google login error:", error);
       toast.error("Erro ao fazer login com Google");
@@ -91,7 +92,8 @@ function LoginForm() {
     try {
       await loginWithApple();
       toast.success("Login realizado com sucesso!");
-      router.push(redirect);
+      // Forca navegacao completa para o middleware ler o cookie
+      window.location.href = redirect;
     } catch (error) {
       console.error("Apple login error:", error);
       toast.error("Erro ao fazer login com Apple");
