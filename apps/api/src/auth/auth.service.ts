@@ -207,13 +207,13 @@ export class AuthService {
     }
 
     if (new Date() > storedToken.expiresAt) {
-      await this.prisma.refreshToken.delete({
+      await this.prisma.refreshToken.deleteMany({
         where: { id: storedToken.id },
       });
       throw new UnauthorizedException("Refresh token expirado");
     }
 
-    await this.prisma.refreshToken.delete({
+    await this.prisma.refreshToken.deleteMany({
       where: { id: storedToken.id },
     });
 
