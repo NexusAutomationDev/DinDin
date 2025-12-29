@@ -1,0 +1,46 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { serverApi, ServerApiError } from "@/lib/server-api";
+import type { UserStreak } from "@dindin/shared";
+
+type ActionResult<T = void> = {
+  success: boolean;
+  data?: T;
+  error?: string;
+};
+
+type UpdateUserInput = {
+  name?: string;
+  avatarEmoji?: string;
+};
+
+export async function updateUser(
+  input: UpdateUserInput
+): Promise<ActionResult> {
+  try {
+    await serverApi.patch("/users/me", input);
+
+    revalidatePath("/settings");
+    revalidatePath("/dashboard");
+
+    return { success: true };
+  } catch (error) {
+    if (error instanceof ServerApiError) {
+      return { success: false, error: error.message };
+    }
+    return { success: false, error: "Erro ao atualizar usuario" };
+  }
+}
+
+export async function getStreak(): Promise<ActionResult<UserStreak>> {
+  try {
+    const streak = await serverApi.get<UserStreak>("/users/me/streak");
+    return { success: true, data: streak };
+  } catch (error) {
+    if (error instanceof ServerApiError) {
+      return { success: false, error: error.message };
+    }
+    return { success: false, error: "Erro ao buscar streak" };
+  }
+}

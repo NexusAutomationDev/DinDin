@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useTransition } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import {
   Dialog,
@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CategoryPicker } from "./CategoryPicker";
 import { AmountInput } from "./AmountInput";
-import { useUpdateTransaction, useDeleteTransaction } from "@/hooks";
+import { updateTransaction, deleteTransaction } from "@/app/actions/transactions";
 import type { Transaction, Category } from "@dindin/shared";
 import { toast } from "sonner";
 
@@ -32,9 +32,7 @@ export function TransactionEditDialog({
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [description, setDescription] = useState("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-
-  const updateTransaction = useUpdateTransaction();
-  const deleteTransaction = useDeleteTransaction();
+  const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
     if (transaction) {
@@ -50,41 +48,43 @@ export function TransactionEditDialog({
     setCategoryId(category.id);
   };
 
-  const handleSave = async () => {
+  const handleSave = () => {
     if (!transaction || !categoryId) return;
 
-    try {
-      await updateTransaction.mutateAsync({
-        id: transaction.id,
-        data: {
-          amount,
-          categoryId,
-          description,
-        },
+    startTransition(async () => {
+      const result = await updateTransaction(transaction.id, {
+        amount,
+        categoryId,
+        description,
       });
-      toast.success("Transacao atualizada!");
-      onOpenChange(false);
-    } catch {
-      toast.error("Erro ao atualizar transacao");
-    }
+
+      if (result.success) {
+        toast.success("Transacao atualizada!");
+        onOpenChange(false);
+      } else {
+        toast.error(result.error || "Erro ao atualizar transacao");
+      }
+    });
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!transaction) return;
 
-    try {
-      await deleteTransaction.mutateAsync(transaction.id);
-      toast.success("Transacao excluida!");
-      onOpenChange(false);
-    } catch {
-      toast.error("Erro ao excluir transacao");
-    }
+    startTransition(async () => {
+      const result = await deleteTransaction(transaction.id);
+
+      if (result.success) {
+        toast.success("Transacao excluida!");
+        onOpenChange(false);
+      } else {
+        toast.error(result.error || "Erro ao excluir transacao");
+      }
+    });
   };
 
   if (!transaction) return null;
 
   const isValid = amount > 0 && categoryId;
-  const isPending = updateTransaction.isPending || deleteTransaction.isPending;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -125,7 +125,7 @@ export function TransactionEditDialog({
                 onClick={handleDelete}
                 disabled={isPending}
               >
-                {deleteTransaction.isPending ? (
+                {isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   "Excluir"
@@ -190,7 +190,7 @@ export function TransactionEditDialog({
                 disabled={!isValid || isPending}
                 className="flex-1"
               >
-                {updateTransaction.isPending ? (
+                {isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   "Salvar alteracoes"

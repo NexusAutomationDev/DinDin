@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useTransition } from "react";
 import { toast } from "sonner";
 import { Loader2, LogOut } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/providers";
-import { useUpdateUser } from "@/hooks";
+import { updateUser } from "@/app/actions/user";
 import { Avatar } from "@/components/shared/Avatar";
 
 export default function SettingsPage() {
   const { user, isLoading, logout } = useAuth();
-  const updateUser = useUpdateUser();
+  const [isPending, startTransition] = useTransition();
 
   const [name, setName] = useState("");
 
@@ -23,13 +23,15 @@ export default function SettingsPage() {
     }
   }, [user]);
 
-  const handleSave = async () => {
-    try {
-      await updateUser.mutateAsync({ name });
-      toast.success("Perfil atualizado!");
-    } catch {
-      toast.error("Erro ao atualizar perfil");
-    }
+  const handleSave = () => {
+    startTransition(async () => {
+      const result = await updateUser({ name });
+      if (result.success) {
+        toast.success("Perfil atualizado!");
+      } else {
+        toast.error(result.error || "Erro ao atualizar perfil");
+      }
+    });
   };
 
   const handleLogout = async () => {
@@ -108,10 +110,10 @@ export default function SettingsPage() {
           {/* Save Button */}
           <Button
             onClick={handleSave}
-            disabled={!hasChanges || updateUser.isPending}
+            disabled={!hasChanges || isPending}
             className="mt-4"
           >
-            {updateUser.isPending ? (
+            {isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Salvando...

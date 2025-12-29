@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,8 @@ import {
   CategoryBreakdown,
   InsightCard,
 } from "@/components/features/summary";
-import { useMonthlySummary } from "@/hooks";
+import { getMonthlySummary } from "@/app/actions/summary";
+import type { MonthlySummary } from "@dindin/shared";
 
 export default function SummaryPage() {
   const [currentMonth, setCurrentMonth] = useState(() => {
@@ -19,7 +20,19 @@ export default function SummaryPage() {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   });
 
-  const { data: summary, isLoading } = useMonthlySummary(currentMonth);
+  const [summary, setSummary] = useState<MonthlySummary | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: fetch data on mount and when month changes
+    setIsLoading(true);
+    getMonthlySummary(currentMonth).then((result) => {
+      if (result.success && result.data) {
+        setSummary(result.data);
+      }
+      setIsLoading(false);
+    });
+  }, [currentMonth]);
 
   const formatMonthDisplay = (month: string) => {
     const [year, m] = month.split("-");

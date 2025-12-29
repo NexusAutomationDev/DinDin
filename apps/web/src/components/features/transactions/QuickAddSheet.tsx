@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import {
@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/select";
 import { CategoryPicker } from "./CategoryPicker";
 import { AmountInput } from "./AmountInput";
-import { useCreateRecurringTransaction } from "@/hooks";
+import { createRecurringTransaction } from "@/app/actions/recurring-transactions";
 import type { TransactionType, Category } from "@dindin/shared";
 
 interface QuickAddSheetProps {
@@ -42,8 +42,7 @@ export function QuickAddSheet({
   const [description, setDescription] = useState("");
   const [isRecurring, setIsRecurring] = useState(false);
   const [dayOfMonth, setDayOfMonth] = useState(new Date().getDate());
-
-  const createRecurring = useCreateRecurringTransaction();
+  const [isPending, startTransition] = useTransition();
 
   const handleCategorySelect = (category: Category) => {
     setCategoryId(category.id);
@@ -57,23 +56,26 @@ export function QuickAddSheet({
     setDayOfMonth(new Date().getDate());
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (amount > 0 && categoryId) {
       if (isRecurring) {
-        try {
-          await createRecurring.mutateAsync({
+        startTransition(async () => {
+          const result = await createRecurringTransaction({
             type,
             amount,
             categoryId,
             description: description || (type === "expense" ? "Gasto fixo" : "Entrada fixa"),
             dayOfMonth,
           });
-          toast.success("Transacao fixa criada!");
-          resetForm();
-          onOpenChange(false);
-        } catch {
-          toast.error("Erro ao criar transacao fixa");
-        }
+
+          if (result.success) {
+            toast.success("Transacao fixa criada!");
+            resetForm();
+            onOpenChange(false);
+          } else {
+            toast.error(result.error || "Erro ao criar transacao fixa");
+          }
+        });
       } else {
         onSave({ amount, categoryId, description });
         resetForm();
@@ -82,7 +84,6 @@ export function QuickAddSheet({
   };
 
   const isValid = amount > 0 && categoryId;
-  const isLoading = createRecurring.isPending;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -177,10 +178,10 @@ export function QuickAddSheet({
           {/* Botao */}
           <Button
             onClick={handleSubmit}
-            disabled={!isValid || isLoading}
+            disabled={!isValid || isPending}
             className="w-full"
           >
-            {isLoading ? (
+            {isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Salvando...

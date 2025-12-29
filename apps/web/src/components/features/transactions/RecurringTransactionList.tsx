@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useTransition } from "react";
 import { toast } from "sonner";
 import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,52 +17,72 @@ import {
 import { RecurringTransactionCard } from "./RecurringTransactionCard";
 import { RecurringTransactionDialog } from "./RecurringTransactionDialog";
 import {
-  useRecurringTransactions,
-  usePauseRecurringTransaction,
-  useResumeRecurringTransaction,
-  useDeleteRecurringTransaction,
-} from "@/hooks";
-import type { RecurringTransaction } from "@dindin/shared";
+  getRecurringTransactions,
+  pauseRecurringTransaction,
+  resumeRecurringTransaction,
+  deleteRecurringTransaction,
+} from "@/app/actions/recurring-transactions";
+import type { RecurringTransaction, PaginatedResponse } from "@dindin/shared";
 
 export function RecurringTransactionList() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingRecurring, setEditingRecurring] =
     useState<RecurringTransaction | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [data, setData] = useState<PaginatedResponse<RecurringTransaction> | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isPending, startTransition] = useTransition();
 
-  const { data, isLoading } = useRecurringTransactions();
-  const pauseMutation = usePauseRecurringTransaction();
-  const resumeMutation = useResumeRecurringTransaction();
-  const deleteMutation = useDeleteRecurringTransaction();
-
-  const handlePause = async (id: string) => {
-    try {
-      await pauseMutation.mutateAsync(id);
-      toast.success("Transacao pausada");
-    } catch {
-      toast.error("Erro ao pausar transacao");
-    }
+  const loadData = () => {
+    getRecurringTransactions().then((result) => {
+      if (result.success && result.data) {
+        setData(result.data);
+      }
+      setIsLoading(false);
+    });
   };
 
-  const handleResume = async (id: string) => {
-    try {
-      await resumeMutation.mutateAsync(id);
-      toast.success("Transacao retomada");
-    } catch {
-      toast.error("Erro ao retomar transacao");
-    }
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handlePause = (id: string) => {
+    startTransition(async () => {
+      const result = await pauseRecurringTransaction(id);
+      if (result.success) {
+        toast.success("Transacao pausada");
+        loadData();
+      } else {
+        toast.error(result.error || "Erro ao pausar transacao");
+      }
+    });
   };
 
-  const handleDelete = async () => {
+  const handleResume = (id: string) => {
+    startTransition(async () => {
+      const result = await resumeRecurringTransaction(id);
+      if (result.success) {
+        toast.success("Transacao retomada");
+        loadData();
+      } else {
+        toast.error(result.error || "Erro ao retomar transacao");
+      }
+    });
+  };
+
+  const handleDelete = () => {
     if (!deletingId) return;
 
-    try {
-      await deleteMutation.mutateAsync(deletingId);
-      toast.success("Transacao excluida");
-      setDeletingId(null);
-    } catch {
-      toast.error("Erro ao excluir transacao");
-    }
+    startTransition(async () => {
+      const result = await deleteRecurringTransaction(deletingId);
+      if (result.success) {
+        toast.success("Transacao excluida");
+        setDeletingId(null);
+        loadData();
+      } else {
+        toast.error(result.error || "Erro ao excluir transacao");
+      }
+    });
   };
 
   const handleEdit = (recurring: RecurringTransaction) => {
@@ -73,6 +93,7 @@ export function RecurringTransactionList() {
   const handleCloseDialog = () => {
     setIsDialogOpen(false);
     setEditingRecurring(null);
+    loadData();
   };
 
   if (isLoading) {
@@ -158,8 +179,13 @@ export function RecurringTransactionList() {
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-red-600 hover:bg-red-700"
+              disabled={isPending}
             >
-              Excluir
+              {isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                "Excluir"
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

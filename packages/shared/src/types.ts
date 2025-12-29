@@ -137,6 +137,30 @@ export interface StreakInfo {
   isActiveToday: boolean;
 }
 
+// === PAGINATION ===
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+// === BALANCE ===
+export interface BalanceInfo {
+  balance: number;
+  totalIncome: number;
+  totalExpense: number;
+}
+
+// === USER STREAK ===
+export interface UserStreak {
+  currentStreak: number;
+  longestStreak: number;
+  lastActiveDate: string | null;
+  isActiveToday: boolean;
+}
+
 // === API ===
 export interface ApiResponse<T = unknown> {
   success: boolean;

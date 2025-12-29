@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,9 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AmountInput } from "./AmountInput";
 import { CategoryPicker } from "./CategoryPicker";
 import {
-  useCreateRecurringTransaction,
-  useUpdateRecurringTransaction,
-} from "@/hooks";
+  createRecurringTransaction,
+  updateRecurringTransaction,
+} from "@/app/actions/recurring-transactions";
 import type { RecurringTransaction, TransactionType } from "@dindin/shared";
 
 interface RecurringTransactionDialogProps {
@@ -50,11 +50,7 @@ function RecurringTransactionForm({
   const [dayOfMonth, setDayOfMonth] = useState(
     recurring?.dayOfMonth || new Date().getDate()
   );
-
-  const createMutation = useCreateRecurringTransaction();
-  const updateMutation = useUpdateRecurringTransaction();
-
-  const isLoading = createMutation.isPending || updateMutation.isPending;
+  const [isPending, startTransition] = useTransition();
 
   const handleTypeChange = (newType: TransactionType) => {
     setType(newType);
@@ -63,7 +59,7 @@ function RecurringTransactionForm({
     }
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (amount <= 0) {
       toast.error("Informe um valor");
       return;
@@ -79,32 +75,38 @@ function RecurringTransactionForm({
       return;
     }
 
-    try {
+    startTransition(async () => {
       if (isEditing && recurring) {
-        await updateMutation.mutateAsync({
-          id: recurring.id,
-          data: {
-            amount,
-            description: description.trim(),
-            categoryId,
-            dayOfMonth,
-          },
+        const result = await updateRecurringTransaction(recurring.id, {
+          amount,
+          description: description.trim(),
+          categoryId,
+          dayOfMonth,
         });
-        toast.success("Transacao atualizada");
+
+        if (result.success) {
+          toast.success("Transacao atualizada");
+          onClose();
+        } else {
+          toast.error(result.error || "Erro ao salvar transacao");
+        }
       } else {
-        await createMutation.mutateAsync({
+        const result = await createRecurringTransaction({
           type,
           amount,
           description: description.trim(),
           categoryId,
           dayOfMonth,
         });
-        toast.success("Transacao fixa criada");
+
+        if (result.success) {
+          toast.success("Transacao fixa criada");
+          onClose();
+        } else {
+          toast.error(result.error || "Erro ao salvar transacao");
+        }
       }
-      onClose();
-    } catch {
-      toast.error("Erro ao salvar transacao");
-    }
+    });
   };
 
   return (
@@ -184,8 +186,8 @@ function RecurringTransactionForm({
         <Button variant="outline" onClick={onClose} className="flex-1">
           Cancelar
         </Button>
-        <Button onClick={handleSubmit} disabled={isLoading} className="flex-1">
-          {isLoading ? (
+        <Button onClick={handleSubmit} disabled={isPending} className="flex-1">
+          {isPending ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Salvando...

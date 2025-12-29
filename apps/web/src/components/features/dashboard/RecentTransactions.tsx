@@ -1,15 +1,26 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useTransactions } from "@/hooks";
+import { getTransactions } from "@/app/actions/transactions";
 import { formatMoney, formatDateFriendly } from "@/lib/format";
 import { ChevronRight } from "lucide-react";
+import type { Transaction } from "@dindin/shared";
 
 export function RecentTransactions() {
-  const { data, isLoading } = useTransactions({ limit: 5 });
-  const transactions = data?.data ?? [];
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    getTransactions({ limit: 5 }).then((result) => {
+      if (result.success && result.data) {
+        setTransactions(result.data.data);
+      }
+      setIsLoading(false);
+    });
+  }, []);
 
   if (isLoading) {
     return (

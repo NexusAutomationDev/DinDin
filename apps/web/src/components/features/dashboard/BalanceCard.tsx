@@ -1,14 +1,25 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useBalance } from "@/hooks";
+import { getBalance } from "@/app/actions/summary";
 import { formatMoney } from "@/lib/format";
 import { TrendingUp, TrendingDown } from "lucide-react";
 
 export function BalanceCard() {
-  const { data, isLoading } = useBalance();
-  const balance = data?.balance ?? 0;
+  const [balance, setBalance] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    getBalance().then((result) => {
+      if (result.success && result.data) {
+        setBalance(result.data.balance);
+      }
+      setIsLoading(false);
+    });
+  }, []);
+
   const isPositive = balance >= 0;
 
   if (isLoading) {

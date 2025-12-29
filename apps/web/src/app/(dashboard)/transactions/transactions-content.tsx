@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useTransition, useCallback } from "react";
 import { useQueryState, parseAsStringLiteral } from "nuqs";
 import { toast } from "sonner";
 import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TransactionList, QuickAddSheet, TransactionEditDialog, RecurringTransactionList } from "@/components/features/transactions";
-import { useTransactions, useCreateTransaction } from "@/hooks";
-import type { TransactionType, Transaction, CreateTransactionDTO } from "@dindin/shared";
+import { getTransactions, createTransaction } from "@/app/actions/transactions";
+import type { TransactionType, Transaction, CreateTransactionDTO, PaginatedResponse } from "@dindin/shared";
 
 const filterOptions = ["all", "expense", "income", "recurring"] as const;
 
@@ -16,16 +16,33 @@ export function TransactionsContent() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [transactionType, setTransactionType] = useState<TransactionType>("expense");
   const [editTransaction, setEditTransaction] = useState<Transaction | null>(null);
+  const [isPending, startTransition] = useTransition();
+  const [data, setData] = useState<PaginatedResponse<Transaction> | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [filter, setFilter] = useQueryState(
     "type",
     parseAsStringLiteral(filterOptions).withDefault("all")
   );
 
-  const { data, isLoading } = useTransactions(
-    filter === "all" || filter === "recurring" ? {} : { type: filter },
-    { enabled: filter !== "recurring" }
-  );
-  const createTransaction = useCreateTransaction();
+  const loadTransactions = useCallback(() => {
+    if (filter === "recurring") {
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+    const params = filter === "all" ? {} : { type: filter as TransactionType };
+    getTransactions(params).then((result) => {
+      if (result.success && result.data) {
+        setData(result.data);
+      }
+      setIsLoading(false);
+    });
+  }, [filter]);
+
+  useEffect(() => {
+    loadTransactions(); // eslint-disable-line react-hooks/set-state-in-effect -- intentional: fetch data on mount and filter change
+  }, [loadTransactions]);
 
   const transactions = data?.data ?? [];
 
@@ -34,30 +51,40 @@ export function TransactionsContent() {
     setSheetOpen(true);
   };
 
-  const handleSave = async (data: { amount: number; categoryId: string; description: string }) => {
-    try {
-      const input: CreateTransactionDTO = {
-        type: transactionType,
-        amount: data.amount,
-        categoryId: data.categoryId,
-        description: data.description,
-      };
+  const handleSave = (formData: { amount: number; categoryId: string; description: string }) => {
+    const input: CreateTransactionDTO = {
+      type: transactionType,
+      amount: formData.amount,
+      categoryId: formData.categoryId,
+      description: formData.description,
+    };
 
-      await createTransaction.mutateAsync(input);
-      setSheetOpen(false);
+    startTransition(async () => {
+      const result = await createTransaction(input);
 
-      toast.success(
-        transactionType === "expense"
-          ? `Gasto de R$ ${(data.amount / 100).toFixed(2)} registrado!`
-          : `Entrada de R$ ${(data.amount / 100).toFixed(2)} registrada!`
-      );
-    } catch {
-      toast.error("Erro ao salvar transacao");
-    }
+      if (result.success) {
+        setSheetOpen(false);
+        toast.success(
+          transactionType === "expense"
+            ? `Gasto de R$ ${(formData.amount / 100).toFixed(2)} registrado!`
+            : `Entrada de R$ ${(formData.amount / 100).toFixed(2)} registrada!`
+        );
+        loadTransactions();
+      } else {
+        toast.error(result.error || "Erro ao salvar transacao");
+      }
+    });
   };
 
   const handleTransactionClick = (transaction: Transaction) => {
     setEditTransaction(transaction);
+  };
+
+  const handleEditClose = (open: boolean) => {
+    if (!open) {
+      setEditTransaction(null);
+      loadTransactions();
+    }
   };
 
   return (
@@ -76,9 +103,9 @@ export function TransactionsContent() {
             variant="outline"
             className="gap-1 border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400"
             onClick={() => handleAddClick("expense")}
-            disabled={createTransaction.isPending}
+            disabled={isPending}
           >
-            {createTransaction.isPending ? (
+            {isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Plus className="h-4 w-4" />
@@ -90,9 +117,9 @@ export function TransactionsContent() {
             variant="outline"
             className="gap-1 border-green-200 text-green-600 hover:bg-green-50 dark:border-green-900 dark:text-green-400"
             onClick={() => handleAddClick("income")}
-            disabled={createTransaction.isPending}
+            disabled={isPending}
           >
-            {createTransaction.isPending ? (
+            {isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Plus className="h-4 w-4" />
@@ -140,7 +167,7 @@ export function TransactionsContent() {
       <TransactionEditDialog
         transaction={editTransaction}
         open={!!editTransaction}
-        onOpenChange={(open) => !open && setEditTransaction(null)}
+        onOpenChange={handleEditClose}
       />
     </div>
   );

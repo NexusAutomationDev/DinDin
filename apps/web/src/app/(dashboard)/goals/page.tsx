@@ -1,39 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useTransition } from "react";
 import { toast } from "sonner";
 import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoalList, GoalForm } from "@/components/features/goals";
-import { useGoals, useCreateGoal } from "@/hooks";
+import { getGoals, createGoal } from "@/app/actions/goals";
 import type { Goal, GoalType } from "@dindin/shared";
 
 export default function GoalsPage() {
   const [formOpen, setFormOpen] = useState(false);
+  const [goals, setGoals] = useState<Goal[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isPending, startTransition] = useTransition();
 
-  const { data: goals = [], isLoading } = useGoals();
-  const createGoal = useCreateGoal();
+  const loadGoals = () => {
+    getGoals().then((result) => {
+      if (result.success && result.data) {
+        setGoals(result.data);
+      }
+      setIsLoading(false);
+    });
+  };
 
-  const handleSave = async (data: {
+  useEffect(() => {
+    loadGoals();
+  }, []);
+
+  const handleSave = (data: {
     title: string;
     emoji: string;
     targetAmount: number;
     deadline: string;
     type: GoalType;
   }) => {
-    try {
-      await createGoal.mutateAsync({
+    startTransition(async () => {
+      const result = await createGoal({
         title: data.title,
         emoji: data.emoji,
         targetAmount: data.targetAmount,
         deadline: data.deadline,
         type: data.type,
       });
-      setFormOpen(false);
-      toast.success(`Meta "${data.title}" criada!`);
-    } catch {
-      toast.error("Erro ao criar meta");
-    }
+
+      if (result.success) {
+        setFormOpen(false);
+        toast.success(`Meta "${data.title}" criada!`);
+        loadGoals();
+      } else {
+        toast.error(result.error || "Erro ao criar meta");
+      }
+    });
   };
 
   const handleGoalClick = (goal: Goal) => {
@@ -57,9 +74,9 @@ export default function GoalsPage() {
         <Button
           onClick={() => setFormOpen(true)}
           className="gap-1"
-          disabled={createGoal.isPending}
+          disabled={isPending}
         >
-          {createGoal.isPending ? (
+          {isPending ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <Plus className="h-4 w-4" />

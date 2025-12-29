@@ -1,8 +1,9 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCategories } from "@/hooks";
+import { getCategories } from "@/app/actions/categories";
 import type { TransactionType, Category } from "@dindin/shared";
 
 interface CategoryPickerProps {
@@ -12,7 +13,19 @@ interface CategoryPickerProps {
 }
 
 export function CategoryPicker({ type, selected, onSelect }: CategoryPickerProps) {
-  const { data: categories = [], isLoading } = useCategories(type);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: fetch categories when type changes
+    setIsLoading(true);
+    getCategories(type).then((result) => {
+      if (result.success && result.data) {
+        setCategories(result.data);
+      }
+      setIsLoading(false);
+    });
+  }, [type]);
 
   if (isLoading) {
     return (

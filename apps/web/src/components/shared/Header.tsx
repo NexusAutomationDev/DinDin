@@ -1,12 +1,24 @@
 "use client";
 
-import { useStreak } from "@/hooks";
+import { useState, useEffect } from "react";
+import { getStreak } from "@/app/actions/user";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeToggle } from "./ThemeToggle";
 import { ProfileDropdown } from "./ProfileDropdown";
+import type { UserStreak } from "@dindin/shared";
 
 export function Header() {
-  const { data: streak, isLoading } = useStreak();
+  const [streak, setStreak] = useState<UserStreak | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    getStreak().then((result) => {
+      if (result.success && result.data) {
+        setStreak(result.data);
+      }
+      setIsLoading(false);
+    });
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl">

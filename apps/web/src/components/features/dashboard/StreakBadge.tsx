@@ -1,11 +1,23 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useStreak } from "@/hooks";
+import { getStreak } from "@/app/actions/user";
+import type { UserStreak } from "@dindin/shared";
 
 export function StreakBadge() {
-  const { data: streak, isLoading } = useStreak();
+  const [streak, setStreak] = useState<UserStreak | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    getStreak().then((result) => {
+      if (result.success && result.data) {
+        setStreak(result.data);
+      }
+      setIsLoading(false);
+    });
+  }, []);
 
   if (isLoading) {
     return <Skeleton className="h-20 w-full rounded-xl md:h-24" />;
