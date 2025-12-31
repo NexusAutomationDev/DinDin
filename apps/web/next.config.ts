@@ -11,6 +11,8 @@ const withPWA = withPWAInit({
 const nextConfig: NextConfig = {
   output: "standalone",
   allowedDevOrigins: ["http://62.169.22.90:3000"],
+  turbopack: {},
 };
 
-export default withPWA(nextConfig);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export default withPWA(nextConfig as any);
