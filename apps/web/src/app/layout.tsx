@@ -15,9 +15,57 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const siteUrl = "https://dindin.biellil.com.br";
+
 export const metadata: Metadata = {
-  title: "DinDin - Gerencie suas financas",
-  description: "App de controle de gastos para jovens",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "DinDin - Controle de Gastos Simples para Jovens",
+    template: "%s | DinDin",
+  },
+  description:
+    "Controle seus gastos de forma simples e visual. App gratuito para jovens organizarem suas financas sem complicacao.",
+  keywords: [
+    "controle de gastos",
+    "financas pessoais",
+    "app financeiro",
+    "gerenciador de dinheiro",
+    "orcamento pessoal",
+    "controle financeiro",
+    "gastos mensais",
+    "economia",
+    "jovens",
+    "financas para jovens",
+  ],
+  authors: [{ name: "DinDin" }],
+  creator: "DinDin",
+  publisher: "DinDin",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: siteUrl,
+    siteName: "DinDin",
+    title: "DinDin - Controle de Gastos Simples para Jovens",
+    description:
+      "Controle seus gastos de forma simples e visual. App gratuito para jovens organizarem suas financas.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DinDin - Controle de Gastos Simples",
+    description:
+      "Controle seus gastos de forma simples e visual. App gratuito para jovens.",
+  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -27,6 +75,10 @@ export const metadata: Metadata = {
   formatDetection: {
     telephone: false,
   },
+  alternates: {
+    canonical: siteUrl,
+  },
+  category: "finance",
 };
 
 export const viewport = {

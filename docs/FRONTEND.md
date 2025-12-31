@@ -443,3 +443,63 @@ pnpm build            # Build de tudo
    - Prisma + PostgreSQL
    - Migrations
    - Seeds
+
+---
+
+## SEO - Aparecer no Google
+
+### O que ja foi feito
+
+- [x] Meta tags completas (title, description, keywords)
+- [x] Open Graph para Facebook/WhatsApp
+- [x] Twitter Cards
+- [x] Canonical URL
+- [x] robots.txt (`/robots.txt`)
+- [x] Sitemap dinamico (`/sitemap.xml`)
+- [x] Structured Data JSON-LD (WebApplication)
+- [x] OG Image gerada automaticamente (`/opengraph-image`)
+
+### TODO: Configurar Google Search Console
+
+1. Acesse https://search.google.com/search-console
+2. Clique em "Adicionar propriedade"
+3. Escolha "Prefixo do URL" e digite: `https://dindin.biellil.com.br`
+4. Verifique a propriedade (opcoes):
+   - **DNS (recomendado)**: Adicione um registro TXT no seu DNS
+   - **Meta tag**: Adicione a tag no `layout.tsx`
+   - **Arquivo HTML**: Upload de arquivo na pasta `public/`
+5. Apos verificar, va em "Sitemaps" e adicione: `https://dindin.biellil.com.br/sitemap.xml`
+6. Aguarde alguns dias para o Google indexar
+
+### TODO: Testar meta tags
+
+- Twitter Card Validator: https://cards-dev.twitter.com/validator
+- Facebook Debugger: https://developers.facebook.com/tools/debug/
+- Google Rich Results: https://search.google.com/test/rich-results
+
+### TODO: Google Analytics (opcional)
+
+1. Crie conta em https://analytics.google.com
+2. Crie uma propriedade GA4
+3. Copie o ID de medicao (G-XXXXXXXXXX)
+4. Instale no Next.js:
+
+```bash
+pnpm --filter @dindin/web add @next/third-parties
+```
+
+```tsx
+// src/app/layout.tsx
+import { GoogleAnalytics } from "@next/third-parties/google";
+
+// No final do body:
+<GoogleAnalytics gaId="G-XXXXXXXXXX" />
+```
+
+### Dicas para melhorar ranking
+
+- Adicione conteudo na landing page (textos, beneficios)
+- Crie uma pagina `/sobre` ou `/como-funciona`
+- Consiga backlinks de outros sites
+- Mantenha o site rapido (ja esta com SSR/SSG)
+- Atualize o sitemap quando adicionar novas paginas publicas

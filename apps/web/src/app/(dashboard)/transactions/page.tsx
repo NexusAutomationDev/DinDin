@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TransactionsContent } from "./transactions-content";
+
+export const metadata: Metadata = {
+  title: "Transacoes",
+  description: "Veja e gerencie todas as suas transacoes financeiras",
+};
 
 function TransactionsLoading() {
   return (
