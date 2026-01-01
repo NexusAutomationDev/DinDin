@@ -21,6 +21,7 @@ model User {
   streak               Int       @default(0)
   longestStreak        Int       @default(0)
   lastActiveDate       DateTime?
+  scheduledDeletionAt  DateTime? // Data agendada para exclusao (30 dias apos solicitacao)
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
