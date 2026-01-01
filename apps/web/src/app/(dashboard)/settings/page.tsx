@@ -140,9 +140,6 @@ export default function SettingsPage() {
             <LogOut className="h-4 w-4" />
             Sair da conta
           </Button>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Voce sera desconectado e o token sera invalidado
-          </p>
         </CardContent>
       </Card>
     </div>
