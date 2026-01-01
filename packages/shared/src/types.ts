@@ -162,6 +162,60 @@ export interface UserStreak {
   isActiveToday: boolean;
 }
 
+// === BADGE ===
+export interface Badge {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  emoji: string;
+  createdAt: Date;
+}
+
+export interface UserBadge {
+  id: string;
+  badgeId: string;
+  badge: Badge;
+  unlockedAt: Date;
+}
+
+export interface BadgeWithStatus extends Badge {
+  unlocked: boolean;
+  unlockedAt?: Date;
+}
+
+// === NOTIFICATION ===
+export type DevicePlatform = "web" | "android" | "ios";
+
+export interface DeviceToken {
+  id: string;
+  token: string;
+  platform: DevicePlatform;
+  createdAt: Date;
+}
+
+export interface NotificationPreference {
+  id: string;
+  dailyReminder: boolean;
+  dailyReminderTime: string;
+  goalAlerts: boolean;
+  streakAlerts: boolean;
+  weeklyReport: boolean;
+}
+
+export interface UpdateNotificationPreferenceDTO {
+  dailyReminder?: boolean;
+  dailyReminderTime?: string;
+  goalAlerts?: boolean;
+  streakAlerts?: boolean;
+  weeklyReport?: boolean;
+}
+
+export interface RegisterDeviceDTO {
+  token: string;
+  platform: DevicePlatform;
+}
+
 // === API ===
 export interface ApiResponse<T = unknown> {
   success: boolean;

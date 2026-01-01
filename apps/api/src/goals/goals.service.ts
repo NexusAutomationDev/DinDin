@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService, GoalType as PrismaGoalType, Prisma } from "../prisma";
+import { BadgesService } from "../badges";
 import { CreateGoalDto, UpdateGoalDto } from "./dto";
 import { Goal, GoalType } from "@dindin/shared";
 
 @Injectable()
 export class GoalsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private badgesService: BadgesService
+  ) {}
 
   async findAll(userId: string): Promise<Goal[]> {
     const goals = await this.prisma.goal.findMany({
@@ -73,6 +77,11 @@ export class GoalsService {
       where: { id },
       data: updateData,
     });
+
+    // Check for badge if goal was just completed
+    if (goal.isCompleted && !existing.isCompleted) {
+      await this.badgesService.checkAndUnlockBadges(userId);
+    }
 
     return this.buildGoalResponse(goal);
   }

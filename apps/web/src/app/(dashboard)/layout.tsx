@@ -1,6 +1,7 @@
 import { Header } from "@/components/shared/Header";
 import { MobileNav } from "@/components/shared/MobileNav";
 import { Sidebar } from "@/components/shared/Sidebar";
+import { NotificationPermission } from "@/components/features/notifications";
 
 export default function DashboardLayout({
   children,
@@ -17,6 +18,7 @@ export default function DashboardLayout({
         </main>
       </div>
       <MobileNav />
+      <NotificationPermission />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, ArrowLeftRight, PieChart, Target, Settings } from "lucide-react";
+import { Home, ArrowLeftRight, PieChart, Target, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -10,7 +10,7 @@ const navItems = [
   { href: "/transactions", icon: ArrowLeftRight, label: "Transacoes" },
   { href: "/summary", icon: PieChart, label: "Resumo" },
   { href: "/goals", icon: Target, label: "Metas" },
-  { href: "/settings", icon: Settings, label: "Config" },
+  { href: "/badges", icon: Trophy, label: "Conquistas" },
 ];
 
 export function MobileNav() {

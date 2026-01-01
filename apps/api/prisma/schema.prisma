@@ -24,12 +24,15 @@ model User {
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
-  accounts                Account[]
-  transactions            Transaction[]
-  goals                   Goal[]
-  categories              Category[]
-  refreshTokens           RefreshToken[]
-  recurringTransactions   RecurringTransaction[]
+  accounts                 Account[]
+  transactions             Transaction[]
+  goals                    Goal[]
+  categories               Category[]
+  refreshTokens            RefreshToken[]
+  recurringTransactions    RecurringTransaction[]
+  deviceTokens             DeviceToken[]
+  notificationPreference   NotificationPreference?
+  userBadges               UserBadge[]
 
   @@map("users")
 }
@@ -168,4 +171,59 @@ model RecurringTransaction {
 enum RecurringTransactionStatus {
   active
   paused
+}
+
+// === DEVICE TOKEN (FCM) ===
+model DeviceToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  platform  String   // web, android, ios
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+// === NOTIFICATION PREFERENCE ===
+model NotificationPreference {
+  id                String  @id @default(uuid())
+  userId            String  @unique
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dailyReminder     Boolean @default(true)
+  dailyReminderTime String  @default("12:00")
+  goalAlerts        Boolean @default(true)
+  streakAlerts      Boolean @default(true)
+  weeklyReport      Boolean @default(true)
+
+  @@map("notification_preferences")
+}
+
+// === BADGE ===
+model Badge {
+  id          String   @id @default(uuid())
+  code        String   @unique  // first_transaction, streak_7, etc
+  name        String
+  description String
+  emoji       String
+  createdAt   DateTime @default(now())
+
+  userBadges  UserBadge[]
+
+  @@map("badges")
+}
+
+// === USER BADGE ===
+model UserBadge {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId    String
+  badge      Badge    @relation(fields: [badgeId], references: [id])
+  unlockedAt DateTime @default(now())
+
+  @@unique([userId, badgeId])
+  @@index([userId])
+  @@map("user_badges")
 }
