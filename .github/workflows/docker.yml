@@ -9,6 +9,9 @@ on:
 env:
   IMAGE_NAME: biellil/dindin
 
+permissions:
+  contents: read
+
 jobs:
   build-api:
     runs-on: ubuntu-latest
@@ -106,6 +109,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [build-api, build-web]
     permissions:
+      contents: read
       actions: write
     steps:
       - name: Checkout
