@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -61,13 +62,16 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
   const isValid = title && amount && deadline;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="h-[90vh] rounded-t-3xl">
-        <SheetHeader className="text-left">
-          <SheetTitle className="text-xl">🎯 Nova meta</SheetTitle>
-        </SheetHeader>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <span className="text-2xl">🎯</span>
+            Nova meta
+          </DialogTitle>
+        </DialogHeader>
 
-        <div className="mt-6 flex flex-col gap-5 overflow-y-auto">
+        <div className="flex flex-col gap-5 pt-2">
           {/* Emoji */}
           <div>
             <label className="mb-2 block text-sm font-medium text-muted-foreground">
@@ -80,7 +84,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
                   type="button"
                   onClick={() => setEmoji(e)}
                   className={cn(
-                    "flex h-12 w-12 items-center justify-center rounded-xl text-2xl transition-all",
+                    "flex h-10 w-10 items-center justify-center rounded-xl text-xl transition-all",
                     emoji === e
                       ? "bg-primary ring-2 ring-primary ring-offset-2"
                       : "bg-muted hover:bg-muted/80"
@@ -101,7 +105,6 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
               placeholder="Ex: Nao estourar no role"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="h-12"
             />
           </div>
 
@@ -116,7 +119,6 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
               placeholder="200,00"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="h-12"
             />
           </div>
 
@@ -132,13 +134,13 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
                   type="button"
                   onClick={() => setType(opt.value)}
                   className={cn(
-                    "rounded-xl p-3 text-left transition-all",
+                    "rounded-xl p-2 text-left transition-all",
                     type === opt.value
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted hover:bg-muted/80"
                   )}
                 >
-                  <p className="font-medium">{opt.label}</p>
+                  <p className="text-sm font-medium">{opt.label}</p>
                   <p className="text-xs opacity-70">{opt.description}</p>
                 </button>
               ))}
@@ -154,21 +156,20 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
               type="date"
               value={deadline}
               onChange={(e) => setDeadline(e.target.value)}
-              className="h-12"
             />
           </div>
+        </div>
 
-          {/* Botao */}
+        <DialogFooter className="mt-4">
           <Button
             onClick={handleSubmit}
             disabled={!isValid}
-            size="lg"
-            className="mt-4 h-14 text-lg"
+            className="w-full"
           >
             Criar meta
           </Button>
-        </div>
-      </SheetContent>
-    </Sheet>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

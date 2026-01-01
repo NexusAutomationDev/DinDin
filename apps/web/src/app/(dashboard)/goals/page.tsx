@@ -4,12 +4,14 @@ import { useState, useEffect, useTransition } from "react";
 import { toast } from "sonner";
 import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GoalList, GoalForm } from "@/components/features/goals";
+import { GoalList, GoalForm, GoalEditDialog } from "@/components/features/goals";
 import { getGoals, createGoal } from "@/app/actions/goals";
 import type { Goal, GoalType } from "@dindin/shared";
 
 export default function GoalsPage() {
   const [formOpen, setFormOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
@@ -54,11 +56,8 @@ export default function GoalsPage() {
   };
 
   const handleGoalClick = (goal: Goal) => {
-    if (goal.isCompleted) {
-      toast.success(`Parabens! Voce bateu a meta "${goal.title}"`);
-    } else {
-      toast.info(`${goal.emoji} ${goal.title}`);
-    }
+    setSelectedGoal(goal);
+    setEditDialogOpen(true);
   };
 
   return (
@@ -90,6 +89,14 @@ export default function GoalsPage() {
 
       {/* Form */}
       <GoalForm open={formOpen} onOpenChange={setFormOpen} onSave={handleSave} />
+
+      {/* Edit Dialog */}
+      <GoalEditDialog
+        goal={selectedGoal}
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        onUpdate={loadGoals}
+      />
     </div>
   );
 }
