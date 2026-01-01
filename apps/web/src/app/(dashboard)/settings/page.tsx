@@ -84,7 +84,7 @@ export default function SettingsPage() {
   };
 
   const hasChanges = user && name !== user.name;
-  const isScheduledForDeletion = user?.scheduledDeletionAt;
+  const isScheduledForDeletion = !!user?.scheduledDeletionAt;
 
   if (isLoading) {
     return (
