@@ -16,6 +16,6 @@ export const userService = {
   },
 
   async getStreak(): Promise<StreakInfo> {
-    return api.get<StreakInfo>("/users/streak");
+    return api.get<StreakInfo>("/users/me/streak");
   },
 };

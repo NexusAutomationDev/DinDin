@@ -107,6 +107,31 @@ export class UsersService {
     });
   }
 
+  async requestDeletion(userId: string) {
+    // Agendar exclusao para 30 dias
+    const scheduledDeletionAt = new Date();
+    scheduledDeletionAt.setDate(scheduledDeletionAt.getDate() + 30);
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { scheduledDeletionAt },
+    });
+
+    return {
+      success: true,
+      scheduledDeletionAt: scheduledDeletionAt.toISOString(),
+    };
+  }
+
+  async cancelDeletion(userId: string) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { scheduledDeletionAt: null },
+    });
+
+    return { success: true };
+  }
+
   private buildUserResponse(user: {
     id: string;
     email?: string | null;
@@ -115,6 +140,7 @@ export class UsersService {
     avatarUrl: string | null;
     streak: number;
     lastActiveDate: Date | null;
+    scheduledDeletionAt?: Date | null;
     createdAt: Date;
     updatedAt: Date;
   }) {
@@ -135,6 +161,7 @@ export class UsersService {
       avatarUrl: user.avatarUrl,
       streak: user.streak,
       lastActiveDate: user.lastActiveDate?.toISOString().split("T")[0],
+      scheduledDeletionAt: user.scheduledDeletionAt?.toISOString() || null,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };
