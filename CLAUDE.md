@@ -5,13 +5,14 @@ App de controle de gastos para jovens. Simples, visual, com emojis.
 ## Stack
 
 - **Frontend**: Next.js 16 + React 19 + Tailwind CSS + shadcn/ui
-- **Backend**: NestJS 11 + TypeScript (a implementar)
+- **Backend**: NestJS 11 + TypeScript
 - **Monorepo**: pnpm workspaces + Turborepo
-- **Database**: PostgreSQL + Prisma (a implementar)
+- **Database**: PostgreSQL + Prisma
 
 ## Documentacao
 
 - [Frontend](./docs/FRONTEND.md) - Tipos, endpoints, componentes
+- [Backend](./docs/BACKEND.md) - API, database, autenticacao
 
 ## Estrutura
 
@@ -31,14 +32,15 @@ DinDin/
 │   │           └── mock/        # Dados fake (temporario)
 │   │
 │   └── api/                    # Backend (NestJS) - porta 3001
-│       └── src/                # Hello World (a implementar)
+│       └── src/                # Modules: auth, users, transactions, etc
 │
 ├── packages/
 │   └── shared/                 # Types compartilhados
 │       └── src/types.ts        # User, Transaction, Category, Goal, etc
 │
 ├── docs/
-│   └── FRONTEND.md             # Documentacao do frontend
+│   ├── FRONTEND.md             # Documentacao do frontend
+│   └── BACKEND.md              # Documentacao da API
 │
 ├── turbo.json
 ├── pnpm-workspace.yaml
@@ -92,7 +94,7 @@ pnpm db:seed      # Popula banco com dados iniciais
 
 ## Endpoints Backend
 
-Ver [docs/FRONTEND.md](./docs/FRONTEND.md) para lista completa.
+Ver [docs/BACKEND.md](./docs/BACKEND.md) para lista completa.
 
 ## Packages
 
