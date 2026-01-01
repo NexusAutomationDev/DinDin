@@ -1,14 +1,24 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Loader2, Lock } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useAuth } from "@/providers";
+
+const loginSchema = z.object({
+  email: z.string().min(1, "Email obrigatorio").email("Email invalido"),
+  password: z.string().min(1, "Senha obrigatoria"),
+});
+
+type LoginFormData = z.infer<typeof loginSchema>;
 
 function GoogleIcon() {
   return (
@@ -42,9 +52,6 @@ function AppleIcon() {
 }
 
 function LoginForm() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isAppleLoading, setIsAppleLoading] = useState(false);
   const { login, loginWithGoogle, loginWithApple } = useAuth();
@@ -52,23 +59,21 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") || "/dashboard";
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
 
-    if (!email || !password) {
-      toast.error("Preencha todos os campos");
-      return;
-    }
-
-    setIsLoading(true);
+  const onSubmit = async (data: LoginFormData) => {
     try {
-      await login(email, password);
+      await login(data.email, data.password);
       toast.success("Login realizado com sucesso!");
       router.push(redirect);
     } catch {
       toast.error("Email ou senha incorretos");
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -77,7 +82,6 @@ function LoginForm() {
     try {
       await loginWithGoogle();
       toast.success("Login realizado com sucesso!");
-      // Forca navegacao completa para o middleware ler o cookie
       window.location.href = redirect;
     } catch (error) {
       console.error("Google login error:", error);
@@ -92,7 +96,6 @@ function LoginForm() {
     try {
       await loginWithApple();
       toast.success("Login realizado com sucesso!");
-      // Forca navegacao completa para o middleware ler o cookie
       window.location.href = redirect;
     } catch (error) {
       console.error("Apple login error:", error);
@@ -102,7 +105,7 @@ function LoginForm() {
     }
   };
 
-  const anyLoading = isLoading || isGoogleLoading || isAppleLoading;
+  const anyLoading = isSubmitting || isGoogleLoading || isAppleLoading;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-zinc-50 to-zinc-100 p-4 dark:from-zinc-900 dark:to-zinc-950">
@@ -161,35 +164,39 @@ function LoginForm() {
           </div>
 
           {/* Email Login Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
               <label className="mb-2 block text-sm font-medium">Email</label>
               <Input
                 type="email"
                 placeholder="seu@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
                 className="h-12"
                 disabled={anyLoading}
+                {...register("email")}
               />
+              {errors.email && (
+                <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
+              )}
             </div>
             <div>
               <label className="mb-2 block text-sm font-medium">Senha</label>
               <Input
                 type="password"
                 placeholder="Sua senha"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
                 className="h-12"
                 disabled={anyLoading}
+                {...register("password")}
               />
+              {errors.password && (
+                <p className="mt-1 text-sm text-red-500">{errors.password.message}</p>
+              )}
             </div>
             <Button
               type="submit"
               className="h-12 w-full text-lg"
               disabled={anyLoading}
             >
-              {isLoading ? (
+              {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                   Entrando...
@@ -208,6 +215,12 @@ function LoginForm() {
             >
               Criar conta
             </Link>
+          </div>
+
+          {/* Security Notice */}
+          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+            <Lock className="h-3 w-3" />
+            <span>Seus dados sao totalmente criptografados</span>
           </div>
         </CardContent>
       </Card>
