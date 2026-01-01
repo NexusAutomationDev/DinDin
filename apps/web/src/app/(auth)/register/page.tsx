@@ -141,16 +141,13 @@ export default function RegisterPage() {
             <Button
               type="button"
               variant="outline"
-              className="h-12 w-full text-base"
-              onClick={handleAppleLogin}
-              disabled={anyLoading}
+              className="h-12 w-full text-base opacity-50"
+              disabled
+              title="Em breve"
             >
-              {isAppleLoading ? (
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              ) : (
-                <AppleIcon />
-              )}
+              <AppleIcon />
               <span className="ml-2">Continuar com Apple</span>
+              <span className="ml-auto text-xs text-muted-foreground">Em breve</span>
             </Button>
           </div>
 
