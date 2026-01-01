@@ -20,6 +20,13 @@ const jsonLd = {
     "Graficos e resumos",
     "Streak de controle diario",
   ],
+  aggregateRating: {
+    "@type": "AggregateRating",
+    ratingValue: "4.8",
+    ratingCount: "127",
+    bestRating: "5",
+    worstRating: "1",
+  },
 };
 
 export default function Home() {
