@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useTransition, useCallback } from "react";
+import { useState, useEffect, useTransition, useCallback, useRef } from "react";
 import { useQueryState, parseAsStringLiteral } from "nuqs";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,8 +14,38 @@ import type { TransactionType, Transaction, CreateTransactionDTO, PaginatedRespo
 const filterOptions = ["all", "expense", "income", "recurring"] as const;
 
 export function TransactionsContent() {
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [transactionType, setTransactionType] = useState<TransactionType>("expense");
+  const searchParams = useSearchParams();
+
+  // Parse URL params for PWA shortcuts and share target
+  const newType = searchParams.get("new");
+  const urlDescription = searchParams.get("description");
+  const urlAmount = searchParams.get("amount");
+  const hasNewParam = newType === "expense" || newType === "income";
+
+  const [sheetOpen, setSheetOpen] = useState(hasNewParam);
+  const [transactionType, setTransactionType] = useState<TransactionType>(
+    hasNewParam ? (newType as TransactionType) : "expense"
+  );
+  const [initialDescription, setInitialDescription] = useState<string | undefined>(
+    urlDescription || undefined
+  );
+  const [initialAmount, setInitialAmount] = useState<number | undefined>(
+    urlAmount ? Math.round(parseFloat(urlAmount) * 100) : undefined
+  );
+  const urlParamsCleared = useRef(false);
+
+  // Clear URL params after initial render (one-time effect)
+  useEffect(() => {
+    if (hasNewParam && !urlParamsCleared.current) {
+      urlParamsCleared.current = true;
+      const url = new URL(window.location.href);
+      url.searchParams.delete("new");
+      url.searchParams.delete("description");
+      url.searchParams.delete("amount");
+      window.history.replaceState({}, "", url.pathname + url.search);
+    }
+  }, [hasNewParam]);
+
   const [editTransaction, setEditTransaction] = useState<Transaction | null>(null);
   const [isPending, startTransition] = useTransition();
   const [data, setData] = useState<PaginatedResponse<Transaction> | null>(null);
@@ -48,6 +79,8 @@ export function TransactionsContent() {
 
   const handleAddClick = (type: TransactionType) => {
     setTransactionType(type);
+    setInitialAmount(undefined);
+    setInitialDescription(undefined);
     setSheetOpen(true);
   };
 
@@ -161,6 +194,8 @@ export function TransactionsContent() {
         onOpenChange={setSheetOpen}
         type={transactionType}
         onSave={handleSave}
+        initialAmount={initialAmount}
+        initialDescription={initialDescription}
       />
 
       {/* Edit Dialog */}

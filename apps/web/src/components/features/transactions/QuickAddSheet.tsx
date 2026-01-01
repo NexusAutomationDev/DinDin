@@ -29,6 +29,8 @@ interface QuickAddSheetProps {
   onOpenChange: (open: boolean) => void;
   type: TransactionType;
   onSave: (data: { amount: number; categoryId: string; description: string }) => void;
+  initialAmount?: number;
+  initialDescription?: string;
 }
 
 export function QuickAddSheet({
@@ -36,10 +38,12 @@ export function QuickAddSheet({
   onOpenChange,
   type,
   onSave,
+  initialAmount,
+  initialDescription,
 }: QuickAddSheetProps) {
-  const [amount, setAmount] = useState(0);
+  const [amount, setAmount] = useState(initialAmount ?? 0);
   const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [description, setDescription] = useState("");
+  const [description, setDescription] = useState(initialDescription ?? "");
   const [isRecurring, setIsRecurring] = useState(false);
   const [dayOfMonth, setDayOfMonth] = useState(new Date().getDate());
   const [isPending, startTransition] = useTransition();
