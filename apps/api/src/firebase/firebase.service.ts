@@ -69,4 +69,57 @@ export class FirebaseService implements OnModuleInit {
     }
     return this.app.auth().getUser(uid);
   }
+
+  async sendPushNotification(
+    token: string,
+    title: string,
+    body: string,
+    data?: Record<string, string>
+  ): Promise<string | null> {
+    if (!this.app) {
+      this.logger.warn("Firebase not configured, skipping push notification");
+      return null;
+    }
+
+    try {
+      const messageId = await this.app.messaging().send({
+        token,
+        notification: { title, body },
+        data,
+        webpush: {
+          fcmOptions: { link: "/dashboard" },
+        },
+      });
+      return messageId;
+    } catch (error) {
+      this.logger.error(`Failed to send push notification: ${error}`);
+      return null;
+    }
+  }
+
+  async sendPushToMultiple(
+    tokens: string[],
+    title: string,
+    body: string,
+    data?: Record<string, string>
+  ): Promise<admin.messaging.BatchResponse | null> {
+    if (!this.app || tokens.length === 0) {
+      return null;
+    }
+
+    try {
+      const response = await this.app.messaging().sendEachForMulticast({
+        tokens,
+        notification: { title, body },
+        data,
+        webpush: {
+          fcmOptions: { link: "/dashboard" },
+        },
+      });
+      return response;
+    } catch (error) {
+      this.logger.error(`Failed to send multicast notification: ${error}`);
+      return null;
+    }
+  }
 }

@@ -13,6 +13,8 @@ import { TransactionsModule } from "./transactions";
 import { SummaryModule } from "./summary";
 import { GoalsModule } from "./goals";
 import { RecurringTransactionsModule } from "./recurring-transactions";
+import { NotificationsModule } from "./notifications";
+import { BadgesModule } from "./badges";
 
 @Module({
   imports: [
@@ -51,6 +53,8 @@ import { RecurringTransactionsModule } from "./recurring-transactions";
     SummaryModule,
     GoalsModule,
     RecurringTransactionsModule,
+    NotificationsModule,
+    BadgesModule,
   ],
   providers: [
     {

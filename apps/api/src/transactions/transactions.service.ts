@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService, TransactionType as PrismaTransactionType, Prisma } from "../prisma";
 import { UsersService } from "../users";
+import { BadgesService } from "../badges";
 import {
   CreateTransactionDto,
   UpdateTransactionDto,
@@ -12,7 +13,8 @@ import { Transaction, TransactionType } from "@dindin/shared";
 export class TransactionsService {
   constructor(
     private prisma: PrismaService,
-    private usersService: UsersService
+    private usersService: UsersService,
+    private badgesService: BadgesService
   ) {}
 
   async findAll(userId: string, query: QueryTransactionsDto) {
@@ -87,6 +89,9 @@ export class TransactionsService {
 
     // Update user streak
     await this.usersService.updateStreak(userId);
+
+    // Check for new badges
+    await this.badgesService.checkAndUnlockBadges(userId);
 
     return this.buildTransactionResponse(transaction);
   }
