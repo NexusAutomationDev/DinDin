@@ -9,7 +9,7 @@ RUN corepack enable && corepack prepare pnpm@10.26.2 --activate
 WORKDIR /app
 
 # Copy workspace files
-COPY .npmrc pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY .npmrc pnpm-lock.yaml pnpm-workspace.yaml package.json turbo.json ./
 COPY packages ./packages
 COPY apps/api ./apps/api
 
@@ -20,8 +20,8 @@ RUN pnpm install --frozen-lockfile
 ENV DATABASE_URL="postgresql://user:pass@localhost:5432/db"
 RUN pnpm --filter @dindin/api db:generate
 
-# Build
-RUN pnpm --filter @dindin/api build
+# Build with Turbo
+RUN pnpm turbo build --filter=@dindin/api
 
 # Production stage
 FROM node:20-slim AS runner
