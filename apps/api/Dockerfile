@@ -16,7 +16,8 @@ COPY apps/api ./apps/api
 # Install dependencies
 RUN pnpm install --frozen-lockfile
 
-# Generate Prisma client
+# Generate Prisma client (DATABASE_URL dummy for build only)
+ENV DATABASE_URL="postgresql://user:pass@localhost:5432/db"
 RUN pnpm --filter @dindin/api db:generate
 
 # Build
