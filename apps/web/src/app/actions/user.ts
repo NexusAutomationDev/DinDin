@@ -44,3 +44,33 @@ export async function getStreak(): Promise<ActionResult<UserStreak>> {
     return { success: false, error: "Erro ao buscar streak" };
   }
 }
+
+export async function requestAccountDeletion(): Promise<ActionResult> {
+  try {
+    await serverApi.post("/users/me/request-deletion", {});
+
+    revalidatePath("/settings");
+
+    return { success: true };
+  } catch (error) {
+    if (error instanceof ServerApiError) {
+      return { success: false, error: error.message };
+    }
+    return { success: false, error: "Erro ao solicitar exclusao da conta" };
+  }
+}
+
+export async function cancelAccountDeletion(): Promise<ActionResult> {
+  try {
+    await serverApi.post("/users/me/cancel-deletion", {});
+
+    revalidatePath("/settings");
+
+    return { success: true };
+  } catch (error) {
+    if (error instanceof ServerApiError) {
+      return { success: false, error: error.message };
+    }
+    return { success: false, error: "Erro ao cancelar exclusao da conta" };
+  }
+}

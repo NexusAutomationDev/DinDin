@@ -53,8 +53,7 @@ function AppleIcon() {
 
 function LoginForm() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const [isAppleLoading, setIsAppleLoading] = useState(false);
-  const { login, loginWithGoogle, loginWithApple } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") || "/dashboard";
@@ -91,21 +90,7 @@ function LoginForm() {
     }
   };
 
-  const handleAppleLogin = async () => {
-    setIsAppleLoading(true);
-    try {
-      await loginWithApple();
-      toast.success("Login realizado com sucesso!");
-      window.location.href = redirect;
-    } catch (error) {
-      console.error("Apple login error:", error);
-      toast.error("Erro ao fazer login com Apple");
-    } finally {
-      setIsAppleLoading(false);
-    }
-  };
-
-  const anyLoading = isSubmitting || isGoogleLoading || isAppleLoading;
+  const anyLoading = isSubmitting || isGoogleLoading;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-zinc-50 to-zinc-100 p-4 dark:from-zinc-900 dark:to-zinc-950">

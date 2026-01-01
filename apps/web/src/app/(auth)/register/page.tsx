@@ -58,8 +58,7 @@ function AppleIcon() {
 
 export default function RegisterPage() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const [isAppleLoading, setIsAppleLoading] = useState(false);
-  const { register: registerUser, loginWithGoogle, loginWithApple } = useAuth();
+  const { register: registerUser, loginWithGoogle } = useAuth();
   const router = useRouter();
 
   const {
@@ -94,21 +93,7 @@ export default function RegisterPage() {
     }
   };
 
-  const handleAppleLogin = async () => {
-    setIsAppleLoading(true);
-    try {
-      await loginWithApple();
-      toast.success("Conta criada com sucesso!");
-      router.push("/dashboard");
-    } catch (error) {
-      console.error("Apple login error:", error);
-      toast.error("Erro ao criar conta com Apple");
-    } finally {
-      setIsAppleLoading(false);
-    }
-  };
-
-  const anyLoading = isSubmitting || isGoogleLoading || isAppleLoading;
+  const anyLoading = isSubmitting || isGoogleLoading;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-zinc-50 to-zinc-100 p-4 dark:from-zinc-900 dark:to-zinc-950">

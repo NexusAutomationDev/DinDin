@@ -75,9 +75,10 @@ interface User {
   id: string;
   email: string;
   name: string;
-  avatarEmoji: string;
+  avatarUrl?: string | null;
   streak: number;
   lastActiveDate?: string;
+  scheduledDeletionAt?: string | null; // Data agendada para exclusao (30 dias apos solicitacao)
   createdAt: Date;
   updatedAt: Date;
 }
@@ -217,6 +218,12 @@ interface ApiResponse<T = unknown> {
 | GET | `/users/me` | - | `User` |
 | PATCH | `/users/me` | `{ name?, avatarEmoji? }` | `User` |
 | GET | `/users/streak` | - | `StreakInfo` |
+| POST | `/users/me/request-deletion` | - | `{ success: true, scheduledDeletionAt: string }` |
+| POST | `/users/me/cancel-deletion` | - | `{ success: true }` |
+
+> **Soft Delete**: Ao solicitar exclusao, a conta e marcada com `scheduledDeletionAt` (30 dias no futuro).
+> Se o usuario fizer login antes dos 30 dias, o campo deve ser limpo automaticamente.
+> Um cron job deve deletar permanentemente contas apos a data agendada.
 
 ### Categories
 | Metodo | Endpoint | Query | Resposta |
