@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   BalanceCard,
@@ -10,11 +10,13 @@ import {
   StreakBadge,
 } from "@/components/features/dashboard";
 import { QuickAddSheet } from "@/components/features/transactions";
+import { createTransaction } from "@/app/actions/transactions";
 import type { TransactionType } from "@dindin/shared";
 
 export default function DashboardPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [transactionType, setTransactionType] = useState<TransactionType>("expense");
+  const [, startTransition] = useTransition();
 
   const handleAddExpense = () => {
     setTransactionType("expense");
@@ -27,12 +29,25 @@ export default function DashboardPage() {
   };
 
   const handleSave = (data: { amount: number; categoryId: string; description: string }) => {
-    setSheetOpen(false);
-    toast.success(
-      transactionType === "expense"
-        ? `Gasto de R$ ${(data.amount / 100).toFixed(2)} registrado! 📝`
-        : `Entrada de R$ ${(data.amount / 100).toFixed(2)} registrada! 💰`
-    );
+    startTransition(async () => {
+      const result = await createTransaction({
+        type: transactionType,
+        amount: data.amount,
+        categoryId: data.categoryId,
+        description: data.description || (transactionType === "expense" ? "Gasto" : "Entrada"),
+      });
+
+      if (result.success) {
+        setSheetOpen(false);
+        toast.success(
+          transactionType === "expense"
+            ? `Gasto de R$ ${(data.amount / 100).toFixed(2)} registrado!`
+            : `Entrada de R$ ${(data.amount / 100).toFixed(2)} registrada!`
+        );
+      } else {
+        toast.error(result.error || "Erro ao salvar transação");
+      }
+    });
   };
 
   return (
