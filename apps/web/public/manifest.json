@@ -1,12 +1,17 @@
 {
+  "id": "/",
   "name": "DinDin",
   "short_name": "DinDin",
-  "description": "App de controle de gastos para jovens",
+  "description": "App de controle de gastos para jovens. Simples, visual, com emojis.",
+  "lang": "pt-BR",
+  "dir": "ltr",
   "start_url": "/dashboard",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#09090b",
   "theme_color": "#09090b",
   "orientation": "portrait",
+  "categories": ["finance", "lifestyle", "utilities"],
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -32,5 +37,91 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "shortcuts": [
+    {
+      "name": "Adicionar Gasto",
+      "short_name": "+ Gasto",
+      "description": "Registrar uma nova despesa",
+      "url": "/transactions?new=expense",
+      "icons": [
+        {
+          "src": "/icons/shortcut-expense.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Adicionar Entrada",
+      "short_name": "+ Entrada",
+      "description": "Registrar uma nova receita",
+      "url": "/transactions?new=income",
+      "icons": [
+        {
+          "src": "/icons/shortcut-income.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Ver Metas",
+      "short_name": "Metas",
+      "description": "Acompanhar suas metas financeiras",
+      "url": "/goals",
+      "icons": [
+        {
+          "src": "/icons/shortcut-goals.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Resumo Mensal",
+      "short_name": "Resumo",
+      "description": "Ver resumo do mês",
+      "url": "/summary",
+      "icons": [
+        {
+          "src": "/icons/shortcut-summary.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/dashboard.png",
+      "sizes": "2754x1696",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Dashboard principal com saldo e transações recentes"
+    },
+    {
+      "src": "/screenshots/transactions.png",
+      "sizes": "2754x1696",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Lista de transações"
+    }
+  ],
+  "share_target": {
+    "action": "/share",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "handle_links": "preferred",
+  "edge_side_panel": {
+    "preferred_width": 400
+  }
 }
