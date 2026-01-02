@@ -163,7 +163,7 @@ export function TransactionsContent() {
       </div>
 
       {/* Filtros */}
-      <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
+      <Tabs id="tour-transactions-list" value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="all">Todos</TabsTrigger>
           <TabsTrigger value="expense">Gastos</TabsTrigger>

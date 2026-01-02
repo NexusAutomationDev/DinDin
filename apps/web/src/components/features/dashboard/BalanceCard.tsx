@@ -40,7 +40,7 @@ export function BalanceCard() {
   }
 
   return (
-    <Card className="bg-gradient-to-br from-zinc-900 to-zinc-800 text-white dark:from-zinc-800 dark:to-zinc-900">
+    <Card id="tour-balance" className="bg-gradient-to-br from-zinc-900 to-zinc-800 text-white dark:from-zinc-800 dark:to-zinc-900">
       <CardContent className="p-4 md:p-6">
         <div className="flex items-center justify-between">
           <div>

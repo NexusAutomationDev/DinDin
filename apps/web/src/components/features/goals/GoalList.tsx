@@ -45,7 +45,7 @@ export function GoalList({ goals, onGoalClick, isLoading }: GoalListProps) {
   const completedGoals = goals.filter((g) => g.isCompleted);
 
   return (
-    <div className="space-y-6">
+    <div id="tour-goals-list" className="space-y-6">
       {activeGoals.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-sm font-medium text-muted-foreground">Ativas</h3>

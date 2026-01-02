@@ -10,7 +10,7 @@ interface QuickActionsProps {
 
 export function QuickActions({ onAddExpense, onAddIncome }: QuickActionsProps) {
   return (
-    <div className="flex gap-2 md:gap-3">
+    <div id="tour-quick-actions" className="flex gap-2 md:gap-3">
       <Button
         onClick={onAddExpense}
         variant="outline"

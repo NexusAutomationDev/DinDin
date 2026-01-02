@@ -27,6 +27,7 @@ export function MobileNav() {
             <Link
               key={item.href}
               href={item.href}
+              id={`tour-mobile-nav-${item.href.slice(1)}`}
               className={cn(
                 "flex flex-1 flex-col items-center gap-0.5 rounded-xl py-2 text-xs transition-all duration-200 active:scale-95",
                 isActive

@@ -28,7 +28,7 @@ export function StreakBadge() {
   const { currentStreak, isActiveToday } = streak;
 
   return (
-    <Card className="bg-gradient-to-r from-orange-500 to-red-500 text-white">
+    <Card id="tour-streak" className="bg-gradient-to-r from-orange-500 to-red-500 text-white">
       <CardContent className="flex items-center justify-between p-3 md:p-4">
         <div className="flex items-center gap-2 md:gap-3">
           <span className="text-2xl md:text-3xl">🔥</span>
