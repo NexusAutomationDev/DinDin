@@ -1,1 +1,1 @@
-export { OnboardingModal, resetOnboarding } from "./OnboardingModal";
+export { OnboardingModal } from "./OnboardingModal";

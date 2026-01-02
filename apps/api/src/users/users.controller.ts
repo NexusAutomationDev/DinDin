@@ -32,4 +32,14 @@ export class UsersController {
   async cancelDeletion(@CurrentUser() user: User) {
     return this.usersService.cancelDeletion(user.id);
   }
+
+  @Post("me/complete-onboarding")
+  async completeOnboarding(@CurrentUser() user: User) {
+    return this.usersService.completeOnboarding(user.id);
+  }
+
+  @Post("me/reset-onboarding")
+  async resetOnboarding(@CurrentUser() user: User) {
+    return this.usersService.resetOnboarding(user.id);
+  }
 }

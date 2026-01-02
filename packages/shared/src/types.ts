@@ -12,6 +12,7 @@ export interface User {
   avatarUrl?: string | null;
   streak: number;
   lastActiveDate?: string;
+  hasCompletedOnboarding: boolean; // Se ja viu o tutorial
   scheduledDeletionAt?: string | null; // Data agendada para exclusao (30 dias apos solicitacao)
   createdAt: Date;
   updatedAt: Date;

@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useTransition } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Dialog,
   DialogContent,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, ChevronLeft, X } from "lucide-react";
-
-const ONBOARDING_KEY = "dindin_onboarding_completed";
+import { ChevronRight, ChevronLeft, X, Loader2 } from "lucide-react";
+import { useAuth } from "@/providers";
+import { completeOnboarding } from "@/app/actions/user";
 
 interface OnboardingStep {
   emoji: string;
@@ -57,18 +57,26 @@ const steps: OnboardingStep[] = [
 ];
 
 export function OnboardingModal() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
+  const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
-    // Verifica se ja completou o onboarding
-    const completed = localStorage.getItem(ONBOARDING_KEY);
-    if (!completed) {
+    // Verifica se o usuario ja completou o onboarding
+    if (user && !user.hasCompletedOnboarding) {
       // Pequeno delay pra nao aparecer instantaneamente
       const timer = setTimeout(() => setOpen(true), 500);
       return () => clearTimeout(timer);
     }
-  }, []);
+  }, [user]);
+
+  const handleComplete = () => {
+    startTransition(async () => {
+      await completeOnboarding();
+      setOpen(false);
+    });
+  };
 
   const handleNext = () => {
     if (currentStep < steps.length - 1) {
@@ -84,14 +92,8 @@ export function OnboardingModal() {
     }
   };
 
-  const handleComplete = () => {
-    localStorage.setItem(ONBOARDING_KEY, "true");
-    setOpen(false);
-  };
-
   const handleSkip = () => {
-    localStorage.setItem(ONBOARDING_KEY, "true");
-    setOpen(false);
+    handleComplete();
   };
 
   const step = steps[currentStep];
@@ -105,7 +107,8 @@ export function OnboardingModal() {
         <div className="flex justify-end p-3">
           <button
             onClick={handleSkip}
-            className="text-muted-foreground hover:text-foreground text-sm flex items-center gap-1"
+            disabled={isPending}
+            className="text-muted-foreground hover:text-foreground text-sm flex items-center gap-1 disabled:opacity-50"
           >
             Pular
             <X className="h-4 w-4" />
@@ -154,6 +157,7 @@ export function OnboardingModal() {
             <Button
               variant="outline"
               onClick={handlePrev}
+              disabled={isPending}
               className="flex-1"
             >
               <ChevronLeft className="h-4 w-4 mr-1" />
@@ -162,9 +166,12 @@ export function OnboardingModal() {
           )}
           <Button
             onClick={handleNext}
+            disabled={isPending}
             className={isFirstStep ? "w-full" : "flex-1"}
           >
-            {isLastStep ? (
+            {isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : isLastStep ? (
               "Comecar!"
             ) : (
               <>
@@ -177,9 +184,4 @@ export function OnboardingModal() {
       </DialogContent>
     </Dialog>
   );
-}
-
-// Funcao para resetar o onboarding (util pra settings)
-export function resetOnboarding() {
-  localStorage.removeItem(ONBOARDING_KEY);
 }
