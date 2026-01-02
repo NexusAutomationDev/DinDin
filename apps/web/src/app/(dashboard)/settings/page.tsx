@@ -57,7 +57,7 @@ export default function SettingsPage() {
     try {
       const result = await requestAccountDeletion();
       if (result.success) {
-        toast.success("Conta marcada para exclusão. Voce tem 30 dias para cancelar fazendo login novamente.");
+        toast.success("Conta marcada para exclusão. Você tem 30 dias para cancelar fazendo login novamente.");
         await logout();
       } else {
         toast.error(result.error || "Erro ao solicitar exclusão");
@@ -74,7 +74,7 @@ export default function SettingsPage() {
     try {
       const result = await cancelAccountDeletion();
       if (result.success) {
-        toast.success("Exclusao da conta cancelada!");
+        toast.success("Exclusão da conta cancelada!");
       } else {
         toast.error(result.error || "Erro ao cancelar exclusão");
       }

@@ -26,7 +26,7 @@ export function RecentTransactions() {
     return (
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-base md:text-lg">Ultimos movimentos</CardTitle>
+          <CardTitle className="text-base md:text-lg">Últimos movimentos</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 md:space-y-3">
           {[1, 2, 3].map((i) => (
@@ -49,7 +49,7 @@ export function RecentTransactions() {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-base md:text-lg">Ultimos movimentos</CardTitle>
+        <CardTitle className="text-base md:text-lg">Últimos movimentos</CardTitle>
         <Link
           href="/transactions"
           className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground md:gap-1 md:text-sm"

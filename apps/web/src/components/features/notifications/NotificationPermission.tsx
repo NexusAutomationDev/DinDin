@@ -53,7 +53,7 @@ export function NotificationPermission() {
       if (token) {
         // Register token with backend
         await registerDevice(token, "web");
-        toast.success("Notificacoes ativadas!");
+        toast.success("Notificações ativadas!");
 
         // Set up foreground message handler
         onForegroundMessage((payload) => {
@@ -66,11 +66,11 @@ export function NotificationPermission() {
           }
         });
       } else {
-        toast.error("Nao foi possivel ativar notificacoes");
+        toast.error("Não foi possível ativar notificações");
       }
     } catch (error) {
       console.error("Error enabling notifications:", error);
-      toast.error("Erro ao ativar notificacoes");
+      toast.error("Erro ao ativar notificações");
     } finally {
       setIsLoading(false);
       setShowPrompt(false);
@@ -92,7 +92,7 @@ export function NotificationPermission() {
             <Bell className="h-5 w-5 text-primary" />
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold">Ativar notificacoes?</h3>
+            <h3 className="font-semibold">Ativar notificações?</h3>
             <p className="mt-1 text-sm text-muted-foreground">
               Receba lembretes para registrar seus gastos e alertas de metas.
             </p>
@@ -106,7 +106,7 @@ export function NotificationPermission() {
                 onClick={handleDismiss}
                 disabled={isLoading}
               >
-                Agora nao
+                Agora não
               </Button>
             </div>
           </div>

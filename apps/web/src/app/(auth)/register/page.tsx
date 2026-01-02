@@ -180,7 +180,7 @@ export default function RegisterPage() {
               <label className="mb-2 block text-sm font-medium">Senha</label>
               <Input
                 type="password"
-                placeholder="Minimo 6 caracteres"
+                placeholder="Mínimo 6 caracteres"
                 className="h-12"
                 disabled={anyLoading}
                 {...register("password")}

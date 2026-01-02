@@ -60,7 +60,7 @@ export function BalanceCard() {
           </div>
         </div>
         <p className="mt-3 text-xs text-zinc-400 md:mt-4 md:text-sm">
-          {isPositive ? "Mandou bem! Ta sobrando grana 💪" : "Opa, ta no vermelho 😅"}
+          {isPositive ? "Mandou bem! Tá sobrando grana 💪" : "Opa, tá no vermelho 😅"}
         </p>
       </CardContent>
     </Card>

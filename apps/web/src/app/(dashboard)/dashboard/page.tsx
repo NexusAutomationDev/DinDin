@@ -52,10 +52,10 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-4 md:space-y-6">
-      {/* Saudacao */}
+      {/* Saudação */}
       <div>
-        <h1 className="text-xl font-bold md:text-2xl">E ai! 👋</h1>
-        <p className="text-sm text-muted-foreground md:text-base">Como ta a grana hoje?</p>
+        <h1 className="text-xl font-bold md:text-2xl">E aí! 👋</h1>
+        <p className="text-sm text-muted-foreground md:text-base">Como tá a grana hoje?</p>
       </div>
 
       {/* Streak */}
@@ -70,7 +70,7 @@ export default function DashboardPage() {
       {/* Resumo do dia */}
       <DailySummary />
 
-      {/* Ultimas transacoes */}
+      {/* Últimas transações */}
       <RecentTransactions />
 
       {/* Sheet para adicionar */}

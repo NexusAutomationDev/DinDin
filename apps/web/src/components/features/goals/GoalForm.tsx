@@ -30,8 +30,8 @@ const emojiOptions = ["🎯", "💰", "🎮", "✈️", "📱", "🎁", "🏠", 
 
 const typeOptions: { value: GoalType; label: string; description: string }[] = [
   { value: "weekly", label: "Semanal", description: "Meta pra essa semana" },
-  { value: "monthly", label: "Mensal", description: "Meta do mes" },
-  { value: "event", label: "Evento", description: "Meta pra uma ocasiao" },
+  { value: "monthly", label: "Mensal", description: "Meta do mês" },
+  { value: "event", label: "Evento", description: "Meta pra uma ocasião" },
 ];
 
 const percentageOptions = [
@@ -114,7 +114,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
               Qual a meta?
             </label>
             <Input
-              placeholder="Ex: Nao estourar no role"
+              placeholder="Ex: Não estourar no rolê"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
@@ -140,7 +140,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
               Quanto do seu saldo vai pra essa meta?
             </label>
             <p className="mb-3 text-xs text-muted-foreground">
-              Ex: se voce tem R$100 e escolher 20%, R$20 vao pra essa meta
+              Ex: se você tem R$100 e escolher 20%, R$20 vão pra essa meta
             </p>
             <div className="flex flex-wrap gap-2">
               {percentageOptions.map((opt) => (
@@ -189,7 +189,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
           {/* Data limite */}
           <div>
             <label className="mb-2 block text-sm font-medium text-muted-foreground">
-              Ate quando?
+              Até quando?
             </label>
             <Input
               type="date"

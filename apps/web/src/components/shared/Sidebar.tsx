@@ -6,15 +6,15 @@ import { Home, ArrowLeftRight, PieChart, Target, Trophy, Settings } from "lucide
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/dashboard", icon: Home, label: "Inicio" },
-  { href: "/transactions", icon: ArrowLeftRight, label: "Transacoes" },
+  { href: "/dashboard", icon: Home, label: "Início" },
+  { href: "/transactions", icon: ArrowLeftRight, label: "Transações" },
   { href: "/summary", icon: PieChart, label: "Resumo" },
   { href: "/goals", icon: Target, label: "Metas" },
   { href: "/badges", icon: Trophy, label: "Conquistas" },
 ];
 
 const bottomItems = [
-  { href: "/settings", icon: Settings, label: "Configuracoes" },
+  { href: "/settings", icon: Settings, label: "Configurações" },
 ];
 
 export function Sidebar() {

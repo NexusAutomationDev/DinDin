@@ -14,7 +14,7 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
     return (
       <Card>
         <CardContent className="py-8 text-center">
-          <p className="text-muted-foreground">Sem gastos este mes</p>
+          <p className="text-muted-foreground">Sem gastos este mês</p>
         </CardContent>
       </Card>
     );
