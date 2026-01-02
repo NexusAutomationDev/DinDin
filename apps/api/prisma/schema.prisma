@@ -9,20 +9,21 @@ datasource db {
 
 // === USER ===
 model User {
-  id                   String    @id @default(uuid())
-  email                String?   // DEPRECATED: sera removido apos migracao
-  emailHash            String?   @unique // Hash do email para buscas
-  emailEncrypted       String?   // Email criptografado com AES-256
-  password             String?   // Hash bcrypt (opcional para OAuth)
-  name                 String
-  avatarUrl            String?   // URL da foto do OAuth
-  registrationProvider String    @default("email") // email, google, apple
-  streak               Int       @default(0)
-  longestStreak        Int       @default(0)
-  lastActiveDate       DateTime?
-  scheduledDeletionAt  DateTime? // Data agendada para exclusao (30 dias apos solicitacao)
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
+  id                      String    @id @default(uuid())
+  email                   String?   // DEPRECATED: sera removido apos migracao
+  emailHash               String?   @unique // Hash do email para buscas
+  emailEncrypted          String?   // Email criptografado com AES-256
+  password                String?   // Hash bcrypt (opcional para OAuth)
+  name                    String
+  avatarUrl               String?   // URL da foto do OAuth
+  registrationProvider    String    @default("email") // email, google, apple
+  streak                  Int       @default(0)
+  longestStreak           Int       @default(0)
+  lastActiveDate          DateTime?
+  hasCompletedOnboarding  Boolean   @default(false) // Se ja viu o tutorial
+  scheduledDeletionAt     DateTime? // Data agendada para exclusao (30 dias apos solicitacao)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
 
   accounts                 Account[]
   transactions             Transaction[]

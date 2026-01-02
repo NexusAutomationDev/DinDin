@@ -3,7 +3,7 @@
 import { useState, useEffect, useTransition } from "react";
 import { toast } from "sonner";
 import { Loader2, LogOut, Trash2, AlertTriangle, HelpCircle } from "lucide-react";
-import { resetOnboarding } from "@/components/features/onboarding";
+import { resetOnboarding } from "@/app/actions/user";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -219,9 +219,13 @@ export default function SettingsPage() {
         <CardContent>
           <Button
             variant="outline"
-            onClick={() => {
-              resetOnboarding();
-              toast.success("Recarregue a pagina pra ver o tutorial!");
+            onClick={async () => {
+              const result = await resetOnboarding();
+              if (result.success) {
+                toast.success("Recarregue a pagina pra ver o tutorial!");
+              } else {
+                toast.error(result.error || "Erro ao resetar tutorial");
+              }
             }}
             className="gap-2"
           >

@@ -132,6 +132,24 @@ export class UsersService {
     return { success: true };
   }
 
+  async completeOnboarding(userId: string) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { hasCompletedOnboarding: true },
+    });
+
+    return { success: true };
+  }
+
+  async resetOnboarding(userId: string) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { hasCompletedOnboarding: false },
+    });
+
+    return { success: true };
+  }
+
   private buildUserResponse(user: {
     id: string;
     email?: string | null;
@@ -140,6 +158,7 @@ export class UsersService {
     avatarUrl: string | null;
     streak: number;
     lastActiveDate: Date | null;
+    hasCompletedOnboarding: boolean;
     scheduledDeletionAt?: Date | null;
     createdAt: Date;
     updatedAt: Date;
@@ -161,6 +180,7 @@ export class UsersService {
       avatarUrl: user.avatarUrl,
       streak: user.streak,
       lastActiveDate: user.lastActiveDate?.toISOString().split("T")[0],
+      hasCompletedOnboarding: user.hasCompletedOnboarding,
       scheduledDeletionAt: user.scheduledDeletionAt?.toISOString() || null,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,

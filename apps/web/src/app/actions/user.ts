@@ -74,3 +74,34 @@ export async function cancelAccountDeletion(): Promise<ActionResult> {
     return { success: false, error: "Erro ao cancelar exclusao da conta" };
   }
 }
+
+export async function completeOnboarding(): Promise<ActionResult> {
+  try {
+    await serverApi.post("/users/me/complete-onboarding", {});
+
+    revalidatePath("/dashboard");
+
+    return { success: true };
+  } catch (error) {
+    if (error instanceof ServerApiError) {
+      return { success: false, error: error.message };
+    }
+    return { success: false, error: "Erro ao completar onboarding" };
+  }
+}
+
+export async function resetOnboarding(): Promise<ActionResult> {
+  try {
+    await serverApi.post("/users/me/reset-onboarding", {});
+
+    revalidatePath("/dashboard");
+    revalidatePath("/settings");
+
+    return { success: true };
+  } catch (error) {
+    if (error instanceof ServerApiError) {
+      return { success: false, error: error.message };
+    }
+    return { success: false, error: "Erro ao resetar onboarding" };
+  }
+}
