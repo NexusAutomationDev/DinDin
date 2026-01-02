@@ -286,6 +286,7 @@ export class AuthService {
     avatarUrl: string | null;
     streak: number;
     lastActiveDate: Date | null;
+    hasCompletedOnboarding: boolean;
     createdAt: Date;
     updatedAt: Date;
   }) {
@@ -306,6 +307,7 @@ export class AuthService {
       avatarUrl: user.avatarUrl,
       streak: user.streak,
       lastActiveDate: user.lastActiveDate?.toISOString().split("T")[0],
+      hasCompletedOnboarding: user.hasCompletedOnboarding,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };
