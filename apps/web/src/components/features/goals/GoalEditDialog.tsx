@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useTransition } from "react";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2, Trash2, Plus, Pencil } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +11,9 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { formatMoney } from "@/lib/format";
 import { updateGoal, deleteGoal } from "@/app/actions/goals";
 import type { Goal, GoalType } from "@dindin/shared";
 import { toast } from "sonner";
@@ -31,6 +33,8 @@ const typeOptions: { value: GoalType; label: string; description: string }[] = [
   { value: "event", label: "Evento", description: "Meta pra uma ocasiao" },
 ];
 
+type DialogView = "progress" | "edit" | "delete";
+
 export function GoalEditDialog({
   goal,
   open,
@@ -42,7 +46,8 @@ export function GoalEditDialog({
   const [amount, setAmount] = useState("");
   const [deadline, setDeadline] = useState("");
   const [type, setType] = useState<GoalType>("weekly");
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [view, setView] = useState<DialogView>("progress");
+  const [addAmount, setAddAmount] = useState("");
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -53,9 +58,43 @@ export function GoalEditDialog({
       setAmount((goal.targetAmount / 100).toFixed(2).replace(".", ","));
       setDeadline(goal.deadline);
       setType(goal.type);
-      setShowDeleteConfirm(false);
+      setView("progress");
+      setAddAmount("");
     }
   }, [goal]);
+
+  const handleAddProgress = (amountToAdd: number) => {
+    if (!goal || amountToAdd <= 0) return;
+
+    const newAmount = goal.currentAmount + amountToAdd;
+
+    startTransition(async () => {
+      const result = await updateGoal(goal.id, {
+        currentAmount: newAmount,
+      });
+
+      if (result.success) {
+        const wasCompleted = newAmount >= goal.targetAmount;
+        toast.success(wasCompleted ? "Meta concluida! 🎉" : "Progresso adicionado!");
+        onOpenChange(false);
+        onUpdate?.();
+      } else {
+        toast.error(result.error || "Erro ao adicionar progresso");
+      }
+    });
+  };
+
+  const handleQuickAdd = (value: number) => {
+    handleAddProgress(value * 100); // Convert to cents
+  };
+
+  const handleCustomAdd = () => {
+    if (!addAmount) return;
+    const value = Math.round(parseFloat(addAmount.replace(",", ".")) * 100);
+    if (value > 0) {
+      handleAddProgress(value);
+    }
+  };
 
   const handleSave = () => {
     if (!goal || !title || !amount || !deadline) return;
@@ -100,18 +139,117 @@ export function GoalEditDialog({
   if (!goal) return null;
 
   const isValid = title && amount && deadline;
+  const progress = Math.min((goal.currentAmount / goal.targetAmount) * 100, 100);
+  const remaining = goal.targetAmount - goal.currentAmount;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <span className="text-2xl">{emoji}</span>
-            Editar meta
+            <span className="text-2xl">{goal.emoji}</span>
+            {view === "progress" && goal.title}
+            {view === "edit" && "Editar meta"}
+            {view === "delete" && "Excluir meta"}
           </DialogTitle>
         </DialogHeader>
 
-        {showDeleteConfirm ? (
+        {view === "progress" ? (
+          <div className="py-2">
+            {/* Progress display */}
+            <div className="space-y-3 mb-6">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Progresso</span>
+                <span className="font-medium">{Math.round(progress)}%</span>
+              </div>
+              <Progress
+                value={progress}
+                className={`h-3 ${goal.isCompleted ? "[&>div]:bg-green-500" : ""}`}
+              />
+              <div className="flex items-center justify-between text-sm">
+                <span className="font-medium text-lg">
+                  {formatMoney(goal.currentAmount)}
+                </span>
+                <span className="text-muted-foreground">
+                  de {formatMoney(goal.targetAmount)}
+                </span>
+              </div>
+              {!goal.isCompleted && remaining > 0 && (
+                <p className="text-center text-muted-foreground text-sm">
+                  Falta {formatMoney(remaining)} para bater a meta!
+                </p>
+              )}
+              {goal.isCompleted && (
+                <p className="text-center text-green-600 font-medium">
+                  Meta concluida! 🎉
+                </p>
+              )}
+            </div>
+
+            {/* Quick add buttons */}
+            {!goal.isCompleted && (
+              <>
+                <label className="mb-2 block text-sm font-medium text-muted-foreground">
+                  Adicionar valor
+                </label>
+                <div className="grid grid-cols-4 gap-2 mb-4">
+                  {[10, 20, 50, 100].map((value) => (
+                    <Button
+                      key={value}
+                      variant="outline"
+                      onClick={() => handleQuickAdd(value)}
+                      disabled={isPending}
+                      className="font-medium"
+                    >
+                      +{value}
+                    </Button>
+                  ))}
+                </div>
+
+                {/* Custom amount */}
+                <div className="flex gap-2">
+                  <Input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="Outro valor"
+                    value={addAmount}
+                    onChange={(e) => setAddAmount(e.target.value)}
+                    className="flex-1"
+                  />
+                  <Button
+                    onClick={handleCustomAdd}
+                    disabled={!addAmount || isPending}
+                  >
+                    {isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Plus className="h-4 w-4" />
+                    )}
+                  </Button>
+                </div>
+              </>
+            )}
+
+            {/* Footer actions */}
+            <div className="flex gap-2 mt-6 pt-4 border-t">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => setView("edit")}
+              >
+                <Pencil className="h-4 w-4 mr-2" />
+                Editar
+              </Button>
+              <Button
+                variant="outline"
+                className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/50"
+                onClick={() => setView("delete")}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        ) : view === "delete" ? (
           <div className="py-4">
             <p className="text-center text-muted-foreground mb-4">
               Tem certeza que deseja excluir esta meta?
@@ -120,7 +258,7 @@ export function GoalEditDialog({
               <Button
                 variant="outline"
                 className="flex-1"
-                onClick={() => setShowDeleteConfirm(false)}
+                onClick={() => setView("progress")}
                 disabled={isPending}
               >
                 Cancelar
@@ -139,7 +277,7 @@ export function GoalEditDialog({
               </Button>
             </div>
           </div>
-        ) : (
+        ) : view === "edit" ? (
           <>
             <div className="flex flex-col gap-5 pt-2">
               {/* Emoji */}
@@ -233,12 +371,10 @@ export function GoalEditDialog({
             <DialogFooter className="flex-row gap-2 sm:gap-2 mt-4">
               <Button
                 variant="outline"
-                size="icon"
-                className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/50"
-                onClick={() => setShowDeleteConfirm(true)}
+                onClick={() => setView("progress")}
                 disabled={isPending}
               >
-                <Trash2 className="h-4 w-4" />
+                Voltar
               </Button>
               <Button
                 onClick={handleSave}
@@ -253,7 +389,7 @@ export function GoalEditDialog({
               </Button>
             </DialogFooter>
           </>
-        )}
+        ) : null}
       </DialogContent>
     </Dialog>
   );
