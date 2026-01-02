@@ -14,8 +14,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useAuth } from "@/providers";
 
 const loginSchema = z.object({
-  email: z.string().min(1, "Email obrigatorio").email("Email invalido"),
-  password: z.string().min(1, "Senha obrigatoria"),
+  email: z.string().min(1, "Email obrigatório").email("Email inválido"),
+  password: z.string().min(1, "Senha obrigatória"),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -190,7 +190,7 @@ function LoginForm() {
           </form>
 
           <div className="text-center text-sm text-muted-foreground">
-            Nao tem conta?{" "}
+            Não tem conta?{" "}
             <Link
               href="/register"
               className="font-medium text-primary hover:underline"
@@ -202,7 +202,7 @@ function LoginForm() {
           {/* Security Notice */}
           <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <Lock className="h-3 w-3" />
-            <span>Seus dados sao totalmente criptografados</span>
+            <span>Seus dados são totalmente criptografados</span>
           </div>
         </CardContent>
       </Card>

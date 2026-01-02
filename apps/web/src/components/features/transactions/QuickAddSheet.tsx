@@ -73,11 +73,11 @@ export function QuickAddSheet({
           });
 
           if (result.success) {
-            toast.success("Transacao fixa criada!");
+            toast.success("Transação fixa criada!");
             resetForm();
             onOpenChange(false);
           } else {
-            toast.error(result.error || "Erro ao criar transacao fixa");
+            toast.error(result.error || "Erro ao criar transação fixa");
           }
         });
       } else {
@@ -129,13 +129,13 @@ export function QuickAddSheet({
             />
           </div>
 
-          {/* Descricao */}
+          {/* Descrição */}
           <div>
             <label className="mb-2 block text-sm font-medium text-muted-foreground">
-              Descricao {isRecurring ? "" : "(opcional)"}
+              Descrição {isRecurring ? "" : "(opcional)"}
             </label>
             <Input
-              placeholder={type === "expense" ? "Ex: Almoco, Netflix..." : "Ex: Salario, Freela..."}
+              placeholder={type === "expense" ? "Ex: Almoço, Netflix..." : "Ex: Salário, Freela..."}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -144,9 +144,9 @@ export function QuickAddSheet({
           {/* Toggle recorrente */}
           <div className="flex items-center justify-between rounded-lg border p-3">
             <div>
-              <p className="font-medium">Transacao fixa?</p>
+              <p className="font-medium">Transação fixa?</p>
               <p className="text-sm text-muted-foreground">
-                Repete todo mes automaticamente
+                Repete todo mês automaticamente
               </p>
             </div>
             <Switch
@@ -155,11 +155,11 @@ export function QuickAddSheet({
             />
           </div>
 
-          {/* Dia do mes (quando recorrente) */}
+          {/* Dia do mês (quando recorrente) */}
           {isRecurring && (
             <div>
               <label className="mb-2 block text-sm font-medium text-muted-foreground">
-                Dia do mes
+                Dia do mês
               </label>
               <Select
                 value={String(dayOfMonth)}
@@ -191,7 +191,7 @@ export function QuickAddSheet({
                 Salvando...
               </>
             ) : isRecurring ? (
-              "Criar transacao fixa"
+              "Criar transação fixa"
             ) : type === "expense" ? (
               "Registrar gasto"
             ) : (

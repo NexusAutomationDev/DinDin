@@ -4,8 +4,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TransactionsContent } from "./transactions-content";
 
 export const metadata: Metadata = {
-  title: "Transacoes",
-  description: "Veja e gerencie todas as suas transacoes financeiras",
+  title: "Transações",
+  description: "Veja e gerencie todas as suas transações financeiras",
 };
 
 function TransactionsLoading() {

@@ -104,7 +104,7 @@ export function TransactionsContent() {
         );
         loadTransactions();
       } else {
-        toast.error(result.error || "Erro ao salvar transacao");
+        toast.error(result.error || "Erro ao salvar transação");
       }
     });
   };
@@ -125,7 +125,7 @@ export function TransactionsContent() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Movimentacoes</h1>
+          <h1 className="text-2xl font-bold">Movimentações</h1>
           <p className="text-muted-foreground">
             {isLoading ? "..." : `${transactions.length} registros`}
           </p>
