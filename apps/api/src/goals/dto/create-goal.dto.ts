@@ -4,6 +4,7 @@ import {
   IsEnum,
   IsDateString,
   Min,
+  Max,
   MaxLength,
 } from "class-validator";
 import { GoalType } from "@dindin/shared";
@@ -20,6 +21,11 @@ export class CreateGoalDto {
   @IsNumber()
   @Min(1)
   targetAmount!: number;
+
+  @IsNumber()
+  @Min(1)
+  @Max(100)
+  percentage!: number; // % do saldo (1-100)
 
   @IsDateString()
   deadline!: string;

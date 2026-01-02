@@ -125,7 +125,8 @@ model Goal {
   title         String
   emoji         String
   targetAmount  Int      // em centavos
-  currentAmount Int      @default(0)
+  currentAmount Int      @default(0) // DEPRECATED: agora calculado automaticamente pelo saldo
+  percentage    Int      @default(0) // % do saldo que vai pra essa meta (0-100)
   deadline      DateTime @db.Date
   type          GoalType
   isCompleted   Boolean  @default(false)

@@ -28,11 +28,7 @@ export function GoalCard({ goal, onClick }: GoalCardProps) {
     return d.toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
   };
 
-  const typeLabel = {
-    weekly: "Semanal",
-    monthly: "Mensal",
-    event: "Evento",
-  };
+  const percentageLabel = goal.percentage ? `${goal.percentage}% do saldo` : "";
 
   return (
     <Card
@@ -48,7 +44,7 @@ export function GoalCard({ goal, onClick }: GoalCardProps) {
             <div>
               <h3 className="font-semibold">{goal.title}</h3>
               <p className="text-xs text-muted-foreground">
-                {typeLabel[goal.type]} • {formatDeadline(goal.deadline)}
+                {percentageLabel} • {formatDeadline(goal.deadline)}
               </p>
             </div>
           </div>

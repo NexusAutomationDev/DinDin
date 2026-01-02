@@ -53,7 +53,8 @@ export interface Goal {
   title: string;
   emoji: string;
   targetAmount: number;
-  currentAmount: number;
+  currentAmount: number; // Calculado: (saldo * percentage / 100), limitado a targetAmount
+  percentage: number; // % do saldo que vai pra essa meta (0-100)
   deadline: string;
   type: GoalType;
   isCompleted: boolean;
@@ -64,6 +65,7 @@ export interface CreateGoalDTO {
   title: string;
   emoji: string;
   targetAmount: number;
+  percentage: number; // % do saldo (0-100)
   deadline: string;
   type: GoalType;
 }

@@ -6,6 +6,7 @@ import {
   IsDateString,
   IsBoolean,
   Min,
+  Max,
   MaxLength,
 } from "class-validator";
 import { GoalType } from "@dindin/shared";
@@ -28,8 +29,9 @@ export class UpdateGoalDto {
 
   @IsOptional()
   @IsNumber()
-  @Min(0)
-  currentAmount?: number;
+  @Min(1)
+  @Max(100)
+  percentage?: number; // % do saldo (1-100)
 
   @IsOptional()
   @IsDateString()

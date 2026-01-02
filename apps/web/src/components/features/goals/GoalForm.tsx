@@ -20,6 +20,7 @@ interface GoalFormProps {
     title: string;
     emoji: string;
     targetAmount: number;
+    percentage: number;
     deadline: string;
     type: GoalType;
   }) => void;
@@ -33,20 +34,30 @@ const typeOptions: { value: GoalType; label: string; description: string }[] = [
   { value: "event", label: "Evento", description: "Meta pra uma ocasiao" },
 ];
 
+const percentageOptions = [
+  { value: 10, label: "10%" },
+  { value: 20, label: "20%" },
+  { value: 30, label: "30%" },
+  { value: 50, label: "50%" },
+  { value: 100, label: "100%" },
+];
+
 export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
   const [title, setTitle] = useState("");
   const [emoji, setEmoji] = useState("🎯");
   const [amount, setAmount] = useState("");
+  const [percentage, setPercentage] = useState(20);
   const [deadline, setDeadline] = useState("");
   const [type, setType] = useState<GoalType>("weekly");
 
   const handleSubmit = () => {
-    if (title && amount && deadline) {
+    if (title && amount && deadline && percentage) {
       const amountCents = Math.round(parseFloat(amount.replace(",", ".")) * 100);
       onSave({
         title,
         emoji,
         targetAmount: amountCents,
+        percentage,
         deadline,
         type,
       });
@@ -54,12 +65,13 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
       setTitle("");
       setEmoji("🎯");
       setAmount("");
+      setPercentage(20);
       setDeadline("");
       setType("weekly");
     }
   };
 
-  const isValid = title && amount && deadline;
+  const isValid = title && amount && deadline && percentage;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -120,6 +132,33 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
             />
+          </div>
+
+          {/* Percentual do saldo */}
+          <div>
+            <label className="mb-2 block text-sm font-medium text-muted-foreground">
+              Quanto do seu saldo vai pra essa meta?
+            </label>
+            <p className="mb-3 text-xs text-muted-foreground">
+              Ex: se voce tem R$100 e escolher 20%, R$20 vao pra essa meta
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {percentageOptions.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setPercentage(opt.value)}
+                  className={cn(
+                    "rounded-xl px-4 py-2 text-sm font-medium transition-all",
+                    percentage === opt.value
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted hover:bg-muted/80"
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Tipo */}

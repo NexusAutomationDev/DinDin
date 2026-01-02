@@ -11,25 +11,97 @@ export class GoalsService {
     private badgesService: BadgesService
   ) {}
 
-  async findAll(userId: string): Promise<Goal[]> {
-    const goals = await this.prisma.goal.findMany({
+  // Calcula o saldo do usuario (entradas - saidas)
+  private async getUserBalance(userId: string): Promise<number> {
+    const transactions = await this.prisma.transaction.findMany({
       where: { userId },
-      orderBy: [{ isCompleted: "asc" }, { deadline: "asc" }],
+      select: { type: true, amount: true },
     });
 
-    return goals.map(this.buildGoalResponse);
+    const totalIncome = transactions
+      .filter((t) => t.type === "income")
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    const totalExpense = transactions
+      .filter((t) => t.type === "expense")
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    return totalIncome - totalExpense;
+  }
+
+  // Calcula o currentAmount de uma meta baseado no saldo
+  private calculateCurrentAmount(
+    balance: number,
+    percentage: number,
+    targetAmount: number
+  ): number {
+    if (balance <= 0) return 0;
+    const allocated = Math.floor((balance * percentage) / 100);
+    return Math.min(allocated, targetAmount);
+  }
+
+  async findAll(userId: string): Promise<Goal[]> {
+    const [goals, balance] = await Promise.all([
+      this.prisma.goal.findMany({
+        where: { userId },
+        orderBy: [{ isCompleted: "asc" }, { deadline: "asc" }],
+      }),
+      this.getUserBalance(userId),
+    ]);
+
+    // Calcula e atualiza progresso de cada meta
+    const goalsWithProgress = await Promise.all(
+      goals.map(async (goal) => {
+        const calculatedAmount = this.calculateCurrentAmount(
+          balance,
+          goal.percentage,
+          goal.targetAmount
+        );
+
+        // Verifica se meta foi completada
+        const wasCompleted = goal.isCompleted;
+        const isNowCompleted = calculatedAmount >= goal.targetAmount;
+
+        // Auto-complete se atingiu a meta
+        if (isNowCompleted && !wasCompleted) {
+          await this.prisma.goal.update({
+            where: { id: goal.id },
+            data: { isCompleted: true },
+          });
+          await this.badgesService.checkAndUnlockBadges(userId);
+        }
+
+        return this.buildGoalResponse({
+          ...goal,
+          currentAmount: calculatedAmount,
+          isCompleted: isNowCompleted || wasCompleted,
+        });
+      })
+    );
+
+    return goalsWithProgress;
   }
 
   async findById(userId: string, id: string): Promise<Goal> {
-    const goal = await this.prisma.goal.findFirst({
-      where: { id, userId },
-    });
+    const [goal, balance] = await Promise.all([
+      this.prisma.goal.findFirst({ where: { id, userId } }),
+      this.getUserBalance(userId),
+    ]);
 
     if (!goal) {
       throw new NotFoundException("Meta nao encontrada");
     }
 
-    return this.buildGoalResponse(goal);
+    const calculatedAmount = this.calculateCurrentAmount(
+      balance,
+      goal.percentage,
+      goal.targetAmount
+    );
+
+    return this.buildGoalResponse({
+      ...goal,
+      currentAmount: calculatedAmount,
+    });
   }
 
   async create(userId: string, dto: CreateGoalDto): Promise<Goal> {
@@ -38,13 +110,25 @@ export class GoalsService {
         title: dto.title,
         emoji: dto.emoji,
         targetAmount: dto.targetAmount,
+        percentage: dto.percentage,
         deadline: new Date(dto.deadline),
         type: dto.type as PrismaGoalType,
         userId,
       },
     });
 
-    return this.buildGoalResponse(goal);
+    // Calcula currentAmount baseado no saldo atual
+    const balance = await this.getUserBalance(userId);
+    const calculatedAmount = this.calculateCurrentAmount(
+      balance,
+      goal.percentage,
+      goal.targetAmount
+    );
+
+    return this.buildGoalResponse({
+      ...goal,
+      currentAmount: calculatedAmount,
+    });
   }
 
   async update(userId: string, id: string, dto: UpdateGoalDto): Promise<Goal> {
@@ -61,29 +145,41 @@ export class GoalsService {
     if (dto.title) updateData.title = dto.title;
     if (dto.emoji) updateData.emoji = dto.emoji;
     if (dto.targetAmount) updateData.targetAmount = dto.targetAmount;
-    if (dto.currentAmount !== undefined) updateData.currentAmount = dto.currentAmount;
+    if (dto.percentage !== undefined) updateData.percentage = dto.percentage;
     if (dto.deadline) updateData.deadline = new Date(dto.deadline);
     if (dto.type) updateData.type = dto.type as PrismaGoalType;
     if (dto.isCompleted !== undefined) updateData.isCompleted = dto.isCompleted;
-
-    // Auto-complete if currentAmount >= targetAmount
-    if (dto.currentAmount !== undefined && existing.targetAmount) {
-      if (dto.currentAmount >= existing.targetAmount) {
-        updateData.isCompleted = true;
-      }
-    }
 
     const goal = await this.prisma.goal.update({
       where: { id },
       data: updateData,
     });
 
-    // Check for badge if goal was just completed
-    if (goal.isCompleted && !existing.isCompleted) {
+    // Calcula currentAmount baseado no saldo atual
+    const balance = await this.getUserBalance(userId);
+    const targetAmount = dto.targetAmount || existing.targetAmount;
+    const percentage = dto.percentage ?? existing.percentage;
+    const calculatedAmount = this.calculateCurrentAmount(
+      balance,
+      percentage,
+      targetAmount
+    );
+
+    // Auto-complete se atingiu a meta
+    const isNowCompleted = calculatedAmount >= targetAmount;
+    if (isNowCompleted && !existing.isCompleted) {
+      await this.prisma.goal.update({
+        where: { id },
+        data: { isCompleted: true },
+      });
       await this.badgesService.checkAndUnlockBadges(userId);
     }
 
-    return this.buildGoalResponse(goal);
+    return this.buildGoalResponse({
+      ...goal,
+      currentAmount: calculatedAmount,
+      isCompleted: isNowCompleted || goal.isCompleted,
+    });
   }
 
   async delete(userId: string, id: string): Promise<{ success: boolean }> {
@@ -108,6 +204,7 @@ export class GoalsService {
     emoji: string;
     targetAmount: number;
     currentAmount: number;
+    percentage: number;
     deadline: Date;
     type: PrismaGoalType;
     isCompleted: boolean;
@@ -119,6 +216,7 @@ export class GoalsService {
       emoji: goal.emoji,
       targetAmount: goal.targetAmount,
       currentAmount: goal.currentAmount,
+      percentage: goal.percentage,
       deadline: goal.deadline.toISOString().split("T")[0],
       type: goal.type as GoalType,
       isCompleted: goal.isCompleted,
