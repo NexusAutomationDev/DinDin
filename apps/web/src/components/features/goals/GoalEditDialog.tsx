@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useTransition } from "react";
-import { Loader2, Trash2, Plus, Pencil } from "lucide-react";
+import { Loader2, Trash2, Pencil } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -33,6 +33,14 @@ const typeOptions: { value: GoalType; label: string; description: string }[] = [
   { value: "event", label: "Evento", description: "Meta pra uma ocasiao" },
 ];
 
+const percentageOptions = [
+  { value: 10, label: "10%" },
+  { value: 20, label: "20%" },
+  { value: 30, label: "30%" },
+  { value: 50, label: "50%" },
+  { value: 100, label: "100%" },
+];
+
 type DialogView = "progress" | "edit" | "delete";
 
 export function GoalEditDialog({
@@ -44,10 +52,10 @@ export function GoalEditDialog({
   const [title, setTitle] = useState("");
   const [emoji, setEmoji] = useState("🎯");
   const [amount, setAmount] = useState("");
+  const [percentage, setPercentage] = useState(20);
   const [deadline, setDeadline] = useState("");
   const [type, setType] = useState<GoalType>("weekly");
   const [view, setView] = useState<DialogView>("progress");
-  const [addAmount, setAddAmount] = useState("");
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -56,48 +64,15 @@ export function GoalEditDialog({
       setTitle(goal.title);
       setEmoji(goal.emoji);
       setAmount((goal.targetAmount / 100).toFixed(2).replace(".", ","));
+      setPercentage(goal.percentage || 20);
       setDeadline(goal.deadline);
       setType(goal.type);
       setView("progress");
-      setAddAmount("");
     }
   }, [goal]);
 
-  const handleAddProgress = (amountToAdd: number) => {
-    if (!goal || amountToAdd <= 0) return;
-
-    const newAmount = goal.currentAmount + amountToAdd;
-
-    startTransition(async () => {
-      const result = await updateGoal(goal.id, {
-        currentAmount: newAmount,
-      });
-
-      if (result.success) {
-        const wasCompleted = newAmount >= goal.targetAmount;
-        toast.success(wasCompleted ? "Meta concluida! 🎉" : "Progresso adicionado!");
-        onOpenChange(false);
-        onUpdate?.();
-      } else {
-        toast.error(result.error || "Erro ao adicionar progresso");
-      }
-    });
-  };
-
-  const handleQuickAdd = (value: number) => {
-    handleAddProgress(value * 100); // Convert to cents
-  };
-
-  const handleCustomAdd = () => {
-    if (!addAmount) return;
-    const value = Math.round(parseFloat(addAmount.replace(",", ".")) * 100);
-    if (value > 0) {
-      handleAddProgress(value);
-    }
-  };
-
   const handleSave = () => {
-    if (!goal || !title || !amount || !deadline) return;
+    if (!goal || !title || !amount || !deadline || !percentage) return;
 
     const amountCents = Math.round(parseFloat(amount.replace(",", ".")) * 100);
 
@@ -106,6 +81,7 @@ export function GoalEditDialog({
         title,
         emoji,
         targetAmount: amountCents,
+        percentage,
         deadline,
         type,
       });
@@ -138,7 +114,7 @@ export function GoalEditDialog({
 
   if (!goal) return null;
 
-  const isValid = title && amount && deadline;
+  const isValid = title && amount && deadline && percentage;
   const progress = Math.min((goal.currentAmount / goal.targetAmount) * 100, 100);
   const remaining = goal.targetAmount - goal.currentAmount;
 
@@ -186,52 +162,18 @@ export function GoalEditDialog({
               )}
             </div>
 
-            {/* Quick add buttons */}
-            {!goal.isCompleted && (
-              <>
-                <label className="mb-2 block text-sm font-medium text-muted-foreground">
-                  Adicionar valor
-                </label>
-                <div className="grid grid-cols-4 gap-2 mb-4">
-                  {[10, 20, 50, 100].map((value) => (
-                    <Button
-                      key={value}
-                      variant="outline"
-                      onClick={() => handleQuickAdd(value)}
-                      disabled={isPending}
-                      className="font-medium"
-                    >
-                      +{value}
-                    </Button>
-                  ))}
-                </div>
-
-                {/* Custom amount */}
-                <div className="flex gap-2">
-                  <Input
-                    type="text"
-                    inputMode="decimal"
-                    placeholder="Outro valor"
-                    value={addAmount}
-                    onChange={(e) => setAddAmount(e.target.value)}
-                    className="flex-1"
-                  />
-                  <Button
-                    onClick={handleCustomAdd}
-                    disabled={!addAmount || isPending}
-                  >
-                    {isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Plus className="h-4 w-4" />
-                    )}
-                  </Button>
-                </div>
-              </>
-            )}
+            {/* Info sobre calculo automatico */}
+            <div className="rounded-lg bg-muted/50 p-4 mb-4">
+              <p className="text-sm text-muted-foreground">
+                <span className="font-medium text-foreground">{goal.percentage}%</span> do seu saldo vai pra essa meta automaticamente.
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Quanto mais voce economiza, mais rapido bate a meta!
+              </p>
+            </div>
 
             {/* Footer actions */}
-            <div className="flex gap-2 mt-6 pt-4 border-t">
+            <div className="flex gap-2 pt-4 border-t">
               <Button
                 variant="outline"
                 className="flex-1"
@@ -328,6 +270,30 @@ export function GoalEditDialog({
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                 />
+              </div>
+
+              {/* Percentual do saldo */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-muted-foreground">
+                  Quanto do seu saldo vai pra essa meta?
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {percentageOptions.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setPercentage(opt.value)}
+                      className={cn(
+                        "rounded-xl px-4 py-2 text-sm font-medium transition-all",
+                        percentage === opt.value
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted hover:bg-muted/80"
+                      )}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Tipo */}

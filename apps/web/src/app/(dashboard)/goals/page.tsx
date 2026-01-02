@@ -33,6 +33,7 @@ export default function GoalsPage() {
     title: string;
     emoji: string;
     targetAmount: number;
+    percentage: number;
     deadline: string;
     type: GoalType;
   }) => {
@@ -41,6 +42,7 @@ export default function GoalsPage() {
         title: data.title,
         emoji: data.emoji,
         targetAmount: data.targetAmount,
+        percentage: data.percentage,
         deadline: data.deadline,
         type: data.type,
       });
