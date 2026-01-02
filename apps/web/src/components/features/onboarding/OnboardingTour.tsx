@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef, useTransition } from "react";
+import { useEffect, useState, useRef, useTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { driver, type DriveStep, type Driver } from "driver.js";
 import "driver.js/dist/driver.css";
@@ -61,82 +61,39 @@ export function OnboardingTour() {
   const router = useRouter();
   const pathname = usePathname();
   const [, startTransition] = useTransition();
+
   const tourDriverRef = useRef<Driver | null>(null);
   const currentPageIndexRef = useRef(0);
-  const [isActive, setIsActive] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
-  const [triggerDrive, setTriggerDrive] = useState(0);
+  const isActiveRef = useRef(false);
+  const isFinishingRef = useRef(false);
 
-  const finishTour = useCallback(() => {
-    setIsActive(false);
-    setHasStarted(false);
+  const [shouldStart, setShouldStart] = useState(false);
+
+  // Cleanup function
+  const cleanup = () => {
+    if (tourDriverRef.current) {
+      tourDriverRef.current.destroy();
+      tourDriverRef.current = null;
+    }
+  };
+
+  // Finish tour
+  const finishTour = () => {
+    if (isFinishingRef.current) return;
+    isFinishingRef.current = true;
+
+    cleanup();
+    isActiveRef.current = false;
+
     startTransition(async () => {
       await completeOnboarding();
       await refreshUser();
     });
-  }, [refreshUser]);
+  };
 
-  const goToNextPage = useCallback(() => {
-    const nextPageIndex = currentPageIndexRef.current + 1;
-
-    if (nextPageIndex < tourPages.length) {
-      currentPageIndexRef.current = nextPageIndex;
-      router.push(tourPages[nextPageIndex]);
-      // Trigger re-drive after navigation
-      setTimeout(() => setTriggerDrive((t) => t + 1), 600);
-    } else {
-      tourDriverRef.current?.destroy();
-      finishTour();
-    }
-  }, [router, finishTour]);
-
-  // Inicializa o driver uma vez
-  useEffect(() => {
-    const driverInstance = driver({
-      showProgress: true,
-      animate: true,
-      overlayColor: "rgba(0, 0, 0, 0.7)",
-      stagePadding: 8,
-      stageRadius: 8,
-      popoverClass: "dindin-tour-popover",
-      progressText: "{{current}} de {{total}}",
-      nextBtnText: "Proximo",
-      prevBtnText: "Voltar",
-      doneBtnText: "Proxima tela",
-      onDestroyStarted: () => {
-        goToNextPage();
-      },
-      onCloseClick: () => {
-        driverInstance.destroy();
-        finishTour();
-      },
-    });
-
-    tourDriverRef.current = driverInstance;
-
-    return () => {
-      driverInstance.destroy();
-    };
-  }, [goToNextPage, finishTour]);
-
-  // Inicia o tour quando usuario novo
-  useEffect(() => {
-    if (user && !user.hasCompletedOnboarding && !hasStarted) {
-      const timer = setTimeout(() => {
-        setIsActive(true);
-        setHasStarted(true);
-        if (pathname !== "/dashboard") {
-          router.push("/dashboard");
-        }
-        setTimeout(() => setTriggerDrive((t) => t + 1), 600);
-      }, 800);
-      return () => clearTimeout(timer);
-    }
-  }, [user, hasStarted, pathname, router]);
-
-  // Executa os steps da pagina atual
-  useEffect(() => {
-    if (!isActive || !tourDriverRef.current || triggerDrive === 0) return;
+  // Run steps for current page
+  const runCurrentPageSteps = () => {
+    if (!isActiveRef.current) return;
 
     const currentPage = tourPages[currentPageIndexRef.current];
     if (pathname !== currentPage) return;
@@ -144,24 +101,109 @@ export function OnboardingTour() {
     const steps = tourSteps[currentPage];
     if (!steps) return;
 
-    const timer = setTimeout(() => {
+    // Destroy previous driver if exists
+    cleanup();
+
+    // Small delay to ensure elements are rendered
+    setTimeout(() => {
       const validSteps = steps.filter((step) => {
         if (!step.element) return true;
         return document.querySelector(step.element as string);
       });
 
-      if (validSteps.length > 0 && tourDriverRef.current) {
-        tourDriverRef.current.setSteps(validSteps);
-        tourDriverRef.current.drive();
-      } else if (currentPageIndexRef.current < tourPages.length - 1) {
+      if (validSteps.length === 0) {
+        // Skip to next page if no elements found
         goToNextPage();
-      } else {
-        finishTour();
+        return;
       }
-    }, 500);
 
-    return () => clearTimeout(timer);
-  }, [isActive, pathname, triggerDrive, goToNextPage, finishTour]);
+      const isLastPage = currentPageIndexRef.current === tourPages.length - 1;
+
+      const driverInstance = driver({
+        showProgress: true,
+        animate: true,
+        overlayColor: "rgba(0, 0, 0, 0.7)",
+        stagePadding: 8,
+        stageRadius: 8,
+        popoverClass: "dindin-tour-popover",
+        progressText: "{{current}} de {{total}}",
+        nextBtnText: "Proximo",
+        prevBtnText: "Voltar",
+        doneBtnText: isLastPage ? "Finalizar" : "Proxima tela",
+        allowClose: true,
+        steps: validSteps,
+        onDestroyStarted: () => {
+          if (!isFinishingRef.current) {
+            driverInstance.destroy();
+            goToNextPage();
+          }
+        },
+        onCloseClick: () => {
+          driverInstance.destroy();
+          finishTour();
+        },
+      });
+
+      tourDriverRef.current = driverInstance;
+      driverInstance.drive();
+    }, 600);
+  };
+
+  // Go to next page or finish
+  const goToNextPage = () => {
+    const nextPageIndex = currentPageIndexRef.current + 1;
+
+    if (nextPageIndex < tourPages.length) {
+      currentPageIndexRef.current = nextPageIndex;
+      router.push(tourPages[nextPageIndex]);
+    } else {
+      finishTour();
+    }
+  };
+
+  // Start tour when user is new
+  useEffect(() => {
+    if (user && !user.hasCompletedOnboarding && !shouldStart && !isFinishingRef.current) {
+      const timer = setTimeout(() => {
+        setShouldStart(true);
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, [user, shouldStart]);
+
+  // Initialize tour
+  useEffect(() => {
+    if (!shouldStart || isActiveRef.current) return;
+
+    isActiveRef.current = true;
+    currentPageIndexRef.current = 0;
+
+    // Navigate to dashboard if not there
+    if (pathname !== "/dashboard") {
+      router.push("/dashboard");
+    } else {
+      runCurrentPageSteps();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shouldStart]);
+
+  // Run steps when pathname changes (after navigation)
+  useEffect(() => {
+    if (!isActiveRef.current) return;
+
+    const currentPage = tourPages[currentPageIndexRef.current];
+    if (pathname === currentPage) {
+      runCurrentPageSteps();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      cleanup();
+    };
+  }, []);
 
   // CSS customizado para o popover
   useEffect(() => {
