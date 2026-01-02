@@ -2,6 +2,7 @@ import { Header } from "@/components/shared/Header";
 import { MobileNav } from "@/components/shared/MobileNav";
 import { Sidebar } from "@/components/shared/Sidebar";
 import { NotificationPermission } from "@/components/features/notifications";
+import { OfflineIndicator } from "@/components/shared/OfflineIndicator";
 
 export default function DashboardLayout({
   children,
@@ -19,6 +20,7 @@ export default function DashboardLayout({
       </div>
       <MobileNav />
       <NotificationPermission />
+      <OfflineIndicator />
     </div>
   );
 }
