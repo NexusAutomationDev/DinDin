@@ -22,6 +22,7 @@ type AuthContextType = {
   loginWithApple: () => Promise<void>;
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -92,6 +93,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/login");
   }, [router]);
 
+  const refreshUser = useCallback(async () => {
+    try {
+      const userData = await authService.getMe();
+      setUser(userData);
+    } catch {
+      // Ignora erro
+    }
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -103,6 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loginWithApple,
         register,
         logout,
+        refreshUser,
       }}
     >
       {children}

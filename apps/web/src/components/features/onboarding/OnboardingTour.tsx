@@ -1,0 +1,219 @@
+"use client";
+
+import { useEffect, useState, useCallback, useRef, useTransition } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import { driver, type DriveStep, type Driver } from "driver.js";
+import "driver.js/dist/driver.css";
+import { useAuth } from "@/providers";
+import { completeOnboarding } from "@/app/actions/user";
+
+// Steps do tour organizados por pagina
+const tourSteps: Record<string, DriveStep[]> = {
+  "/dashboard": [
+    {
+      element: "#tour-balance",
+      popover: {
+        title: "Seu saldo",
+        description: "Aqui voce ve sua grana atual: entradas menos saidas. Simples assim!",
+        side: "bottom",
+        align: "center",
+      },
+    },
+    {
+      element: "#tour-quick-actions",
+      popover: {
+        title: "Adicione transacoes",
+        description: "Clique em 'Gastei' ou 'Entrou' para registrar suas movimentacoes rapidinho!",
+        side: "top",
+        align: "center",
+      },
+    },
+  ],
+  "/transactions": [
+    {
+      element: "#tour-transactions-list",
+      popover: {
+        title: "Suas transacoes",
+        description: "Aqui ficam todas as suas movimentacoes. Voce pode filtrar por tipo e periodo!",
+        side: "top",
+        align: "center",
+      },
+    },
+  ],
+  "/goals": [
+    {
+      element: "#tour-goals-list",
+      popover: {
+        title: "Suas metas",
+        description: "Crie metas e defina quanto % do saldo vai pra cada uma. O progresso e automatico!",
+        side: "top",
+        align: "center",
+      },
+    },
+  ],
+};
+
+// Ordem das paginas no tour
+const tourPages = ["/dashboard", "/transactions", "/goals"];
+
+export function OnboardingTour() {
+  const { user, refreshUser } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [, startTransition] = useTransition();
+  const tourDriverRef = useRef<Driver | null>(null);
+  const currentPageIndexRef = useRef(0);
+  const [isActive, setIsActive] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [triggerDrive, setTriggerDrive] = useState(0);
+
+  const finishTour = useCallback(() => {
+    setIsActive(false);
+    setHasStarted(false);
+    startTransition(async () => {
+      await completeOnboarding();
+      await refreshUser();
+    });
+  }, [refreshUser]);
+
+  const goToNextPage = useCallback(() => {
+    const nextPageIndex = currentPageIndexRef.current + 1;
+
+    if (nextPageIndex < tourPages.length) {
+      currentPageIndexRef.current = nextPageIndex;
+      router.push(tourPages[nextPageIndex]);
+      // Trigger re-drive after navigation
+      setTimeout(() => setTriggerDrive((t) => t + 1), 600);
+    } else {
+      tourDriverRef.current?.destroy();
+      finishTour();
+    }
+  }, [router, finishTour]);
+
+  // Inicializa o driver uma vez
+  useEffect(() => {
+    const driverInstance = driver({
+      showProgress: true,
+      animate: true,
+      overlayColor: "rgba(0, 0, 0, 0.7)",
+      stagePadding: 8,
+      stageRadius: 8,
+      popoverClass: "dindin-tour-popover",
+      progressText: "{{current}} de {{total}}",
+      nextBtnText: "Proximo",
+      prevBtnText: "Voltar",
+      doneBtnText: "Proxima tela",
+      onDestroyStarted: () => {
+        goToNextPage();
+      },
+      onCloseClick: () => {
+        driverInstance.destroy();
+        finishTour();
+      },
+    });
+
+    tourDriverRef.current = driverInstance;
+
+    return () => {
+      driverInstance.destroy();
+    };
+  }, [goToNextPage, finishTour]);
+
+  // Inicia o tour quando usuario novo
+  useEffect(() => {
+    if (user && !user.hasCompletedOnboarding && !hasStarted) {
+      const timer = setTimeout(() => {
+        setIsActive(true);
+        setHasStarted(true);
+        if (pathname !== "/dashboard") {
+          router.push("/dashboard");
+        }
+        setTimeout(() => setTriggerDrive((t) => t + 1), 600);
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, [user, hasStarted, pathname, router]);
+
+  // Executa os steps da pagina atual
+  useEffect(() => {
+    if (!isActive || !tourDriverRef.current || triggerDrive === 0) return;
+
+    const currentPage = tourPages[currentPageIndexRef.current];
+    if (pathname !== currentPage) return;
+
+    const steps = tourSteps[currentPage];
+    if (!steps) return;
+
+    const timer = setTimeout(() => {
+      const validSteps = steps.filter((step) => {
+        if (!step.element) return true;
+        return document.querySelector(step.element as string);
+      });
+
+      if (validSteps.length > 0 && tourDriverRef.current) {
+        tourDriverRef.current.setSteps(validSteps);
+        tourDriverRef.current.drive();
+      } else if (currentPageIndexRef.current < tourPages.length - 1) {
+        goToNextPage();
+      } else {
+        finishTour();
+      }
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [isActive, pathname, triggerDrive, goToNextPage, finishTour]);
+
+  // CSS customizado para o popover
+  useEffect(() => {
+    const style = document.createElement("style");
+    style.textContent = `
+      .dindin-tour-popover {
+        background: hsl(var(--background)) !important;
+        color: hsl(var(--foreground)) !important;
+        border: 1px solid hsl(var(--border)) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+      }
+      .dindin-tour-popover .driver-popover-title {
+        font-size: 1.1rem !important;
+        font-weight: 700 !important;
+      }
+      .dindin-tour-popover .driver-popover-description {
+        color: hsl(var(--muted-foreground)) !important;
+      }
+      .dindin-tour-popover .driver-popover-progress-text {
+        color: hsl(var(--muted-foreground)) !important;
+      }
+      .dindin-tour-popover button {
+        background: hsl(var(--primary)) !important;
+        color: hsl(var(--primary-foreground)) !important;
+        border: none !important;
+        border-radius: 6px !important;
+        padding: 8px 16px !important;
+        font-weight: 500 !important;
+        text-shadow: none !important;
+      }
+      .dindin-tour-popover button:hover {
+        opacity: 0.9 !important;
+      }
+      .dindin-tour-popover .driver-popover-prev-btn {
+        background: hsl(var(--muted)) !important;
+        color: hsl(var(--muted-foreground)) !important;
+      }
+      .dindin-tour-popover .driver-popover-close-btn {
+        background: transparent !important;
+        color: hsl(var(--muted-foreground)) !important;
+        padding: 4px !important;
+      }
+      .driver-overlay {
+        background: rgba(0, 0, 0, 0.7) !important;
+      }
+    `;
+    document.head.appendChild(style);
+    return () => {
+      document.head.removeChild(style);
+    };
+  }, []);
+
+  return null;
+}
