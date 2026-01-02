@@ -20,6 +20,7 @@ model User {
   streak                  Int       @default(0)
   longestStreak           Int       @default(0)
   lastActiveDate          DateTime?
+  lastLoginAt             DateTime? // Ultimo login do usuario
   hasCompletedOnboarding  Boolean   @default(false) // Se ja viu o tutorial
   scheduledDeletionAt     DateTime? // Data agendada para exclusao (30 dias apos solicitacao)
   createdAt               DateTime  @default(now())
