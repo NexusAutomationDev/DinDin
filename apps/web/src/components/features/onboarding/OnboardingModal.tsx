@@ -1,0 +1,185 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Dialog,
+  DialogContent,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { ChevronRight, ChevronLeft, X } from "lucide-react";
+
+const ONBOARDING_KEY = "dindin_onboarding_completed";
+
+interface OnboardingStep {
+  emoji: string;
+  title: string;
+  description: string;
+  tip?: string;
+}
+
+const steps: OnboardingStep[] = [
+  {
+    emoji: "👋",
+    title: "Bem-vindo ao DinDin!",
+    description: "Seu app de controle de gastos simples e visual. Vamos te mostrar como usar!",
+    tip: "Leva menos de 1 minuto",
+  },
+  {
+    emoji: "💸",
+    title: "Registre seus gastos",
+    description: "Clique em '+Gasto' ou '+Entrada' para adicionar suas movimentacoes. Escolha uma categoria e pronto!",
+    tip: "Quanto mais registrar, melhor o controle",
+  },
+  {
+    emoji: "📊",
+    title: "Acompanhe seu saldo",
+    description: "Na tela principal voce ve seu saldo atual: entradas menos saidas. Simples assim!",
+    tip: "O saldo atualiza automaticamente",
+  },
+  {
+    emoji: "🎯",
+    title: "Crie metas automaticas",
+    description: "Defina metas e escolha quanto % do seu saldo vai pra cada uma. O progresso e calculado automaticamente!",
+    tip: "Ex: 20% do saldo vai pra 'Viagem'",
+  },
+  {
+    emoji: "🔥",
+    title: "Mantenha seu streak",
+    description: "Registre pelo menos uma transacao por dia e mantenha sua sequencia. Quanto maior o streak, melhor!",
+    tip: "Ganhe badges por manter o streak",
+  },
+  {
+    emoji: "🚀",
+    title: "Pronto pra comecar!",
+    description: "Agora e so comecar a usar. Adicione sua primeira transacao e veja a magica acontecer!",
+  },
+];
+
+export function OnboardingModal() {
+  const [open, setOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
+
+  useEffect(() => {
+    // Verifica se ja completou o onboarding
+    const completed = localStorage.getItem(ONBOARDING_KEY);
+    if (!completed) {
+      // Pequeno delay pra nao aparecer instantaneamente
+      const timer = setTimeout(() => setOpen(true), 500);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
+  const handleNext = () => {
+    if (currentStep < steps.length - 1) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      handleComplete();
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const handleComplete = () => {
+    localStorage.setItem(ONBOARDING_KEY, "true");
+    setOpen(false);
+  };
+
+  const handleSkip = () => {
+    localStorage.setItem(ONBOARDING_KEY, "true");
+    setOpen(false);
+  };
+
+  const step = steps[currentStep];
+  const isLastStep = currentStep === steps.length - 1;
+  const isFirstStep = currentStep === 0;
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="max-w-sm p-0 gap-0 overflow-hidden">
+        {/* Header com botao de pular */}
+        <div className="flex justify-end p-3">
+          <button
+            onClick={handleSkip}
+            className="text-muted-foreground hover:text-foreground text-sm flex items-center gap-1"
+          >
+            Pular
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Conteudo do step */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentStep}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.2 }}
+            className="px-6 pb-6 text-center"
+          >
+            <div className="text-6xl mb-4">{step.emoji}</div>
+            <h2 className="text-xl font-bold mb-2">{step.title}</h2>
+            <p className="text-muted-foreground mb-4">{step.description}</p>
+            {step.tip && (
+              <div className="bg-primary/10 text-primary rounded-lg px-3 py-2 text-sm">
+                {step.tip}
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Indicadores de progresso */}
+        <div className="flex justify-center gap-1.5 pb-4">
+          {steps.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentStep(index)}
+              className={`h-1.5 rounded-full transition-all ${
+                index === currentStep
+                  ? "w-6 bg-primary"
+                  : "w-1.5 bg-muted-foreground/30"
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Botoes de navegacao */}
+        <div className="flex gap-2 p-4 border-t bg-muted/30">
+          {!isFirstStep && (
+            <Button
+              variant="outline"
+              onClick={handlePrev}
+              className="flex-1"
+            >
+              <ChevronLeft className="h-4 w-4 mr-1" />
+              Voltar
+            </Button>
+          )}
+          <Button
+            onClick={handleNext}
+            className={isFirstStep ? "w-full" : "flex-1"}
+          >
+            {isLastStep ? (
+              "Comecar!"
+            ) : (
+              <>
+                Proximo
+                <ChevronRight className="h-4 w-4 ml-1" />
+              </>
+            )}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Funcao para resetar o onboarding (util pra settings)
+export function resetOnboarding() {
+  localStorage.removeItem(ONBOARDING_KEY);
+}

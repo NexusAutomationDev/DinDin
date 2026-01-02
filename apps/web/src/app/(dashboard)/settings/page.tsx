@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useTransition } from "react";
 import { toast } from "sonner";
-import { Loader2, LogOut, Trash2, AlertTriangle } from "lucide-react";
+import { Loader2, LogOut, Trash2, AlertTriangle, HelpCircle } from "lucide-react";
+import { resetOnboarding } from "@/components/features/onboarding";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -205,6 +206,27 @@ export default function SettingsPage() {
             ) : (
               "Salvar alteracoes"
             )}
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Ajuda */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Ajuda</CardTitle>
+          <CardDescription>Precisa de ajuda?</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button
+            variant="outline"
+            onClick={() => {
+              resetOnboarding();
+              toast.success("Recarregue a pagina pra ver o tutorial!");
+            }}
+            className="gap-2"
+          >
+            <HelpCircle className="h-4 w-4" />
+            Ver tutorial novamente
           </Button>
         </CardContent>
       </Card>
