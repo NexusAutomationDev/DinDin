@@ -1,14 +1,14 @@
 importScripts("https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/10.7.0/firebase-messaging-compat.js");
 
-// Firebase config will be injected via query params or you can hardcode it
+// Firebase config (public keys - safe to expose)
 firebase.initializeApp({
-  apiKey: "AIzaSyXXXXXXXXX", // Replace with actual key or inject dynamically
-  authDomain: "your-project.firebaseapp.com",
-  projectId: "your-project",
-  storageBucket: "your-project.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abc123",
+  apiKey: "AIzaSyAOU7E4Hd1wS5GG2wlQjmseXcAzEkGEBS4",
+  authDomain: "biellil.firebaseapp.com",
+  projectId: "biellil",
+  storageBucket: "biellil.firebasestorage.app",
+  messagingSenderId: "634586405234",
+  appId: "1:634586405234:web:9cd06cb46def9d993b65eb",
 });
 
 const messaging = firebase.messaging();
