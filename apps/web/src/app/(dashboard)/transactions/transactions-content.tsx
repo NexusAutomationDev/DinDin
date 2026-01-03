@@ -13,7 +13,11 @@ import type { TransactionType, Transaction, CreateTransactionDTO, PaginatedRespo
 
 const filterOptions = ["all", "expense", "income", "recurring"] as const;
 
-export function TransactionsContent() {
+interface TransactionsContentProps {
+  initialData?: PaginatedResponse<Transaction> | null;
+}
+
+export function TransactionsContent({ initialData }: TransactionsContentProps) {
   const searchParams = useSearchParams();
 
   // Parse URL params for PWA shortcuts and share target
@@ -48,12 +52,13 @@ export function TransactionsContent() {
 
   const [editTransaction, setEditTransaction] = useState<Transaction | null>(null);
   const [isPending, startTransition] = useTransition();
-  const [data, setData] = useState<PaginatedResponse<Transaction> | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [data, setData] = useState<PaginatedResponse<Transaction> | null>(initialData ?? null);
+  const [isLoading, setIsLoading] = useState(!initialData);
   const [filter, setFilter] = useQueryState(
     "type",
     parseAsStringLiteral(filterOptions).withDefault("all")
   );
+  const isFirstRender = useRef(true);
 
   const loadTransactions = useCallback(() => {
     if (filter === "recurring") {
@@ -72,8 +77,14 @@ export function TransactionsContent() {
   }, [filter]);
 
   useEffect(() => {
+    // Pula o fetch inicial se ja tem dados do servidor e filtro e "all"
+    if (isFirstRender.current && initialData && filter === "all") {
+      isFirstRender.current = false;
+      return;
+    }
+    isFirstRender.current = false;
     loadTransactions(); // eslint-disable-line react-hooks/set-state-in-effect -- intentional: fetch data on mount and filter change
-  }, [loadTransactions]);
+  }, [loadTransactions, initialData, filter]);
 
   const transactions = data?.data ?? [];
 
