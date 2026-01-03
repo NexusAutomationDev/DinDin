@@ -7,6 +7,11 @@ import {
   TransactionType,
   ExpensiveDayAnalysis,
   DayOfWeekSummary,
+  MonthlyComparison,
+  MonthData,
+  SpendingTrend,
+  DailyTrendPoint,
+  SpendingForecast,
 } from "@dindin/shared";
 
 @Injectable()
@@ -274,6 +279,217 @@ export class SummaryService {
       mostExpensiveDay,
       leastExpensiveDay,
       byDayOfWeek,
+    };
+  }
+
+  async getMonthlyComparison(userId: string, months: number = 6): Promise<MonthlyComparison> {
+    const monthNames = [
+      "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+      "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+    ];
+
+    const now = new Date();
+    const monthsData: MonthData[] = [];
+
+    for (let i = months - 1; i >= 0; i--) {
+      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const year = date.getFullYear();
+      const month = date.getMonth();
+
+      const startDate = new Date(year, month, 1);
+      const endDate = new Date(year, month + 1, 0, 23, 59, 59);
+
+      const transactions = await this.prisma.transaction.findMany({
+        where: {
+          userId,
+          date: {
+            gte: startDate,
+            lte: endDate,
+          },
+        },
+        select: { type: true, amount: true },
+      });
+
+      const totalIncome = transactions
+        .filter((t) => t.type === "income")
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      const totalExpense = transactions
+        .filter((t) => t.type === "expense")
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      monthsData.push({
+        month: `${year}-${String(month + 1).padStart(2, "0")}`,
+        monthName: monthNames[month],
+        totalIncome,
+        totalExpense,
+        balance: totalIncome - totalExpense,
+      });
+    }
+
+    // Calcula variação percentual entre último e penúltimo mês
+    const lastMonth = monthsData[monthsData.length - 1];
+    const previousMonth = monthsData[monthsData.length - 2];
+
+    const percentageChange = {
+      income: previousMonth?.totalIncome > 0
+        ? Math.round(((lastMonth.totalIncome - previousMonth.totalIncome) / previousMonth.totalIncome) * 100)
+        : 0,
+      expense: previousMonth?.totalExpense > 0
+        ? Math.round(((lastMonth.totalExpense - previousMonth.totalExpense) / previousMonth.totalExpense) * 100)
+        : 0,
+    };
+
+    return { months: monthsData, percentageChange };
+  }
+
+  async getSpendingTrend(userId: string, days: number = 30): Promise<SpendingTrend> {
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days + 1);
+    startDate.setHours(0, 0, 0, 0);
+
+    const transactions = await this.prisma.transaction.findMany({
+      where: {
+        userId,
+        date: {
+          gte: startDate,
+          lte: endDate,
+        },
+      },
+      select: { type: true, amount: true, date: true },
+      orderBy: { date: "asc" },
+    });
+
+    // Agrupa por dia
+    const dailyMap = new Map<string, { expense: number; income: number }>();
+
+    // Inicializa todos os dias do período
+    for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+      const dateKey = d.toISOString().split("T")[0];
+      dailyMap.set(dateKey, { expense: 0, income: 0 });
+    }
+
+    for (const t of transactions) {
+      const dateKey = t.date.toISOString().split("T")[0];
+      const day = dailyMap.get(dateKey);
+      if (day) {
+        if (t.type === "expense") {
+          day.expense += t.amount;
+        } else {
+          day.income += t.amount;
+        }
+      }
+    }
+
+    let cumulativeExpense = 0;
+    let cumulativeIncome = 0;
+
+    const data: DailyTrendPoint[] = Array.from(dailyMap.entries()).map(([date, values]) => {
+      cumulativeExpense += values.expense;
+      cumulativeIncome += values.income;
+      return {
+        date,
+        expense: values.expense,
+        income: values.income,
+        cumulativeExpense,
+        cumulativeIncome,
+      };
+    });
+
+    return {
+      data,
+      period: {
+        start: startDate.toISOString().split("T")[0],
+        end: endDate.toISOString().split("T")[0],
+      },
+    };
+  }
+
+  async getSpendingForecast(userId: string): Promise<SpendingForecast> {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+
+    const startOfMonth = new Date(year, month, 1);
+    const endOfMonth = new Date(year, month + 1, 0);
+    const daysInMonth = endOfMonth.getDate();
+    const daysElapsed = now.getDate();
+    const daysRemaining = daysInMonth - daysElapsed;
+
+    // Transações do mês atual
+    const currentTransactions = await this.prisma.transaction.findMany({
+      where: {
+        userId,
+        date: {
+          gte: startOfMonth,
+          lte: now,
+        },
+      },
+      select: { type: true, amount: true },
+    });
+
+    const currentExpense = currentTransactions
+      .filter((t) => t.type === "expense")
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    const currentIncome = currentTransactions
+      .filter((t) => t.type === "income")
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    // Média diária
+    const dailyAverageExpense = daysElapsed > 0 ? Math.round(currentExpense / daysElapsed) : 0;
+    const dailyAverageIncome = daysElapsed > 0 ? Math.round(currentIncome / daysElapsed) : 0;
+
+    // Projeção para o mês completo
+    const projectedExpense = currentExpense + (dailyAverageExpense * daysRemaining);
+    const projectedIncome = currentIncome + (dailyAverageIncome * daysRemaining);
+    const projectedBalance = projectedIncome - projectedExpense;
+
+    // Mês anterior para comparação
+    const lastMonthStart = new Date(year, month - 1, 1);
+    const lastMonthEnd = new Date(year, month, 0, 23, 59, 59);
+
+    const lastMonthTransactions = await this.prisma.transaction.findMany({
+      where: {
+        userId,
+        date: {
+          gte: lastMonthStart,
+          lte: lastMonthEnd,
+        },
+      },
+      select: { type: true, amount: true },
+    });
+
+    const lastMonthExpense = lastMonthTransactions
+      .filter((t) => t.type === "expense")
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    const lastMonthIncome = lastMonthTransactions
+      .filter((t) => t.type === "income")
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    const comparedToLastMonth = {
+      expense: lastMonthExpense > 0
+        ? Math.round(((projectedExpense - lastMonthExpense) / lastMonthExpense) * 100)
+        : 0,
+      income: lastMonthIncome > 0
+        ? Math.round(((projectedIncome - lastMonthIncome) / lastMonthIncome) * 100)
+        : 0,
+    };
+
+    return {
+      currentMonth: `${year}-${String(month + 1).padStart(2, "0")}`,
+      daysElapsed,
+      daysRemaining,
+      currentExpense,
+      currentIncome,
+      projectedExpense,
+      projectedIncome,
+      projectedBalance,
+      dailyAverageExpense,
+      dailyAverageIncome,
+      comparedToLastMonth,
     };
   }
 }

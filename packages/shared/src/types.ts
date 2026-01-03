@@ -236,6 +236,58 @@ export interface RegisterDeviceDTO {
   platform: DevicePlatform;
 }
 
+// === MONTHLY COMPARISON ===
+export interface MonthlyComparison {
+  months: MonthData[];
+  percentageChange: {
+    income: number;
+    expense: number;
+  };
+}
+
+export interface MonthData {
+  month: string; // YYYY-MM
+  monthName: string; // "Janeiro", "Fevereiro", etc.
+  totalIncome: number;
+  totalExpense: number;
+  balance: number;
+}
+
+// === SPENDING TREND ===
+export interface SpendingTrend {
+  data: DailyTrendPoint[];
+  period: {
+    start: string;
+    end: string;
+  };
+}
+
+export interface DailyTrendPoint {
+  date: string; // YYYY-MM-DD
+  expense: number;
+  income: number;
+  cumulativeExpense: number;
+  cumulativeIncome: number;
+}
+
+// === SPENDING FORECAST ===
+export interface SpendingForecast {
+  currentMonth: string;
+  daysElapsed: number;
+  daysRemaining: number;
+  currentExpense: number;
+  currentIncome: number;
+  projectedExpense: number;
+  projectedIncome: number;
+  projectedBalance: number;
+  dailyAverageExpense: number;
+  dailyAverageIncome: number;
+  comparedToLastMonth: {
+    expense: number; // percentual
+    income: number;
+  };
+}
+
 // === API ===
 export interface ApiResponse<T = unknown> {
   success: boolean;

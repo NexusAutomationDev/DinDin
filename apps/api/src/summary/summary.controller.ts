@@ -35,4 +35,31 @@ export class SummaryController {
   ) {
     return this.summaryService.getExpensiveDayAnalysis(user.id, month);
   }
+
+  @Get("comparison")
+  async getMonthlyComparison(
+    @CurrentUser() user: User,
+    @Query("months") months?: string
+  ) {
+    return this.summaryService.getMonthlyComparison(
+      user.id,
+      months ? parseInt(months, 10) : 6
+    );
+  }
+
+  @Get("trend")
+  async getSpendingTrend(
+    @CurrentUser() user: User,
+    @Query("days") days?: string
+  ) {
+    return this.summaryService.getSpendingTrend(
+      user.id,
+      days ? parseInt(days, 10) : 30
+    );
+  }
+
+  @Get("forecast")
+  async getSpendingForecast(@CurrentUser() user: User) {
+    return this.summaryService.getSpendingForecast(user.id);
+  }
 }

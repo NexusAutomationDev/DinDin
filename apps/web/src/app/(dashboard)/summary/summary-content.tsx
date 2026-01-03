@@ -11,6 +11,9 @@ import {
   CategoryBreakdown,
   InsightCard,
   ExpensiveDayCard,
+  MonthlyComparisonChart,
+  SpendingTrendChart,
+  SpendingForecastCard,
 } from "@/components/features/summary";
 import { getMonthlySummary, getExpensiveDayAnalysis } from "@/app/actions/summary";
 import type { MonthlySummary, ExpensiveDayAnalysis } from "@dindin/shared";
@@ -168,6 +171,15 @@ export function SummaryContent({ initialData, initialExpensiveDay, initialMonth 
 
       {/* Dia mais caro */}
       <ExpensiveDayCard data={expensiveDay} isLoading={isLoadingExpensiveDay} />
+
+      {/* Previsão do mês */}
+      <SpendingForecastCard />
+
+      {/* Comparação mensal */}
+      <MonthlyComparisonChart />
+
+      {/* Evolução dos gastos */}
+      <SpendingTrendChart />
     </div>
   );
 }
