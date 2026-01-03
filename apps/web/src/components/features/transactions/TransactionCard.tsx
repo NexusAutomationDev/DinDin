@@ -1,19 +1,32 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { formatMoney, formatDateFriendly } from "@/lib/format";
+import { haptics } from "@/lib/haptics";
 import type { Transaction } from "@dindin/shared";
 
 interface TransactionCardProps {
   transaction: Transaction;
   onClick?: () => void;
+  index?: number;
 }
 
-export function TransactionCard({ transaction, onClick }: TransactionCardProps) {
+export function TransactionCard({ transaction, onClick, index = 0 }: TransactionCardProps) {
   const isExpense = transaction.type === "expense";
 
+  const handleClick = () => {
+    haptics.selection();
+    onClick?.();
+  };
+
   return (
-    <button
-      onClick={onClick}
+    <motion.button
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.2, delay: index * 0.03 }}
+      whileHover={{ x: 4, backgroundColor: "rgba(0,0,0,0.02)" }}
+      whileTap={{ scale: 0.98 }}
+      onClick={handleClick}
       className="flex w-full items-center justify-between rounded-xl bg-card p-4 text-left transition-colors hover:bg-muted/50"
     >
       <div className="flex items-center gap-3">
@@ -37,6 +50,6 @@ export function TransactionCard({ transaction, onClick }: TransactionCardProps) 
         {isExpense ? "-" : "+"}
         {formatMoney(transaction.amount)}
       </span>
-    </button>
+    </motion.button>
   );
 }

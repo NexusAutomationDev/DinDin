@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { haptics } from "@/lib/haptics";
 import {
   Dialog,
   DialogContent,
@@ -74,14 +75,17 @@ export function QuickAddSheet({
           });
 
           if (result.success) {
+            haptics.success();
             toast.success("Transação fixa criada!");
             resetForm();
             onOpenChange(false);
           } else {
+            haptics.error();
             toast.error(result.error || "Erro ao criar transação fixa");
           }
         });
       } else {
+        haptics.success();
         onSave({ amount, categoryId, description });
         resetForm();
       }

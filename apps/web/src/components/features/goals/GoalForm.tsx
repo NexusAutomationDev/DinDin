@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import {
   Dialog,
   DialogContent,
@@ -12,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { haptics } from "@/lib/haptics";
 import type { GoalType } from "@dindin/shared";
 
 interface GoalFormProps {
@@ -53,6 +55,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
 
   const handleSubmit = () => {
     if (title && amount && deadline && percentage) {
+      haptics.success();
       const amountCents = Math.round(parseFloat(amount.replace(",", ".")) * 100);
       onSave({
         title,
@@ -94,11 +97,18 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
               Escolha um emoji
             </label>
             <div className="flex flex-wrap gap-2">
-              {emojiOptions.map((e) => (
-                <button
+              {emojiOptions.map((e, index) => (
+                <motion.button
                   key={e}
                   type="button"
-                  onClick={() => setEmoji(e)}
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: index * 0.03, type: "spring", stiffness: 300 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => {
+                    haptics.selection();
+                    setEmoji(e);
+                  }}
                   className={cn(
                     "flex h-10 w-10 items-center justify-center rounded-xl text-xl transition-all",
                     emoji === e
@@ -107,7 +117,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
                   )}
                 >
                   {e}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
@@ -148,10 +158,14 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
             </p>
             <div className="flex flex-wrap gap-2">
               {percentageOptions.map((opt) => (
-                <button
+                <motion.button
                   key={opt.value}
                   type="button"
-                  onClick={() => setPercentage(opt.value)}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => {
+                    haptics.selection();
+                    setPercentage(opt.value);
+                  }}
                   className={cn(
                     "rounded-xl px-4 py-2 text-sm font-medium transition-all",
                     percentage === opt.value
@@ -160,7 +174,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
                   )}
                 >
                   {opt.label}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
@@ -172,10 +186,14 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
             </label>
             <div className="grid grid-cols-3 gap-2">
               {typeOptions.map((opt) => (
-                <button
+                <motion.button
                   key={opt.value}
                   type="button"
-                  onClick={() => setType(opt.value)}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => {
+                    haptics.selection();
+                    setType(opt.value);
+                  }}
                   className={cn(
                     "rounded-xl p-2 text-left transition-all",
                     type === opt.value
@@ -185,7 +203,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
                 >
                   <p className="text-sm font-medium">{opt.label}</p>
                   <p className="text-xs opacity-70">{opt.description}</p>
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
