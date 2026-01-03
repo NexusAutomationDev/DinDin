@@ -118,7 +118,7 @@ export function MonthlyComparisonChart({ initialData }: MonthlyComparisonChartPr
               className="text-xs"
             />
             <Tooltip
-              formatter={(value: number) => formatMoney(value * 100)}
+              formatter={(value) => formatMoney((value as number) * 100)}
               contentStyle={{
                 backgroundColor: "hsl(var(--card))",
                 border: "1px solid hsl(var(--border))",
