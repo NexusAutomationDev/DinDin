@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useTransition } from "react";
 import { toast } from "sonner";
-import { Loader2, LogOut, Trash2, AlertTriangle, HelpCircle } from "lucide-react";
+import { Loader2, LogOut, Trash2, AlertTriangle, HelpCircle, Sun, Moon, Monitor } from "lucide-react";
+import { useTheme } from "next-themes";
 import { resetOnboarding } from "@/app/actions/user";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,11 +26,18 @@ import { Avatar } from "@/components/shared/Avatar";
 
 export default function SettingsPage() {
   const { user, isLoading, logout } = useAuth();
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [isDeleting, setIsDeleting] = useState(false);
   const [isCanceling, setIsCanceling] = useState(false);
 
   const [name, setName] = useState("");
+
+  // Evita hydration mismatch
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -207,6 +215,48 @@ export default function SettingsPage() {
               "Salvar alterações"
             )}
           </Button>
+        </CardContent>
+      </Card>
+
+      {/* Aparencia */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Aparencia</CardTitle>
+          <CardDescription>Personalize o visual do app</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant={mounted && theme === "light" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setTheme("light")}
+              className="gap-2"
+            >
+              <Sun className="h-4 w-4" />
+              Claro
+            </Button>
+            <Button
+              variant={mounted && theme === "dark" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setTheme("dark")}
+              className="gap-2"
+            >
+              <Moon className="h-4 w-4" />
+              Escuro
+            </Button>
+            <Button
+              variant={mounted && theme === "system" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setTheme("system")}
+              className="gap-2"
+            >
+              <Monitor className="h-4 w-4" />
+              Automatico
+            </Button>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            O modo automatico segue a configuracao do seu dispositivo
+          </p>
         </CardContent>
       </Card>
 
