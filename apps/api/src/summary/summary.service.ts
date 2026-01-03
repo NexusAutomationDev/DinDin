@@ -139,18 +139,15 @@ export class SummaryService {
   }
 
   async getBalance(userId: string): Promise<{ balance: number }> {
-    const transactions = await this.prisma.transaction.findMany({
+    // Use database aggregation instead of loading all transactions
+    const totals = await this.prisma.transaction.groupBy({
+      by: ["type"],
       where: { userId },
-      select: { type: true, amount: true },
+      _sum: { amount: true },
     });
 
-    const totalIncome = transactions
-      .filter((t) => t.type === "income")
-      .reduce((sum, t) => sum + t.amount, 0);
-
-    const totalExpense = transactions
-      .filter((t) => t.type === "expense")
-      .reduce((sum, t) => sum + t.amount, 0);
+    const totalIncome = totals.find((t) => t.type === "income")?._sum.amount ?? 0;
+    const totalExpense = totals.find((t) => t.type === "expense")?._sum.amount ?? 0;
 
     return { balance: totalIncome - totalExpense };
   }

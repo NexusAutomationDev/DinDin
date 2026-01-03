@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
 import { PrismaService, TransactionType as PrismaTransactionType, Prisma } from "../prisma";
 import { UsersService } from "../users";
 import { BadgesService } from "../badges";
@@ -76,6 +76,9 @@ export class TransactionsService {
   }
 
   async create(userId: string, dto: CreateTransactionDto) {
+    // Validate category belongs to user or is a default category
+    await this.validateCategoryOwnership(dto.categoryId, userId);
+
     const date = dto.date ? new Date(dto.date) : new Date();
 
     const transaction = await this.prisma.transaction.create({
@@ -106,6 +109,11 @@ export class TransactionsService {
 
     if (!existing) {
       throw new NotFoundException("Transacao nao encontrada");
+    }
+
+    // Validate category if being updated
+    if (dto.categoryId) {
+      await this.validateCategoryOwnership(dto.categoryId, userId);
     }
 
     const updateData: Prisma.TransactionUpdateInput = {};
@@ -139,6 +147,22 @@ export class TransactionsService {
     });
 
     return { success: true };
+  }
+
+  private async validateCategoryOwnership(categoryId: string, userId: string): Promise<void> {
+    const category = await this.prisma.category.findUnique({
+      where: { id: categoryId },
+      select: { userId: true, isDefault: true },
+    });
+
+    if (!category) {
+      throw new BadRequestException("Categoria nao encontrada");
+    }
+
+    // Allow if it's a default category (userId is null) or belongs to the user
+    if (!category.isDefault && category.userId !== null && category.userId !== userId) {
+      throw new BadRequestException("Categoria nao pertence ao usuario");
+    }
   }
 
   private buildTransactionResponse(transaction: {
