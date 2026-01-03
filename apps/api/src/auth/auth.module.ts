@@ -6,6 +6,7 @@ import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { JwtStrategy } from "./jwt.strategy";
 import { LoginRateLimitService } from "./login-rate-limit.service";
+import { TokenBlacklistService } from "./token-blacklist.service";
 
 @Module({
   imports: [
@@ -24,7 +25,7 @@ import { LoginRateLimitService } from "./login-rate-limit.service";
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, LoginRateLimitService],
-  exports: [AuthService],
+  providers: [AuthService, JwtStrategy, LoginRateLimitService, TokenBlacklistService],
+  exports: [AuthService, TokenBlacklistService],
 })
 export class AuthModule {}

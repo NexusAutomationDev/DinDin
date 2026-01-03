@@ -246,3 +246,15 @@ model AuditLog {
   @@index([createdAt])
   @@map("audit_logs")
 }
+
+// === TOKEN BLACKLIST ===
+model TokenBlacklist {
+  id        String   @id @default(uuid())
+  token     String   @unique // Hash do JWT (nao armazena o token completo)
+  expiresAt DateTime // Quando o token original expiraria
+  createdAt DateTime @default(now())
+
+  @@index([token])
+  @@index([expiresAt])
+  @@map("token_blacklist")
+}

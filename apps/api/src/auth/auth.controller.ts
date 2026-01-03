@@ -3,6 +3,7 @@ import { Throttle } from "@nestjs/throttler";
 import { Request } from "express";
 import { AuthService } from "./auth.service";
 import { LoginRateLimitService } from "./login-rate-limit.service";
+import { TokenBlacklistService } from "./token-blacklist.service";
 import { AuditService } from "../audit";
 import { RegisterDto, LoginDto, RefreshTokenDto, FirebaseLoginDto } from "./dto";
 import { Public } from "./public.decorator";
@@ -14,6 +15,7 @@ export class AuthController {
   constructor(
     private authService: AuthService,
     private loginRateLimit: LoginRateLimitService,
+    private tokenBlacklist: TokenBlacklistService,
     private auditService: AuditService
   ) {}
 
@@ -138,6 +140,15 @@ export class AuthController {
   ) {
     const ip = req.ip || req.socket.remoteAddress || undefined;
 
+    // Adiciona o access token atual a blacklist
+    const authHeader = req.headers.authorization;
+    const accessToken = authHeader?.replace("Bearer ", "");
+    if (accessToken) {
+      // Token expira em 15 minutos, entao blacklist por 15 min
+      const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+      await this.tokenBlacklist.blacklist(accessToken, expiresAt);
+    }
+
     this.auditService.log({
       userId: user.id,
       action: "logout",
@@ -155,6 +166,14 @@ export class AuthController {
     @Headers("user-agent") userAgent?: string
   ) {
     const ip = req.ip || req.socket.remoteAddress || undefined;
+
+    // Adiciona o access token atual a blacklist
+    const authHeader = req.headers.authorization;
+    const accessToken = authHeader?.replace("Bearer ", "");
+    if (accessToken) {
+      const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+      await this.tokenBlacklist.blacklist(accessToken, expiresAt);
+    }
 
     this.auditService.log({
       userId: user.id,
