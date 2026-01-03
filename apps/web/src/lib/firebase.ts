@@ -4,11 +4,7 @@ import {
   GoogleAuthProvider,
   OAuthProvider,
   signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
   signOut as firebaseSignOut,
-  browserLocalPersistence,
-  setPersistence,
   type Auth,
 } from "firebase/auth";
 
@@ -48,47 +44,8 @@ const appleProvider = new OAuthProvider("apple.com");
 appleProvider.addScope("email");
 appleProvider.addScope("name");
 
-// Detecta se é mobile ou Safari (que tem problemas com popup)
-function isMobileOrSafari(): boolean {
-  if (typeof window === "undefined") return false;
-  const ua = navigator.userAgent;
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(ua);
-  const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
-  return isMobile || isSafari;
-}
-
-// Processa resultado do redirect (chamar no load da página de login)
-export async function handleRedirectResult(): Promise<{
-  idToken: string;
-  user: { email: string | null; name: string | null; photoURL: string | null };
-} | null> {
-  const firebaseAuth = getFirebaseAuth();
-  const result = await getRedirectResult(firebaseAuth);
-  if (!result) return null;
-
-  const idToken = await result.user.getIdToken();
-  return {
-    idToken,
-    user: {
-      email: result.user.email,
-      name: result.user.displayName,
-      photoURL: result.user.photoURL,
-    },
-  };
-}
-
 export async function signInWithGoogle() {
   const firebaseAuth = getFirebaseAuth();
-  await setPersistence(firebaseAuth, browserLocalPersistence);
-
-  // Mobile/Safari: usa redirect (mais confiável)
-  if (isMobileOrSafari()) {
-    await signInWithRedirect(firebaseAuth, googleProvider);
-    // Não retorna nada - o resultado vem via handleRedirectResult após reload
-    return null;
-  }
-
-  // Desktop: usa popup (mais rápido)
   const result = await signInWithPopup(firebaseAuth, googleProvider);
   const idToken = await result.user.getIdToken();
   return {
@@ -103,15 +60,6 @@ export async function signInWithGoogle() {
 
 export async function signInWithApple() {
   const firebaseAuth = getFirebaseAuth();
-  await setPersistence(firebaseAuth, browserLocalPersistence);
-
-  // Mobile/Safari: usa redirect (mais confiável)
-  if (isMobileOrSafari()) {
-    await signInWithRedirect(firebaseAuth, appleProvider);
-    return null;
-  }
-
-  // Desktop: usa popup (mais rápido)
   const result = await signInWithPopup(firebaseAuth, appleProvider);
   const idToken = await result.user.getIdToken();
   return {

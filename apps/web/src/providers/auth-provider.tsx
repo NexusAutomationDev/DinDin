@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { authService, auth } from "@/services";
-import { signInWithGoogle, signInWithApple, signOut as firebaseSignOut, handleRedirectResult } from "@/lib/firebase";
+import { signInWithGoogle, signInWithApple, signOut as firebaseSignOut } from "@/lib/firebase";
 import type { User } from "@dindin/shared";
 
 type AuthContextType = {
@@ -32,23 +32,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
-  // Carrega usuario ao iniciar (e processa redirect do OAuth se houver)
+  // Carrega usuario ao iniciar
   useEffect(() => {
     async function loadUser() {
-      // Verifica se há resultado de redirect pendente (OAuth mobile/Safari)
-      try {
-        const redirectResult = await handleRedirectResult();
-        if (redirectResult) {
-          const userData = await authService.firebaseLogin({ idToken: redirectResult.idToken });
-          setUser(userData);
-          setIsLoading(false);
-          router.push("/dashboard");
-          return;
-        }
-      } catch (error) {
-        console.error("Erro ao processar redirect OAuth:", error);
-      }
-
       if (!auth.isAuthenticated()) {
         setIsLoading(false);
         return;
@@ -65,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     loadUser();
-  }, [router]);
+  }, []);
 
   const login = useCallback(async (email: string, password: string) => {
     const userData = await authService.login({ email, password });
@@ -74,19 +60,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const loginWithGoogle = useCallback(async () => {
-    const result = await signInWithGoogle();
-    // Se null, é redirect (mobile/Safari) - a página vai recarregar
-    if (!result) return;
-    const userData = await authService.firebaseLogin({ idToken: result.idToken });
+    const { idToken } = await signInWithGoogle();
+    const userData = await authService.firebaseLogin({ idToken });
     setUser(userData);
     // Redirect handled by the page
   }, []);
 
   const loginWithApple = useCallback(async () => {
-    const result = await signInWithApple();
-    // Se null, é redirect (mobile/Safari) - a página vai recarregar
-    if (!result) return;
-    const userData = await authService.firebaseLogin({ idToken: result.idToken });
+    const { idToken } = await signInWithApple();
+    const userData = await authService.firebaseLogin({ idToken });
     setUser(userData);
     // Redirect handled by the page
   }, []);
