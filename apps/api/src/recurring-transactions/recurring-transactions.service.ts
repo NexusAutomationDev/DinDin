@@ -201,6 +201,16 @@ export class RecurringTransactionsService {
     const today = new Date();
     const currentDay = today.getDate();
 
+    // Verifica se startDate já passou
+    const startDate = new Date(recurring.startDate);
+    startDate.setHours(0, 0, 0, 0);
+    const todayStart = new Date(today);
+    todayStart.setHours(0, 0, 0, 0);
+
+    if (startDate > todayStart) {
+      return; // startDate ainda não chegou
+    }
+
     // Se o dia do mes ja passou, gera a transacao
     if (recurring.dayOfMonth <= currentDay && !recurring.lastGeneratedAt) {
       const transactionDate = this.calculateTransactionDate(
