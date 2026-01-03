@@ -25,6 +25,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Otimiza imports de bibliotecas grandes (tree-shaking melhor)
+  experimental: {
+    optimizePackageImports: [
+      "lucide-react",
+      "framer-motion",
+      "@radix-ui/react-icons",
+      "recharts",
+    ],
+  },
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
