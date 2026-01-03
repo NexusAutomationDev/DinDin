@@ -12,7 +12,12 @@ export class RecurringTransactionsScheduler {
   @Cron("5 0 * * *")
   async handleDailyGeneration() {
     this.logger.log("Cron job: Iniciando geracao diaria de transacoes...");
-    await this.service.generateAllPendingTransactions();
-    this.logger.log("Cron job: Geracao diaria concluida.");
+
+    try {
+      const count = await this.service.generateAllPendingTransactions();
+      this.logger.log(`Cron job: Geracao diaria concluida. ${count} transacoes geradas.`);
+    } catch (error) {
+      this.logger.error("Cron job: Erro na geracao diaria de transacoes", error);
+    }
   }
 }

@@ -167,4 +167,44 @@ export class NotificationsService {
 
     return users;
   }
+
+  async getUsersForWeeklyReport() {
+    const users = await this.prisma.user.findMany({
+      where: {
+        notificationPreference: {
+          weeklyReport: true,
+        },
+        deviceTokens: { some: {} },
+      },
+      select: { id: true, name: true },
+    });
+
+    return users;
+  }
+
+  async getWeeklySummaryForUser(userId: string) {
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 7);
+    startDate.setHours(0, 0, 0, 0);
+
+    const totals = await this.prisma.transaction.groupBy({
+      by: ["type"],
+      where: {
+        userId,
+        date: { gte: startDate, lte: endDate },
+      },
+      _sum: { amount: true },
+      _count: true,
+    });
+
+    const income = totals.find((t) => t.type === "income");
+    const expense = totals.find((t) => t.type === "expense");
+
+    return {
+      totalIncome: income?._sum.amount ?? 0,
+      totalExpense: expense?._sum.amount ?? 0,
+      transactionCount: (income?._count ?? 0) + (expense?._count ?? 0),
+    };
+  }
 }

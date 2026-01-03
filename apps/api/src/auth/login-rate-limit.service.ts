@@ -5,6 +5,18 @@ interface AttemptRecord {
   firstAttempt: number;
 }
 
+/**
+ * Rate limiting para tentativas de login.
+ *
+ * LIMITACAO: Este serviço usa armazenamento em memória (Map).
+ * Em ambientes com múltiplas instâncias (load balancer, kubernetes),
+ * cada instância terá seu próprio contador, permitindo que um atacante
+ * contorne o rate limit distribuindo requisições entre instâncias.
+ *
+ * Para produção com múltiplas instâncias, considere usar Redis:
+ * - @nestjs/throttler com RedisThrottlerStorage
+ * - Implementação própria com ioredis
+ */
 @Injectable()
 export class LoginRateLimitService {
   private attempts = new Map<string, AttemptRecord>();

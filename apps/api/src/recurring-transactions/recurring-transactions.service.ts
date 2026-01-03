@@ -167,7 +167,7 @@ export class RecurringTransactionsService {
     return generated;
   }
 
-  async generateAllPendingTransactions(): Promise<void> {
+  async generateAllPendingTransactions(): Promise<number> {
     this.logger.log("Iniciando geracao de transacoes recorrentes...");
 
     const usersWithRecurring = await this.prisma.recurringTransaction.findMany({
@@ -184,6 +184,7 @@ export class RecurringTransactionsService {
     }
 
     this.logger.log(`Geracao concluida. Total: ${totalGenerated} transacoes`);
+    return totalGenerated;
   }
 
   private async generateIfNeeded(recurring: {
