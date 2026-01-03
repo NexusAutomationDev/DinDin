@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService, GoalType as PrismaGoalType, Prisma } from "../prisma";
 import { BadgesService } from "../badges";
+import { NotificationsService } from "../notifications/notifications.service";
 import { CreateGoalDto, UpdateGoalDto } from "./dto";
 import { Goal, GoalType } from "@dindin/shared";
 
@@ -8,7 +9,8 @@ import { Goal, GoalType } from "@dindin/shared";
 export class GoalsService {
   constructor(
     private prisma: PrismaService,
-    private badgesService: BadgesService
+    private badgesService: BadgesService,
+    private notificationsService: NotificationsService
   ) {}
 
   // Calcula o saldo do usuario (entradas - saidas)
@@ -69,6 +71,9 @@ export class GoalsService {
             data: { isCompleted: true },
           });
           await this.badgesService.checkAndUnlockBadges(userId);
+
+          // Envia notificação de meta atingida
+          await this.sendGoalCompletedNotification(userId, goal.title, goal.emoji);
         }
 
         return this.buildGoalResponse({
@@ -173,6 +178,9 @@ export class GoalsService {
         data: { isCompleted: true },
       });
       await this.badgesService.checkAndUnlockBadges(userId);
+
+      // Envia notificação de meta atingida
+      await this.sendGoalCompletedNotification(userId, goal.title, goal.emoji);
     }
 
     return this.buildGoalResponse({
@@ -196,6 +204,26 @@ export class GoalsService {
     });
 
     return { success: true };
+  }
+
+  private async sendGoalCompletedNotification(
+    userId: string,
+    goalTitle: string,
+    goalEmoji: string
+  ): Promise<void> {
+    // Verifica se usuario tem alertas de metas ativos
+    const prefs = await this.prisma.notificationPreference.findUnique({
+      where: { userId },
+    });
+
+    if (!prefs?.goalAlerts) return;
+
+    await this.notificationsService.sendToUser(
+      userId,
+      `${goalEmoji} Meta atingida!`,
+      `Parabéns! Você completou a meta "${goalTitle}"`,
+      { type: "goal_completed", goalTitle }
+    );
   }
 
   private buildGoalResponse(goal: {
