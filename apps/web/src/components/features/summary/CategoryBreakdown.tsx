@@ -13,8 +13,14 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
   if (categories.length === 0) {
     return (
       <Card>
-        <CardContent className="py-8 text-center">
-          <p className="text-muted-foreground">Sem gastos este mês</p>
+        <CardContent className="py-8">
+          <div className="flex flex-col items-center gap-2">
+            <span className="text-4xl">📊</span>
+            <p className="text-sm font-medium">Sem gastos este mês</p>
+            <p className="text-xs text-muted-foreground">
+              Os gastos por categoria aparecerão aqui
+            </p>
+          </div>
         </CardContent>
       </Card>
     );

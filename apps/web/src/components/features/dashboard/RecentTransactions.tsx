@@ -36,7 +36,7 @@ export function RecentTransactions({ initialData, refreshKey }: RecentTransactio
     return (
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-base md:text-lg">Ultimos movimentos</CardTitle>
+          <CardTitle className="text-base md:text-lg">Últimos movimentos</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 md:space-y-3">
           {[1, 2, 3].map((i) => (
@@ -59,7 +59,7 @@ export function RecentTransactions({ initialData, refreshKey }: RecentTransactio
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-base md:text-lg">Ultimos movimentos</CardTitle>
+        <CardTitle className="text-base md:text-lg">Últimos movimentos</CardTitle>
         <Link
           href="/transactions"
           className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground md:gap-1 md:text-sm"
@@ -70,9 +70,13 @@ export function RecentTransactions({ initialData, refreshKey }: RecentTransactio
       </CardHeader>
       <CardContent className="space-y-2 md:space-y-3">
         {transactions.length === 0 ? (
-          <p className="py-3 text-center text-sm text-muted-foreground md:py-4">
-            Nenhum movimento ainda
-          </p>
+          <div className="flex flex-col items-center gap-2 py-8">
+            <span className="text-4xl">💸</span>
+            <p className="text-sm font-medium">Nenhum movimento ainda</p>
+            <p className="text-xs text-muted-foreground">
+              Registre seus gastos e entradas
+            </p>
+          </div>
         ) : (
           transactions.map((t) => (
             <div

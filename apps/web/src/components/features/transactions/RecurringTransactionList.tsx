@@ -50,10 +50,10 @@ export function RecurringTransactionList() {
     startTransition(async () => {
       const result = await pauseRecurringTransaction(id);
       if (result.success) {
-        toast.success("Transacao pausada");
+        toast.success("Transação pausada");
         loadData();
       } else {
-        toast.error(result.error || "Erro ao pausar transacao");
+        toast.error(result.error || "Erro ao pausar transação");
       }
     });
   };
@@ -62,10 +62,10 @@ export function RecurringTransactionList() {
     startTransition(async () => {
       const result = await resumeRecurringTransaction(id);
       if (result.success) {
-        toast.success("Transacao retomada");
+        toast.success("Transação retomada");
         loadData();
       } else {
-        toast.error(result.error || "Erro ao retomar transacao");
+        toast.error(result.error || "Erro ao retomar transação");
       }
     });
   };
@@ -76,11 +76,11 @@ export function RecurringTransactionList() {
     startTransition(async () => {
       const result = await deleteRecurringTransaction(deletingId);
       if (result.success) {
-        toast.success("Transacao excluida");
+        toast.success("Transação excluída");
         setDeletingId(null);
         loadData();
       } else {
-        toast.error(result.error || "Erro ao excluir transacao");
+        toast.error(result.error || "Erro ao excluir transação");
       }
     });
   };
@@ -113,7 +113,7 @@ export function RecurringTransactionList() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-semibold">Transacoes Fixas</h3>
+          <h3 className="text-lg font-semibold">Transações Fixas</h3>
           <p className="text-sm text-muted-foreground">
             {activeCount} ativa{activeCount !== 1 && "s"}
             {pausedCount > 0 && `, ${pausedCount} pausada${pausedCount !== 1 ? "s" : ""}`}
@@ -129,9 +129,9 @@ export function RecurringTransactionList() {
       {recurring.length === 0 ? (
         <div className="rounded-xl border border-dashed p-8 text-center">
           <p className="text-2xl">📅</p>
-          <p className="mt-2 font-medium">Nenhuma transacao fixa</p>
+          <p className="mt-2 font-medium">Nenhuma transação fixa</p>
           <p className="text-sm text-muted-foreground">
-            Adicione salario, aluguel, assinaturas...
+            Adicione salário, aluguel, assinaturas...
           </p>
           <Button
             variant="outline"
