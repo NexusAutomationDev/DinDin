@@ -10,14 +10,18 @@ import { ChevronRight } from "lucide-react";
 import type { Transaction } from "@dindin/shared";
 
 interface RecentTransactionsProps {
+  initialData?: Transaction[];
   refreshKey?: number;
 }
 
-export function RecentTransactions({ refreshKey }: RecentTransactionsProps) {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+export function RecentTransactions({ initialData, refreshKey }: RecentTransactionsProps) {
+  const [transactions, setTransactions] = useState<Transaction[]>(initialData ?? []);
+  const [isLoading, setIsLoading] = useState(!initialData);
 
   useEffect(() => {
+    // Pula o fetch inicial se ja tem dados do servidor
+    if (initialData && refreshKey === 0) return;
+
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reset loading on refresh
     setIsLoading(true);
     getTransactions({ limit: 5 }).then((result) => {
@@ -26,13 +30,13 @@ export function RecentTransactions({ refreshKey }: RecentTransactionsProps) {
       }
       setIsLoading(false);
     });
-  }, [refreshKey]);
+  }, [refreshKey, initialData]);
 
   if (isLoading) {
     return (
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-base md:text-lg">Últimos movimentos</CardTitle>
+          <CardTitle className="text-base md:text-lg">Ultimos movimentos</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 md:space-y-3">
           {[1, 2, 3].map((i) => (
@@ -55,7 +59,7 @@ export function RecentTransactions({ refreshKey }: RecentTransactionsProps) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-base md:text-lg">Últimos movimentos</CardTitle>
+        <CardTitle className="text-base md:text-lg">Ultimos movimentos</CardTitle>
         <Link
           href="/transactions"
           className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground md:gap-1 md:text-sm"

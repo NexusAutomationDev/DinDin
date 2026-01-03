@@ -6,16 +6,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getBalance } from "@/app/actions/summary";
 import { formatMoney } from "@/lib/format";
 import { TrendingUp, TrendingDown } from "lucide-react";
+import type { BalanceInfo } from "@dindin/shared";
 
 interface BalanceCardProps {
+  initialData?: BalanceInfo | null;
   refreshKey?: number;
 }
 
-export function BalanceCard({ refreshKey }: BalanceCardProps) {
-  const [balance, setBalance] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+export function BalanceCard({ initialData, refreshKey }: BalanceCardProps) {
+  const [balance, setBalance] = useState(initialData?.balance ?? 0);
+  const [isLoading, setIsLoading] = useState(!initialData);
 
   useEffect(() => {
+    // Pula o fetch inicial se ja tem dados do servidor
+    if (initialData && refreshKey === 0) return;
+
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reset loading on refresh
     setIsLoading(true);
     getBalance().then((result) => {
@@ -24,7 +29,7 @@ export function BalanceCard({ refreshKey }: BalanceCardProps) {
       }
       setIsLoading(false);
     });
-  }, [refreshKey]);
+  }, [refreshKey, initialData]);
 
   const isPositive = balance >= 0;
 
@@ -66,7 +71,7 @@ export function BalanceCard({ refreshKey }: BalanceCardProps) {
           </div>
         </div>
         <p className="mt-3 text-xs text-zinc-400 md:mt-4 md:text-sm">
-          {isPositive ? "Mandou bem! Tá sobrando grana 💪" : "Opa, tá no vermelho 😅"}
+          {isPositive ? "Mandou bem! Ta sobrando grana" : "Opa, ta no vermelho"}
         </p>
       </CardContent>
     </Card>
