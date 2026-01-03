@@ -251,11 +251,11 @@ export default function SettingsPage() {
               className="gap-2"
             >
               <Monitor className="h-4 w-4" />
-              Automatico
+              Automático
             </Button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            O modo automatico segue a configuracao do seu dispositivo
+            O modo automático segue a configuração do seu dispositivo
           </p>
         </CardContent>
       </Card>

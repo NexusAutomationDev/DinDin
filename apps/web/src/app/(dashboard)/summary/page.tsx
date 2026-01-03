@@ -5,7 +5,7 @@ export default async function SummaryPage() {
   const now = new Date();
   const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
-  // Busca dados do mes atual no servidor em paralelo
+  // Busca dados do mês atual no servidor em paralelo
   const [summaryResult, expensiveDayResult] = await Promise.all([
     getMonthlySummary(currentMonth),
     getExpensiveDayAnalysis(currentMonth),

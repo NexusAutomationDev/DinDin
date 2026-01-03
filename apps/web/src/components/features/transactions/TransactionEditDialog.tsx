@@ -214,9 +214,9 @@ export function TransactionEditDialog({
               {/* Toggle recorrente */}
               <div className="flex items-center justify-between rounded-lg border p-3">
                 <div>
-                  <p className="font-medium">Transacao fixa?</p>
+                  <p className="font-medium">Transação fixa?</p>
                   <p className="text-sm text-muted-foreground">
-                    Repete todo mes automaticamente
+                    Repete todo mês automaticamente
                   </p>
                 </div>
                 <Switch
@@ -225,11 +225,11 @@ export function TransactionEditDialog({
                 />
               </div>
 
-              {/* Dia do mes (quando recorrente) */}
+              {/* Dia do mês (quando recorrente) */}
               {isRecurring && (
                 <div>
                   <label className="mb-2 block text-sm font-medium text-muted-foreground">
-                    Dia do mes
+                    Dia do mês
                   </label>
                   <Select
                     value={String(dayOfMonth)}

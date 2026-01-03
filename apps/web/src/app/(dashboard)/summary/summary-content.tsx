@@ -30,7 +30,7 @@ export function SummaryContent({ initialData, initialExpensiveDay, initialMonth 
   const isFirstRender = useRef(true);
 
   useEffect(() => {
-    // Pula o fetch inicial se ja tem dados do servidor e mes nao mudou
+    // Pula o fetch inicial se já tem dados do servidor e mês não mudou
     if (isFirstRender.current && initialData && currentMonth === initialMonth) {
       isFirstRender.current = false;
       return;

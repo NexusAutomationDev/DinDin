@@ -30,8 +30,8 @@ const emojiOptions = ["🎯", "💰", "🎮", "✈️", "📱", "🎁", "🏠", 
 
 const typeOptions: { value: GoalType; label: string; description: string }[] = [
   { value: "weekly", label: "Semanal", description: "Meta pra essa semana" },
-  { value: "monthly", label: "Mensal", description: "Meta do mes" },
-  { value: "event", label: "Evento", description: "Meta pra uma ocasiao" },
+  { value: "monthly", label: "Mensal", description: "Meta do mês" },
+  { value: "event", label: "Evento", description: "Meta pra uma ocasião" },
 ];
 
 const percentageOptions = [

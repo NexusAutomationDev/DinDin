@@ -16,7 +16,7 @@ export function InsightCard({ insight }: InsightCardProps) {
         </div>
         <div>
           <p className="font-medium text-yellow-800 dark:text-yellow-200">
-            Insight do mes
+            Insight do mês
           </p>
           <p className="mt-1 text-sm text-yellow-700 dark:text-yellow-300">
             {insight}

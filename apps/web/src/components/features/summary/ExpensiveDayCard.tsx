@@ -56,30 +56,30 @@ export function ExpensiveDayCard({ data, isLoading }: ExpensiveDayCardProps) {
         {/* Destaque do dia mais caro */}
         <div className="flex items-center justify-between rounded-lg bg-red-50 p-3 dark:bg-red-950/30">
           <div>
-            <p className="text-sm text-muted-foreground">Voce gasta mais na</p>
+            <p className="text-sm text-muted-foreground">Você gasta mais na</p>
             <p className="text-xl font-bold text-red-600 dark:text-red-400">
               {mostExpensiveDay.dayName}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-sm text-muted-foreground">Media</p>
+            <p className="text-sm text-muted-foreground">Média</p>
             <p className="text-lg font-semibold text-red-600 dark:text-red-400">
               {formatMoney(mostExpensiveDay.averageExpense)}
             </p>
           </div>
         </div>
 
-        {/* Dia mais economico */}
+        {/* Dia mais econômico */}
         {leastExpensiveDay && leastExpensiveDay.dayOfWeek !== mostExpensiveDay.dayOfWeek && (
           <div className="flex items-center justify-between rounded-lg bg-green-50 p-3 dark:bg-green-950/30">
             <div>
-              <p className="text-sm text-muted-foreground">Mais economico</p>
+              <p className="text-sm text-muted-foreground">Mais econômico</p>
               <p className="font-medium text-green-600 dark:text-green-400">
                 {leastExpensiveDay.dayName}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-muted-foreground">Media</p>
+              <p className="text-sm text-muted-foreground">Média</p>
               <p className="font-medium text-green-600 dark:text-green-400">
                 {formatMoney(leastExpensiveDay.averageExpense)}
               </p>

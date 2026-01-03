@@ -84,7 +84,7 @@ export default function Home() {
               href="/dashboard"
               className="rounded-full bg-zinc-900 px-8 py-3 text-lg font-medium text-white transition-all hover:scale-105 hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
             >
-              Comecar agora
+              Começar agora
             </Link>
           </div>
         </main>
@@ -121,13 +121,13 @@ export default function Home() {
               Pronto pra organizar sua grana?
             </h2>
             <p className="mt-4 text-lg text-zinc-600 dark:text-zinc-400">
-              Comece agora mesmo. E de graca!
+              Comece agora mesmo. É de graça!
             </p>
             <Link
               href="/dashboard"
               className="mt-8 inline-block rounded-full bg-zinc-900 px-10 py-4 text-lg font-medium text-white transition-all hover:scale-105 hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
             >
-              Comecar agora
+              Começar agora
             </Link>
           </div>
         </section>
