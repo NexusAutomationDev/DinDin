@@ -25,7 +25,7 @@ export function ProfileDropdown() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button className="rounded-full hover:ring-2 hover:ring-primary/20 transition-all">
-          <Avatar name={user?.name || "Usuario"} />
+          <Avatar name={user?.name || "Usuario"} src={user?.avatarUrl} />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">

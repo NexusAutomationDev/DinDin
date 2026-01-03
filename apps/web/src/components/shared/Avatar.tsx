@@ -41,11 +41,12 @@ function getColorFromName(name: string): string {
 
 interface AvatarProps {
   name: string;
+  src?: string | null;
   size?: "sm" | "md" | "lg";
   className?: string;
 }
 
-export function Avatar({ name, size = "md", className }: AvatarProps) {
+export function Avatar({ name, src, size = "md", className }: AvatarProps) {
   const initials = getInitials(name || "U");
   const bgColor = getColorFromName(name || "User");
 
@@ -55,6 +56,22 @@ export function Avatar({ name, size = "md", className }: AvatarProps) {
     lg: "h-12 w-12 text-base",
   };
 
+  // Se tem imagem, mostra ela
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={name}
+        className={cn(
+          "rounded-full object-cover",
+          sizeClasses[size],
+          className
+        )}
+      />
+    );
+  }
+
+  // Senao, mostra as iniciais
   return (
     <div
       className={cn(
