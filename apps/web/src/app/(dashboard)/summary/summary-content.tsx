@@ -78,7 +78,7 @@ export function SummaryContent({ initialData, initialExpensiveDay, initialMonth 
   if (isLoading) {
     return (
       <div className="space-y-6">
-        {/* Header com navegacao */}
+        {/* Header com navegação */}
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold">Resumo</h1>
           <div className="flex items-center gap-2">
@@ -119,7 +119,7 @@ export function SummaryContent({ initialData, initialExpensiveDay, initialMonth 
 
   return (
     <div className="space-y-6">
-      {/* Header com navegacao */}
+      {/* Header com navegação */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Resumo</h1>
         <div className="flex items-center gap-2">

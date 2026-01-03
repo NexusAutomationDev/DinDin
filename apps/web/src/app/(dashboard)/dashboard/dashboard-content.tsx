@@ -65,14 +65,14 @@ export function DashboardContent({
             : `Entrada de R$ ${(data.amount / 100).toFixed(2)} registrada!`
         );
       } else {
-        toast.error(result.error || "Erro ao salvar transacao");
+        toast.error(result.error || "Erro ao salvar transação");
       }
     });
   };
 
   return (
     <div className="space-y-4 md:space-y-6">
-      {/* Saudacao */}
+      {/* Saudação */}
       <div>
         <h1 className="text-xl font-bold md:text-2xl">E ai! 👋</h1>
         <p className="text-sm text-muted-foreground md:text-base">Como ta a grana hoje?</p>
@@ -84,13 +84,13 @@ export function DashboardContent({
       {/* Saldo */}
       <BalanceCard initialData={initialBalance} refreshKey={refreshKey} />
 
-      {/* Botoes rapidos */}
+      {/* Botões rápidos */}
       <QuickActions onAddExpense={handleAddExpense} onAddIncome={handleAddIncome} />
 
       {/* Resumo do dia */}
       <DailySummary initialData={initialDailySummary} refreshKey={refreshKey} />
 
-      {/* Ultimas transacoes */}
+      {/* Últimas transações */}
       <RecentTransactions initialData={initialTransactions} refreshKey={refreshKey} />
 
       {/* Sheet para adicionar */}

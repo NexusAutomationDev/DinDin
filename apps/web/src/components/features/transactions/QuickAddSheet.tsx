@@ -108,7 +108,7 @@ export function QuickAddSheet({
             )}
           </DialogTitle>
           <DialogDescription className="sr-only">
-            Adicionar valor, categoria e descricao
+            Adicionar valor, categoria e descrição
           </DialogDescription>
         </DialogHeader>
 

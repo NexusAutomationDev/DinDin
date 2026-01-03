@@ -72,7 +72,7 @@ function RecurringTransactionForm({
     }
 
     if (!description.trim()) {
-      toast.error("Informe uma descricao");
+      toast.error("Informe uma descrição");
       return;
     }
 
@@ -86,10 +86,10 @@ function RecurringTransactionForm({
         });
 
         if (result.success) {
-          toast.success("Transacao atualizada");
+          toast.success("Transação atualizada");
           onClose();
         } else {
-          toast.error(result.error || "Erro ao salvar transacao");
+          toast.error(result.error || "Erro ao salvar transação");
         }
       } else {
         const result = await createRecurringTransaction({
@@ -101,10 +101,10 @@ function RecurringTransactionForm({
         });
 
         if (result.success) {
-          toast.success("Transacao fixa criada");
+          toast.success("Transação fixa criada");
           onClose();
         } else {
-          toast.error(result.error || "Erro ao salvar transacao");
+          toast.error(result.error || "Erro ao salvar transação");
         }
       }
     });

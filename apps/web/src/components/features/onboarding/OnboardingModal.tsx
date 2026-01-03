@@ -157,7 +157,7 @@ export function OnboardingModal() {
           ))}
         </div>
 
-        {/* Botoes de navegacao */}
+        {/* Botões de navegação */}
         <div className="flex gap-2 p-4 border-t bg-muted/30">
           {!isFirstStep && (
             <Button

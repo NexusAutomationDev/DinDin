@@ -76,7 +76,7 @@ export default function Home() {
           </div>
 
           <p className="max-w-md text-lg text-zinc-500 dark:text-zinc-400">
-            Sem complicacao, sem termos dificeis. So voce e seu dinheiro.
+            Sem complicação, sem termos difíceis. Só você e seu dinheiro.
           </p>
 
           <div className="flex gap-4">

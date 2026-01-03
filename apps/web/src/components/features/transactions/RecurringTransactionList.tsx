@@ -168,9 +168,9 @@ export function RecurringTransactionList() {
       <AlertDialog open={!!deletingId} onOpenChange={() => setDeletingId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir transacao fixa?</AlertDialogTitle>
+            <AlertDialogTitle>Excluir transação fixa?</AlertDialogTitle>
             <AlertDialogDescription>
-              Isso nao afeta as transacoes ja geradas. Essa acao nao pode ser
+              Isso não afeta as transações já geradas. Essa ação não pode ser
               desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>

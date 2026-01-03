@@ -67,7 +67,7 @@ export function TransactionEditDialog({
 
     startTransition(async () => {
       if (isRecurring) {
-        // Converter para transacao fixa: criar recorrente e deletar a original
+        // Converter para transação fixa: criar recorrente e deletar a original
         const createResult = await createRecurringTransaction({
           type: transaction.type,
           amount,
@@ -77,12 +77,12 @@ export function TransactionEditDialog({
         });
 
         if (createResult.success) {
-          // Deletar a transacao original
+          // Deletar a transação original
           await deleteTransaction(transaction.id);
-          toast.success("Convertido para transacao fixa!");
+          toast.success("Convertido para transação fixa!");
           onOpenChange(false);
         } else {
-          toast.error(createResult.error || "Erro ao criar transacao fixa");
+          toast.error(createResult.error || "Erro ao criar transação fixa");
         }
       } else {
         const result = await updateTransaction(transaction.id, {
@@ -92,10 +92,10 @@ export function TransactionEditDialog({
         });
 
         if (result.success) {
-          toast.success("Transacao atualizada!");
+          toast.success("Transação atualizada!");
           onOpenChange(false);
         } else {
-          toast.error(result.error || "Erro ao atualizar transacao");
+          toast.error(result.error || "Erro ao atualizar transação");
         }
       }
     });
@@ -108,10 +108,10 @@ export function TransactionEditDialog({
       const result = await deleteTransaction(transaction.id);
 
       if (result.success) {
-        toast.success("Transacao excluida!");
+        toast.success("Transação excluída!");
         onOpenChange(false);
       } else {
-        toast.error(result.error || "Erro ao excluir transacao");
+        toast.error(result.error || "Erro ao excluir transação");
       }
     });
   };
@@ -138,14 +138,14 @@ export function TransactionEditDialog({
             )}
           </DialogTitle>
           <DialogDescription className="sr-only">
-            Editar valor, categoria e descricao da transacao
+            Editar valor, categoria e descrição da transação
           </DialogDescription>
         </DialogHeader>
 
         {showDeleteConfirm ? (
           <div className="py-4">
             <p className="text-center text-muted-foreground mb-4">
-              Tem certeza que deseja excluir esta transacao?
+              Tem certeza que deseja excluir esta transação?
             </p>
             <div className="flex gap-2">
               <Button
@@ -197,14 +197,14 @@ export function TransactionEditDialog({
                 />
               </div>
 
-              {/* Descricao */}
+              {/* Descrição */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-muted-foreground">
-                  Descricao {isRecurring ? "" : "(opcional)"}
+                  Descrição {isRecurring ? "" : "(opcional)"}
                 </label>
                 <Input
                   placeholder={
-                    transaction.type === "expense" ? "Ex: Almoco" : "Ex: Salario"
+                    transaction.type === "expense" ? "Ex: Almoço" : "Ex: Salário"
                   }
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
