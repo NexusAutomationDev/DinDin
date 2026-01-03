@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useAuth } from "@/providers";
+import { ApiError } from "@/services/api";
 
 const loginSchema = z.object({
   email: z.string().min(1, "Email obrigatório").email("Email inválido"),
@@ -71,8 +72,12 @@ function LoginForm() {
       await login(data.email, data.password);
       toast.success("Login realizado com sucesso!");
       router.push(redirect);
-    } catch {
-      toast.error("Email ou senha incorretos");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 429) {
+        toast.error("Muitas tentativas. Aguarde 1 minuto.");
+      } else {
+        toast.error("Email ou senha incorretos");
+      }
     }
   };
 
@@ -84,7 +89,11 @@ function LoginForm() {
       window.location.href = redirect;
     } catch (error) {
       console.error("Google login error:", error);
-      toast.error("Erro ao fazer login com Google");
+      if (error instanceof ApiError && error.status === 429) {
+        toast.error("Muitas tentativas. Aguarde 1 minuto.");
+      } else {
+        toast.error("Erro ao fazer login com Google");
+      }
     } finally {
       setIsGoogleLoading(false);
     }

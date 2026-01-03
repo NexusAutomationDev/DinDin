@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useAuth } from "@/providers";
+import { ApiError } from "@/services/api";
 
 const registerSchema = z.object({
   name: z.string().min(1, "Nome obrigatório").min(2, "Nome muito curto"),
@@ -74,8 +75,12 @@ export default function RegisterPage() {
       await registerUser(data.email, data.password, data.name);
       toast.success("Conta criada com sucesso!");
       router.push("/dashboard");
-    } catch {
-      toast.error("Erro ao criar conta. Tente outro email.");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 429) {
+        toast.error("Muitas tentativas. Aguarde 1 minuto.");
+      } else {
+        toast.error("Erro ao criar conta. Tente outro email.");
+      }
     }
   };
 
@@ -87,7 +92,11 @@ export default function RegisterPage() {
       router.push("/dashboard");
     } catch (error) {
       console.error("Google login error:", error);
-      toast.error("Erro ao criar conta com Google");
+      if (error instanceof ApiError && error.status === 429) {
+        toast.error("Muitas tentativas. Aguarde 1 minuto.");
+      } else {
+        toast.error("Erro ao criar conta com Google");
+      }
     } finally {
       setIsGoogleLoading(false);
     }
