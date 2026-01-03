@@ -40,6 +40,7 @@ export class AuthService {
 
     const user = await this.prisma.user.create({
       data: {
+        email: dto.email,
         emailHash,
         emailEncrypted,
         password: hashedPassword,
@@ -178,6 +179,7 @@ export class AuthService {
 
         user = await this.prisma.user.create({
           data: {
+            email,
             emailHash,
             emailEncrypted,
             name,
