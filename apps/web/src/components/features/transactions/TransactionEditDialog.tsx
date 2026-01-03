@@ -11,9 +11,18 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { CategoryPicker } from "./CategoryPicker";
 import { AmountInput } from "./AmountInput";
 import { updateTransaction, deleteTransaction } from "@/app/actions/transactions";
+import { createRecurringTransaction } from "@/app/actions/recurring-transactions";
 import type { Transaction, Category } from "@dindin/shared";
 import { toast } from "sonner";
 
@@ -31,6 +40,8 @@ export function TransactionEditDialog({
   const [amount, setAmount] = useState(0);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [description, setDescription] = useState("");
+  const [isRecurring, setIsRecurring] = useState(false);
+  const [dayOfMonth, setDayOfMonth] = useState(new Date().getDate());
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -40,6 +51,8 @@ export function TransactionEditDialog({
       setAmount(transaction.amount);
       setCategoryId(transaction.categoryId);
       setDescription(transaction.description || "");
+      setIsRecurring(false);
+      setDayOfMonth(new Date().getDate());
       setShowDeleteConfirm(false);
     }
   }, [transaction]);
@@ -52,17 +65,37 @@ export function TransactionEditDialog({
     if (!transaction || !categoryId) return;
 
     startTransition(async () => {
-      const result = await updateTransaction(transaction.id, {
-        amount,
-        categoryId,
-        description,
-      });
+      if (isRecurring) {
+        // Converter para transacao fixa: criar recorrente e deletar a original
+        const createResult = await createRecurringTransaction({
+          type: transaction.type,
+          amount,
+          categoryId,
+          description: description || (transaction.type === "expense" ? "Gasto fixo" : "Entrada fixa"),
+          dayOfMonth,
+        });
 
-      if (result.success) {
-        toast.success("Transacao atualizada!");
-        onOpenChange(false);
+        if (createResult.success) {
+          // Deletar a transacao original
+          await deleteTransaction(transaction.id);
+          toast.success("Convertido para transacao fixa!");
+          onOpenChange(false);
+        } else {
+          toast.error(createResult.error || "Erro ao criar transacao fixa");
+        }
       } else {
-        toast.error(result.error || "Erro ao atualizar transacao");
+        const result = await updateTransaction(transaction.id, {
+          amount,
+          categoryId,
+          description,
+        });
+
+        if (result.success) {
+          toast.success("Transacao atualizada!");
+          onOpenChange(false);
+        } else {
+          toast.error(result.error || "Erro ao atualizar transacao");
+        }
       }
     });
   };
@@ -163,7 +196,7 @@ export function TransactionEditDialog({
               {/* Descricao */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-muted-foreground">
-                  Descricao (opcional)
+                  Descricao {isRecurring ? "" : "(opcional)"}
                 </label>
                 <Input
                   placeholder={
@@ -173,6 +206,44 @@ export function TransactionEditDialog({
                   onChange={(e) => setDescription(e.target.value)}
                 />
               </div>
+
+              {/* Toggle recorrente */}
+              <div className="flex items-center justify-between rounded-lg border p-3">
+                <div>
+                  <p className="font-medium">Transacao fixa?</p>
+                  <p className="text-sm text-muted-foreground">
+                    Repete todo mes automaticamente
+                  </p>
+                </div>
+                <Switch
+                  checked={isRecurring}
+                  onCheckedChange={setIsRecurring}
+                />
+              </div>
+
+              {/* Dia do mes (quando recorrente) */}
+              {isRecurring && (
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-muted-foreground">
+                    Dia do mes
+                  </label>
+                  <Select
+                    value={String(dayOfMonth)}
+                    onValueChange={(v) => setDayOfMonth(Number(v))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
+                        <SelectItem key={day} value={String(day)}>
+                          Dia {day}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
             </div>
 
             <DialogFooter className="flex-row gap-2 sm:gap-2">
@@ -192,6 +263,8 @@ export function TransactionEditDialog({
               >
                 {isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
+                ) : isRecurring ? (
+                  "Converter para fixa"
                 ) : (
                   "Salvar alteracoes"
                 )}
