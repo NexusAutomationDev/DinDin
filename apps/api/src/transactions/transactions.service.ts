@@ -18,18 +18,21 @@ export class TransactionsService {
   ) {}
 
   async findAll(userId: string, query: QueryTransactionsDto) {
-    const page = parseInt(query.page || "1", 10);
-    const limit = parseInt(query.limit || "20", 10);
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
 
     const where: Prisma.TransactionWhereInput = { userId };
 
+    const dateFilter: Prisma.DateTimeFilter = {};
     if (query.startDate) {
-      where.date = { ...where.date as object, gte: new Date(query.startDate) };
+      dateFilter.gte = new Date(query.startDate);
     }
-
     if (query.endDate) {
-      where.date = { ...where.date as object, lte: new Date(query.endDate) };
+      dateFilter.lte = new Date(query.endDate);
+    }
+    if (Object.keys(dateFilter).length > 0) {
+      where.date = dateFilter;
     }
 
     if (query.type) {

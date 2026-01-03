@@ -283,59 +283,76 @@ export class SummaryService {
   }
 
   async getMonthlyComparison(userId: string, months: number = 6): Promise<MonthlyComparison> {
+    // Limit months to prevent abuse
+    const safeMonths = Math.min(Math.max(months, 1), 24);
+
     const monthNames = [
       "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
       "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
     ];
 
     const now = new Date();
-    const monthsData: MonthData[] = [];
 
-    for (let i = months - 1; i >= 0; i--) {
+    // Calculate date range for all months at once
+    const oldestDate = new Date(now.getFullYear(), now.getMonth() - safeMonths + 1, 1);
+    const newestDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+
+    // Single query for all transactions in the date range
+    const transactions = await this.prisma.transaction.findMany({
+      where: {
+        userId,
+        date: {
+          gte: oldestDate,
+          lte: newestDate,
+        },
+      },
+      select: { type: true, amount: true, date: true },
+    });
+
+    // Aggregate transactions by month in memory
+    const monthlyTotals = new Map<string, { income: number; expense: number }>();
+
+    for (const t of transactions) {
+      const monthKey = `${t.date.getFullYear()}-${String(t.date.getMonth() + 1).padStart(2, "0")}`;
+      const current = monthlyTotals.get(monthKey) || { income: 0, expense: 0 };
+
+      if (t.type === "income") {
+        current.income += t.amount;
+      } else {
+        current.expense += t.amount;
+      }
+
+      monthlyTotals.set(monthKey, current);
+    }
+
+    // Build months data array
+    const monthsData: MonthData[] = [];
+    for (let i = safeMonths - 1; i >= 0; i--) {
       const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const year = date.getFullYear();
       const month = date.getMonth();
+      const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
 
-      const startDate = new Date(year, month, 1);
-      const endDate = new Date(year, month + 1, 0, 23, 59, 59);
-
-      const transactions = await this.prisma.transaction.findMany({
-        where: {
-          userId,
-          date: {
-            gte: startDate,
-            lte: endDate,
-          },
-        },
-        select: { type: true, amount: true },
-      });
-
-      const totalIncome = transactions
-        .filter((t) => t.type === "income")
-        .reduce((sum, t) => sum + t.amount, 0);
-
-      const totalExpense = transactions
-        .filter((t) => t.type === "expense")
-        .reduce((sum, t) => sum + t.amount, 0);
+      const totals = monthlyTotals.get(monthKey) || { income: 0, expense: 0 };
 
       monthsData.push({
-        month: `${year}-${String(month + 1).padStart(2, "0")}`,
+        month: monthKey,
         monthName: monthNames[month],
-        totalIncome,
-        totalExpense,
-        balance: totalIncome - totalExpense,
+        totalIncome: totals.income,
+        totalExpense: totals.expense,
+        balance: totals.income - totals.expense,
       });
     }
 
     // Calcula variação percentual entre último e penúltimo mês
     const lastMonth = monthsData[monthsData.length - 1];
-    const previousMonth = monthsData[monthsData.length - 2];
+    const previousMonth = monthsData.length >= 2 ? monthsData[monthsData.length - 2] : null;
 
     const percentageChange = {
-      income: previousMonth?.totalIncome > 0
+      income: previousMonth?.totalIncome && previousMonth.totalIncome > 0
         ? Math.round(((lastMonth.totalIncome - previousMonth.totalIncome) / previousMonth.totalIncome) * 100)
         : 0,
-      expense: previousMonth?.totalExpense > 0
+      expense: previousMonth?.totalExpense && previousMonth.totalExpense > 0
         ? Math.round(((lastMonth.totalExpense - previousMonth.totalExpense) / previousMonth.totalExpense) * 100)
         : 0,
     };
@@ -344,9 +361,12 @@ export class SummaryService {
   }
 
   async getSpendingTrend(userId: string, days: number = 30): Promise<SpendingTrend> {
+    // Limit days to prevent abuse
+    const safeDays = Math.min(Math.max(days, 1), 365);
+
     const endDate = new Date();
     const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days + 1);
+    startDate.setDate(startDate.getDate() - safeDays + 1);
     startDate.setHours(0, 0, 0, 0);
 
     const transactions = await this.prisma.transaction.findMany({

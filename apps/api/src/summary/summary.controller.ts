@@ -2,6 +2,7 @@ import { Controller, Get, Query } from "@nestjs/common";
 import { SummaryService } from "./summary.service";
 import { CurrentUser } from "../auth";
 import { User } from "../prisma";
+import { QueryDateDto, QueryMonthDto, QueryMonthsDto, QueryDaysDto } from "./dto";
 
 @Controller("summary")
 export class SummaryController {
@@ -10,17 +11,17 @@ export class SummaryController {
   @Get("daily")
   async getDailySummary(
     @CurrentUser() user: User,
-    @Query("date") date?: string
+    @Query() query: QueryDateDto
   ) {
-    return this.summaryService.getDailySummary(user.id, date);
+    return this.summaryService.getDailySummary(user.id, query.date);
   }
 
   @Get("monthly")
   async getMonthlySummary(
     @CurrentUser() user: User,
-    @Query("month") month?: string
+    @Query() query: QueryMonthDto
   ) {
-    return this.summaryService.getMonthlySummary(user.id, month);
+    return this.summaryService.getMonthlySummary(user.id, query.month);
   }
 
   @Get("balance")
@@ -31,30 +32,30 @@ export class SummaryController {
   @Get("expensive-day")
   async getExpensiveDayAnalysis(
     @CurrentUser() user: User,
-    @Query("month") month?: string
+    @Query() query: QueryMonthDto
   ) {
-    return this.summaryService.getExpensiveDayAnalysis(user.id, month);
+    return this.summaryService.getExpensiveDayAnalysis(user.id, query.month);
   }
 
   @Get("comparison")
   async getMonthlyComparison(
     @CurrentUser() user: User,
-    @Query("months") months?: string
+    @Query() query: QueryMonthsDto
   ) {
     return this.summaryService.getMonthlyComparison(
       user.id,
-      months ? parseInt(months, 10) : 6
+      query.months ?? 6
     );
   }
 
   @Get("trend")
   async getSpendingTrend(
     @CurrentUser() user: User,
-    @Query("days") days?: string
+    @Query() query: QueryDaysDto
   ) {
     return this.summaryService.getSpendingTrend(
       user.id,
-      days ? parseInt(days, 10) : 30
+      query.days ?? 30
     );
   }
 
