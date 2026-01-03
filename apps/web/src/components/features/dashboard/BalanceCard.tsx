@@ -7,18 +7,24 @@ import { getBalance } from "@/app/actions/summary";
 import { formatMoney } from "@/lib/format";
 import { TrendingUp, TrendingDown } from "lucide-react";
 
-export function BalanceCard() {
+interface BalanceCardProps {
+  refreshKey?: number;
+}
+
+export function BalanceCard({ refreshKey }: BalanceCardProps) {
   const [balance, setBalance] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset loading on refresh
+    setIsLoading(true);
     getBalance().then((result) => {
       if (result.success && result.data) {
         setBalance(result.data.balance);
       }
       setIsLoading(false);
     });
-  }, []);
+  }, [refreshKey]);
 
   const isPositive = balance >= 0;
 

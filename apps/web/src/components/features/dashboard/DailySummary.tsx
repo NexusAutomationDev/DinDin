@@ -8,11 +8,17 @@ import { formatMoney } from "@/lib/format";
 import { ArrowUpCircle, ArrowDownCircle } from "lucide-react";
 import type { DailySummary as DailySummaryType } from "@dindin/shared";
 
-export function DailySummary() {
+interface DailySummaryProps {
+  refreshKey?: number;
+}
+
+export function DailySummary({ refreshKey }: DailySummaryProps) {
   const [summary, setSummary] = useState<DailySummaryType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset loading on refresh
+    setIsLoading(true);
     const today = new Date().toISOString().split("T")[0];
     getDailySummary(today).then((result) => {
       if (result.success && result.data) {
@@ -20,7 +26,7 @@ export function DailySummary() {
       }
       setIsLoading(false);
     });
-  }, []);
+  }, [refreshKey]);
 
   if (isLoading) {
     return (

@@ -9,18 +9,24 @@ import { formatMoney, formatDateFriendly } from "@/lib/format";
 import { ChevronRight } from "lucide-react";
 import type { Transaction } from "@dindin/shared";
 
-export function RecentTransactions() {
+interface RecentTransactionsProps {
+  refreshKey?: number;
+}
+
+export function RecentTransactions({ refreshKey }: RecentTransactionsProps) {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset loading on refresh
+    setIsLoading(true);
     getTransactions({ limit: 5 }).then((result) => {
       if (result.success && result.data) {
         setTransactions(result.data.data);
       }
       setIsLoading(false);
     });
-  }, []);
+  }, [refreshKey]);
 
   if (isLoading) {
     return (

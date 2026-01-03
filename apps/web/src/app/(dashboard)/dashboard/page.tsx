@@ -16,6 +16,7 @@ import type { TransactionType } from "@dindin/shared";
 export default function DashboardPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [transactionType, setTransactionType] = useState<TransactionType>("expense");
+  const [refreshKey, setRefreshKey] = useState(0);
   const [, startTransition] = useTransition();
 
   const handleAddExpense = () => {
@@ -39,6 +40,7 @@ export default function DashboardPage() {
 
       if (result.success) {
         setSheetOpen(false);
+        setRefreshKey((k) => k + 1);
         toast.success(
           transactionType === "expense"
             ? `Gasto de R$ ${(data.amount / 100).toFixed(2)} registrado!`
@@ -62,16 +64,16 @@ export default function DashboardPage() {
       <StreakBadge />
 
       {/* Saldo */}
-      <BalanceCard />
+      <BalanceCard refreshKey={refreshKey} />
 
       {/* Botoes rapidos */}
       <QuickActions onAddExpense={handleAddExpense} onAddIncome={handleAddIncome} />
 
       {/* Resumo do dia */}
-      <DailySummary />
+      <DailySummary refreshKey={refreshKey} />
 
       {/* Últimas transações */}
-      <RecentTransactions />
+      <RecentTransactions refreshKey={refreshKey} />
 
       {/* Sheet para adicionar */}
       <QuickAddSheet
