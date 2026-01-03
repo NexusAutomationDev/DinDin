@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const COLORS = [
@@ -56,12 +57,20 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
     lg: "h-12 w-12 text-base",
   };
 
+  const sizePx = {
+    sm: 32,
+    md: 36,
+    lg: 48,
+  };
+
   // Se tem imagem, mostra ela
   if (src) {
     return (
-      <img
+      <Image
         src={src}
         alt={name}
+        width={sizePx[size]}
+        height={sizePx[size]}
         className={cn(
           "rounded-full object-cover",
           sizeClasses[size],
