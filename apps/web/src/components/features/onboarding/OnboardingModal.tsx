@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, ChevronLeft, X, Loader2 } from "lucide-react";
@@ -103,6 +105,10 @@ export function OnboardingModal() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-sm p-0 gap-0 overflow-hidden">
+        <DialogTitle className="sr-only">Bem-vindo ao DinDin</DialogTitle>
+        <DialogDescription className="sr-only">
+          Tutorial de introducao ao app
+        </DialogDescription>
         {/* Header com botao de pular */}
         <div className="flex justify-end p-3">
           <button

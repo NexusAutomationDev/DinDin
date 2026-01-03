@@ -8,6 +8,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -106,6 +107,9 @@ export function QuickAddSheet({
               </>
             )}
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Adicionar valor, categoria e descricao
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-5 pt-2">

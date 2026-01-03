@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -128,6 +129,9 @@ export function GoalEditDialog({
             {view === "edit" && "Editar meta"}
             {view === "delete" && "Excluir meta"}
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Gerenciar meta financeira
+          </DialogDescription>
         </DialogHeader>
 
         {view === "progress" ? (

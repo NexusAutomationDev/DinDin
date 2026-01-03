@@ -6,6 +6,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -81,6 +82,9 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
             <span className="text-2xl">🎯</span>
             Nova meta
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Criar uma nova meta financeira
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-5 pt-2">

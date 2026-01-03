@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -115,6 +116,9 @@ function RecurringTransactionForm({
         <DialogTitle>
           {isEditing ? "Editar transacao fixa" : "Nova transacao fixa"}
         </DialogTitle>
+        <DialogDescription className="sr-only">
+          Configurar transacao que repete todo mes
+        </DialogDescription>
       </DialogHeader>
 
       <div className="space-y-6 py-4">

@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -136,6 +137,9 @@ export function TransactionEditDialog({
               </>
             )}
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Editar valor, categoria e descricao da transacao
+          </DialogDescription>
         </DialogHeader>
 
         {showDeleteConfirm ? (
