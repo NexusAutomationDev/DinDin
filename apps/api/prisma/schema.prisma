@@ -230,3 +230,19 @@ model UserBadge {
   @@index([userId])
   @@map("user_badges")
 }
+
+// === AUDIT LOG ===
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?  // null para acoes anonimas (login falho)
+  action    String   // login_success, login_failed, logout, create_transaction, delete_transaction, etc
+  ip        String?
+  userAgent String?
+  metadata  Json?    // dados extras (ex: transactionId, email tentado, etc)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
