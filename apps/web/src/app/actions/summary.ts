@@ -1,7 +1,7 @@
 "use server";
 
 import { serverApi, ServerApiError } from "@/lib/server-api";
-import type { DailySummary, MonthlySummary, BalanceInfo } from "@dindin/shared";
+import type { DailySummary, MonthlySummary, BalanceInfo, ExpensiveDayAnalysis } from "@dindin/shared";
 
 type ActionResult<T = void> = {
   success: boolean;
@@ -48,5 +48,20 @@ export async function getBalance(): Promise<ActionResult<BalanceInfo>> {
       return { success: false, error: error.message };
     }
     return { success: false, error: "Erro ao buscar saldo" };
+  }
+}
+
+export async function getExpensiveDayAnalysis(
+  month?: string
+): Promise<ActionResult<ExpensiveDayAnalysis>> {
+  try {
+    const endpoint = month ? `/summary/expensive-day?month=${month}` : "/summary/expensive-day";
+    const analysis = await serverApi.get<ExpensiveDayAnalysis>(endpoint);
+    return { success: true, data: analysis };
+  } catch (error) {
+    if (error instanceof ServerApiError) {
+      return { success: false, error: error.message };
+    }
+    return { success: false, error: "Erro ao buscar analise de dias" };
   }
 }

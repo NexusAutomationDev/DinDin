@@ -5,6 +5,8 @@ import {
   MonthlySummary,
   CategorySummary,
   TransactionType,
+  ExpensiveDayAnalysis,
+  DayOfWeekSummary,
 } from "@dindin/shared";
 
 @Injectable()
@@ -173,5 +175,105 @@ export class SummaryService {
     }
 
     return "Suas financas estao equilibradas";
+  }
+
+  async getExpensiveDayAnalysis(userId: string, month?: string): Promise<ExpensiveDayAnalysis> {
+    const dayNames = ["Domingo", "Segunda", "Terca", "Quarta", "Quinta", "Sexta", "Sabado"];
+
+    // Se mes especificado, filtra por mes; senao, pega ultimos 90 dias
+    let startDate: Date;
+    let endDate: Date;
+
+    if (month) {
+      const [year, monthNum] = month.split("-").map(Number);
+      startDate = new Date(year, monthNum - 1, 1);
+      endDate = new Date(year, monthNum, 0, 23, 59, 59);
+    } else {
+      endDate = new Date();
+      startDate = new Date();
+      startDate.setDate(startDate.getDate() - 90);
+    }
+
+    const transactions = await this.prisma.transaction.findMany({
+      where: {
+        userId,
+        date: {
+          gte: startDate,
+          lte: endDate,
+        },
+      },
+      select: {
+        type: true,
+        amount: true,
+        date: true,
+      },
+    });
+
+    // Agrupa por dia da semana
+    const dayStats = new Map<number, {
+      totalExpense: number;
+      totalIncome: number;
+      count: number;
+      daysWithTransactions: Set<string>;
+    }>();
+
+    // Inicializa todos os dias
+    for (let i = 0; i < 7; i++) {
+      dayStats.set(i, {
+        totalExpense: 0,
+        totalIncome: 0,
+        count: 0,
+        daysWithTransactions: new Set(),
+      });
+    }
+
+    for (const transaction of transactions) {
+      const dayOfWeek = transaction.date.getDay();
+      const stats = dayStats.get(dayOfWeek)!;
+      const dateKey = transaction.date.toISOString().split("T")[0];
+
+      stats.daysWithTransactions.add(dateKey);
+      stats.count++;
+
+      if (transaction.type === "expense") {
+        stats.totalExpense += transaction.amount;
+      } else {
+        stats.totalIncome += transaction.amount;
+      }
+    }
+
+    const byDayOfWeek: DayOfWeekSummary[] = Array.from(dayStats.entries()).map(
+      ([dayOfWeek, stats]) => ({
+        dayOfWeek,
+        dayName: dayNames[dayOfWeek],
+        totalExpense: stats.totalExpense,
+        totalIncome: stats.totalIncome,
+        transactionCount: stats.count,
+        averageExpense: stats.daysWithTransactions.size > 0
+          ? Math.round(stats.totalExpense / stats.daysWithTransactions.size)
+          : 0,
+      })
+    );
+
+    // Encontra o dia mais e menos caro (por media de gastos)
+    const daysWithExpenses = byDayOfWeek.filter((d) => d.totalExpense > 0);
+
+    const mostExpensiveDay = daysWithExpenses.length > 0
+      ? daysWithExpenses.reduce((max, day) =>
+          day.averageExpense > max.averageExpense ? day : max
+        )
+      : null;
+
+    const leastExpensiveDay = daysWithExpenses.length > 0
+      ? daysWithExpenses.reduce((min, day) =>
+          day.averageExpense < min.averageExpense ? day : min
+        )
+      : null;
+
+    return {
+      mostExpensiveDay,
+      leastExpensiveDay,
+      byDayOfWeek,
+    };
   }
 }

@@ -27,4 +27,12 @@ export class SummaryController {
   async getBalance(@CurrentUser() user: User) {
     return this.summaryService.getBalance(user.id);
   }
+
+  @Get("expensive-day")
+  async getExpensiveDayAnalysis(
+    @CurrentUser() user: User,
+    @Query("month") month?: string
+  ) {
+    return this.summaryService.getExpensiveDayAnalysis(user.id, month);
+  }
 }

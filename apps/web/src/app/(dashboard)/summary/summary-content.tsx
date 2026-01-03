@@ -10,19 +10,23 @@ import {
   MonthlySummaryCard,
   CategoryBreakdown,
   InsightCard,
+  ExpensiveDayCard,
 } from "@/components/features/summary";
-import { getMonthlySummary } from "@/app/actions/summary";
-import type { MonthlySummary } from "@dindin/shared";
+import { getMonthlySummary, getExpensiveDayAnalysis } from "@/app/actions/summary";
+import type { MonthlySummary, ExpensiveDayAnalysis } from "@dindin/shared";
 
 interface SummaryContentProps {
   initialData?: MonthlySummary | null;
+  initialExpensiveDay?: ExpensiveDayAnalysis | null;
   initialMonth: string;
 }
 
-export function SummaryContent({ initialData, initialMonth }: SummaryContentProps) {
+export function SummaryContent({ initialData, initialExpensiveDay, initialMonth }: SummaryContentProps) {
   const [currentMonth, setCurrentMonth] = useState(initialMonth);
   const [summary, setSummary] = useState<MonthlySummary | null>(initialData ?? null);
+  const [expensiveDay, setExpensiveDay] = useState<ExpensiveDayAnalysis | null>(initialExpensiveDay ?? null);
   const [isLoading, setIsLoading] = useState(!initialData);
+  const [isLoadingExpensiveDay, setIsLoadingExpensiveDay] = useState(!initialExpensiveDay);
   const isFirstRender = useRef(true);
 
   useEffect(() => {
@@ -35,11 +39,20 @@ export function SummaryContent({ initialData, initialMonth }: SummaryContentProp
 
     // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: fetch data on mount and when month changes
     setIsLoading(true);
+    setIsLoadingExpensiveDay(true);
+
     getMonthlySummary(currentMonth).then((result) => {
       if (result.success && result.data) {
         setSummary(result.data);
       }
       setIsLoading(false);
+    });
+
+    getExpensiveDayAnalysis(currentMonth).then((result) => {
+      if (result.success && result.data) {
+        setExpensiveDay(result.data);
+      }
+      setIsLoadingExpensiveDay(false);
     });
   }, [currentMonth, initialData, initialMonth]);
 
@@ -152,6 +165,9 @@ export function SummaryContent({ initialData, initialMonth }: SummaryContentProp
 
       {/* Detalhamento */}
       <CategoryBreakdown categories={summary?.byCategory ?? []} />
+
+      {/* Dia mais caro */}
+      <ExpensiveDayCard data={expensiveDay} isLoading={isLoadingExpensiveDay} />
     </div>
   );
 }

@@ -134,6 +134,22 @@ export interface CategorySummary {
   count: number;
 }
 
+// === DAY OF WEEK SUMMARY ===
+export interface DayOfWeekSummary {
+  dayOfWeek: number; // 0 = Domingo, 1 = Segunda, ..., 6 = Sabado
+  dayName: string;
+  totalExpense: number;
+  totalIncome: number;
+  transactionCount: number;
+  averageExpense: number;
+}
+
+export interface ExpensiveDayAnalysis {
+  mostExpensiveDay: DayOfWeekSummary | null;
+  leastExpensiveDay: DayOfWeekSummary | null;
+  byDayOfWeek: DayOfWeekSummary[];
+}
+
 // === STREAK ===
 export interface StreakInfo {
   currentStreak: number;
