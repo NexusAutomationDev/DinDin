@@ -8,7 +8,7 @@ import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TransactionList, QuickAddSheet, TransactionEditDialog, RecurringTransactionList } from "@/components/features/transactions";
-import { getTransactions, createTransaction } from "@/app/actions/transactions";
+import { fetchTransactionsWithOffline, createTransactionWithOffline } from "@/lib/offline";
 import type { TransactionType, Transaction, CreateTransactionDTO, PaginatedResponse } from "@dindin/shared";
 
 const filterOptions = ["all", "expense", "income", "recurring"] as const;
@@ -60,7 +60,7 @@ export function TransactionsContent({ initialData }: TransactionsContentProps) {
   );
   const isFirstRender = useRef(true);
 
-  const loadTransactions = useCallback(() => {
+  const loadTransactions = useCallback(async () => {
     if (filter === "recurring") {
       setIsLoading(false);
       return;
@@ -68,12 +68,16 @@ export function TransactionsContent({ initialData }: TransactionsContentProps) {
 
     setIsLoading(true);
     const params = filter === "all" ? {} : { type: filter as TransactionType };
-    getTransactions(params).then((result) => {
-      if (result.success && result.data) {
-        setData(result.data);
-      }
-      setIsLoading(false);
+
+    const result = await fetchTransactionsWithOffline(params);
+    setData({
+      data: result.data,
+      total: result.data.length,
+      page: 1,
+      limit: result.data.length,
+      totalPages: 1,
     });
+    setIsLoading(false);
   }, [filter]);
 
   useEffect(() => {
@@ -104,15 +108,23 @@ export function TransactionsContent({ initialData }: TransactionsContentProps) {
     };
 
     startTransition(async () => {
-      const result = await createTransaction(input);
+      const result = await createTransactionWithOffline(input);
 
       if (result.success) {
         setSheetOpen(false);
-        toast.success(
+
+        const amountText = `R$ ${(formData.amount / 100).toFixed(2)}`;
+        const successMessage =
           transactionType === "expense"
-            ? `Gasto de R$ ${(formData.amount / 100).toFixed(2)} registrado!`
-            : `Entrada de R$ ${(formData.amount / 100).toFixed(2)} registrada!`
-        );
+            ? `Gasto de ${amountText} registrado!`
+            : `Entrada de ${amountText} registrada!`;
+
+        if (result.isOffline) {
+          toast.success(`${successMessage} (será sincronizado quando voltar online)`);
+        } else {
+          toast.success(successMessage);
+        }
+
         loadTransactions();
       } else {
         toast.error(result.error || "Erro ao salvar transação");
