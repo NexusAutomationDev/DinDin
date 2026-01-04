@@ -190,4 +190,31 @@ export class AuthController {
   async me(@CurrentUser() user: User) {
     return this.authService.validateUser(user.id);
   }
+
+  @Get("accounts")
+  async listAccounts(@CurrentUser() user: User) {
+    return this.authService.listAccounts(user.id);
+  }
+
+  @Post("accounts/:provider/unlink")
+  async unlinkAccount(
+    @CurrentUser() user: User,
+    @Req() req: Request,
+    @Headers("user-agent") userAgent?: string
+  ) {
+    const provider = req.params.provider;
+    const ip = req.ip || req.socket.remoteAddress || undefined;
+
+    const result = await this.authService.unlinkAccount(user.id, provider);
+
+    this.auditService.log({
+      userId: user.id,
+      action: "account_unlink",
+      ip,
+      userAgent,
+      metadata: { provider },
+    });
+
+    return result;
+  }
 }

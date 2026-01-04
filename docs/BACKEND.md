@@ -76,6 +76,8 @@ apps/api/src/
 | POST | `/auth/logout` | `{ refreshToken }` | `{ success: true }` | JWT |
 | POST | `/auth/logout-all` | - | `{ success: true }` | JWT |
 | GET | `/auth/me` | - | `User` | JWT |
+| GET | `/auth/accounts` | - | `{ hasPassword, accounts[] }` | JWT |
+| POST | `/auth/accounts/:provider/unlink` | - | `{ success: true }` | JWT |
 
 ### Users
 
@@ -399,6 +401,113 @@ docker run -p 3001:3001 --env-file .env dindin-api
 Imagens publicadas:
 - `biellil/dindin:api-latest`
 - `biellil/dindin:api-{version}`
+
+---
+
+## Exemplos de Uso
+
+### Gerenciamento de Contas OAuth (Account Linking)
+
+O sistema suporta vincular multiplas contas OAuth ao mesmo usuario.
+
+#### 1. Criar conta com email/senha
+
+```bash
+POST /auth/register
+{
+  "email": "joao@gmail.com",
+  "password": "senha123",
+  "name": "João"
+}
+
+# Resposta:
+{
+  "user": { "id": "...", "email": "joao@gmail.com", ... },
+  "accessToken": "...",
+  "refreshToken": "..."
+}
+```
+
+#### 2. Vincular conta Google (mesmo email)
+
+```bash
+# Usuario faz login com Google (mesmo email)
+POST /auth/firebase
+{
+  "idToken": "google-firebase-token..."
+}
+
+# Sistema automaticamente:
+# - Detecta que ja existe usuario com email "joao@gmail.com"
+# - Vincula conta Google ao usuario existente
+# - Retorna tokens de acesso
+
+# Resposta:
+{
+  "user": { "id": "...", "email": "joao@gmail.com", ... },
+  "accessToken": "...",
+  "refreshToken": "..."
+}
+```
+
+#### 3. Listar contas vinculadas
+
+```bash
+GET /auth/accounts
+Authorization: Bearer {accessToken}
+
+# Resposta:
+{
+  "hasPassword": true,  # Usuario tem senha configurada
+  "accounts": [
+    {
+      "id": "acc-1",
+      "provider": "google.com",
+      "createdAt": "2024-01-01T10:00:00Z"
+    }
+  ]
+}
+```
+
+#### 4. Desvincular conta OAuth
+
+```bash
+POST /auth/accounts/google.com/unlink
+Authorization: Bearer {accessToken}
+
+# Resposta:
+{ "success": true }
+
+# NOTA: Nao e possivel desvincular se for o unico metodo de login!
+# Erro se usuario nao tem senha E so tem 1 conta OAuth:
+{
+  "statusCode": 409,
+  "message": "Nao e possivel desvincular o unico metodo de login. Configure uma senha primeiro."
+}
+```
+
+#### 5. Fluxo completo: Usuario com multiplas contas
+
+```bash
+# 1. Cria conta com Google
+POST /auth/firebase { idToken: "..." }
+# Usuario criado SEM senha, COM conta Google
+
+# 2. Tenta desvincular Google (ERRO - unico metodo)
+POST /auth/accounts/google.com/unlink
+# Erro 409: "Configure uma senha primeiro"
+
+# 3. Configura senha via settings (endpoint futuro)
+PATCH /users/me/password { newPassword: "senha123" }
+
+# 4. Agora pode desvincular
+POST /auth/accounts/google.com/unlink
+# Sucesso! Usuario agora so tem email/senha
+
+# 5. Pode vincular Apple tambem
+POST /auth/firebase { idToken: "apple-token..." }
+# Usuario agora tem: email/senha + Apple
+```
 
 ---
 

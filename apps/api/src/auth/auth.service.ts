@@ -267,6 +267,69 @@ export class AuthService {
     return this.buildUserResponse(user);
   }
 
+  async listAccounts(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        accounts: {
+          select: {
+            id: true,
+            provider: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException("Usuario nao encontrado");
+    }
+
+    return {
+      hasPassword: !!user.password,
+      accounts: user.accounts.map((acc) => ({
+        id: acc.id,
+        provider: acc.provider,
+        createdAt: acc.createdAt,
+      })),
+    };
+  }
+
+  async unlinkAccount(userId: string, provider: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { accounts: true },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException("Usuario nao encontrado");
+    }
+
+    // Nao permite desvincular se for o unico metodo de login
+    const hasPassword = !!user.password;
+    const accountsCount = user.accounts.length;
+
+    if (!hasPassword && accountsCount <= 1) {
+      throw new ConflictException(
+        "Nao e possivel desvincular o unico metodo de login. Configure uma senha primeiro."
+      );
+    }
+
+    // Busca a conta especifica
+    const account = user.accounts.find((acc) => acc.provider === provider);
+
+    if (!account) {
+      throw new ConflictException("Conta nao vinculada");
+    }
+
+    // Remove a conta
+    await this.prisma.account.delete({
+      where: { id: account.id },
+    });
+
+    return { success: true };
+  }
+
   private async generateTokens(userId: string) {
     const accessToken = this.jwtService.sign(
       { sub: userId },
