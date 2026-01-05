@@ -11,8 +11,12 @@ interface DonutChartProps {
 export function DonutChart({ data }: DonutChartProps) {
   if (data.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <p className="text-muted-foreground">Sem dados para exibir</p>
+      <div className="flex h-64 flex-col items-center justify-center gap-2">
+        <span className="text-5xl">🍩</span>
+        <p className="text-sm font-medium">Sem gastos para exibir</p>
+        <p className="text-xs text-muted-foreground">
+          O gráfico aparecerá quando você tiver gastos
+        </p>
       </div>
     );
   }

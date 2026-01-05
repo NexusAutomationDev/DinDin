@@ -12,6 +12,7 @@ export interface User {
   avatarUrl?: string | null;
   streak: number;
   lastActiveDate?: string;
+  lastLoginAt?: Date | null; // Ultimo login do usuario
   hasCompletedOnboarding: boolean; // Se ja viu o tutorial
   scheduledDeletionAt?: string | null; // Data agendada para exclusao (30 dias apos solicitacao)
   createdAt: Date;
@@ -133,6 +134,22 @@ export interface CategorySummary {
   count: number;
 }
 
+// === DAY OF WEEK SUMMARY ===
+export interface DayOfWeekSummary {
+  dayOfWeek: number; // 0 = Domingo, 1 = Segunda, ..., 6 = Sabado
+  dayName: string;
+  totalExpense: number;
+  totalIncome: number;
+  transactionCount: number;
+  averageExpense: number;
+}
+
+export interface ExpensiveDayAnalysis {
+  mostExpensiveDay: DayOfWeekSummary | null;
+  leastExpensiveDay: DayOfWeekSummary | null;
+  byDayOfWeek: DayOfWeekSummary[];
+}
+
 // === STREAK ===
 export interface StreakInfo {
   currentStreak: number;
@@ -217,6 +234,58 @@ export interface UpdateNotificationPreferenceDTO {
 export interface RegisterDeviceDTO {
   token: string;
   platform: DevicePlatform;
+}
+
+// === MONTHLY COMPARISON ===
+export interface MonthlyComparison {
+  months: MonthData[];
+  percentageChange: {
+    income: number;
+    expense: number;
+  };
+}
+
+export interface MonthData {
+  month: string; // YYYY-MM
+  monthName: string; // "Janeiro", "Fevereiro", etc.
+  totalIncome: number;
+  totalExpense: number;
+  balance: number;
+}
+
+// === SPENDING TREND ===
+export interface SpendingTrend {
+  data: DailyTrendPoint[];
+  period: {
+    start: string;
+    end: string;
+  };
+}
+
+export interface DailyTrendPoint {
+  date: string; // YYYY-MM-DD
+  expense: number;
+  income: number;
+  cumulativeExpense: number;
+  cumulativeIncome: number;
+}
+
+// === SPENDING FORECAST ===
+export interface SpendingForecast {
+  currentMonth: string;
+  daysElapsed: number;
+  daysRemaining: number;
+  currentExpense: number;
+  currentIncome: number;
+  projectedExpense: number;
+  projectedIncome: number;
+  projectedBalance: number;
+  dailyAverageExpense: number;
+  dailyAverageIncome: number;
+  comparedToLastMonth: {
+    expense: number; // percentual
+    income: number;
+  };
 }
 
 // === API ===

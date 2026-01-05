@@ -20,6 +20,7 @@ model User {
   streak                  Int       @default(0)
   longestStreak           Int       @default(0)
   lastActiveDate          DateTime?
+  lastLoginAt             DateTime? // Ultimo login do usuario
   hasCompletedOnboarding  Boolean   @default(false) // Se ja viu o tutorial
   scheduledDeletionAt     DateTime? // Data agendada para exclusao (30 dias apos solicitacao)
   createdAt               DateTime  @default(now())
@@ -228,4 +229,32 @@ model UserBadge {
   @@unique([userId, badgeId])
   @@index([userId])
   @@map("user_badges")
+}
+
+// === AUDIT LOG ===
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?  // null para acoes anonimas (login falho)
+  action    String   // login_success, login_failed, logout, create_transaction, delete_transaction, etc
+  ip        String?
+  userAgent String?
+  metadata  Json?    // dados extras (ex: transactionId, email tentado, etc)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// === TOKEN BLACKLIST ===
+model TokenBlacklist {
+  id        String   @id @default(uuid())
+  token     String   @unique // Hash do JWT (nao armazena o token completo)
+  expiresAt DateTime // Quando o token original expiraria
+  createdAt DateTime @default(now())
+
+  @@index([token])
+  @@index([expiresAt])
+  @@map("token_blacklist")
 }

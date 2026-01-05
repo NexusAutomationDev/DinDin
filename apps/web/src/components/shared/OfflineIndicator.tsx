@@ -1,45 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Wifi, WifiOff, RefreshCw } from "lucide-react";
-import { useOnlineStatus, usePendingSync, syncPendingActions } from "@/lib/offline";
-import { toast } from "sonner";
+import { useOfflineContext } from "@/contexts/OfflineContext";
 
 export function OfflineIndicator() {
-  const isOnline = useOnlineStatus();
-  const { pendingCount, loadPending } = usePendingSync();
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [showOnlineToast, setShowOnlineToast] = useState(false);
-
-  // Show toast when coming back online
-  useEffect(() => {
-    if (isOnline && showOnlineToast && pendingCount > 0) {
-      handleSync();
-    }
-    setShowOnlineToast(!isOnline);
-  }, [isOnline]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const handleSync = async () => {
-    if (isSyncing || !isOnline) return;
-
-    setIsSyncing(true);
-    try {
-      const result = await syncPendingActions();
-      await loadPending();
-
-      if (result.synced > 0) {
-        toast.success(`${result.synced} item(s) sincronizado(s)!`);
-      }
-      if (result.failed > 0) {
-        toast.error(`${result.failed} item(s) falharam ao sincronizar`);
-      }
-    } catch (error) {
-      console.error("Sync failed:", error);
-      toast.error("Erro ao sincronizar");
-    } finally {
-      setIsSyncing(false);
-    }
-  };
+  const { isOnline, pendingCount, isSyncing, triggerSync } = useOfflineContext();
 
   // Don't render anything if online and no pending items
   if (isOnline && pendingCount === 0) {
@@ -50,20 +15,20 @@ export function OfflineIndicator() {
     <div
       className={`fixed bottom-20 left-4 right-4 md:left-auto md:right-4 md:w-auto z-50 flex items-center gap-3 rounded-lg px-4 py-3 shadow-lg transition-all ${
         isOnline
-          ? "bg-yellow-500/90 text-yellow-950"
-          : "bg-zinc-800 text-zinc-100"
+          ? "bg-yellow-500/90 text-yellow-950 dark:bg-yellow-600/90 dark:text-yellow-50"
+          : "bg-zinc-800 text-zinc-100 dark:bg-zinc-900"
       }`}
     >
       {isOnline ? (
         <>
           <RefreshCw className={`h-5 w-5 ${isSyncing ? "animate-spin" : ""}`} />
           <span className="text-sm font-medium">
-            {pendingCount} pendente(s)
+            {pendingCount} pendente{pendingCount > 1 ? "s" : ""}
           </span>
           <button
-            onClick={handleSync}
+            onClick={triggerSync}
             disabled={isSyncing}
-            className="ml-2 rounded bg-yellow-600 px-3 py-1 text-xs font-medium hover:bg-yellow-700 disabled:opacity-50"
+            className="ml-2 rounded bg-yellow-600 px-3 py-1 text-xs font-medium hover:bg-yellow-700 disabled:opacity-50 dark:bg-yellow-700 dark:hover:bg-yellow-800"
           >
             {isSyncing ? "Sincronizando..." : "Sincronizar"}
           </button>
@@ -83,8 +48,7 @@ export function OfflineIndicator() {
 
 // Small badge version for header
 export function OfflineBadge() {
-  const isOnline = useOnlineStatus();
-  const { pendingCount } = usePendingSync();
+  const { isOnline, pendingCount } = useOfflineContext();
 
   if (isOnline && pendingCount === 0) {
     return (
@@ -103,7 +67,7 @@ export function OfflineBadge() {
   }
 
   return (
-    <div className="flex items-center gap-1 text-yellow-500" title={`${pendingCount} pendente(s)`}>
+    <div className="flex items-center gap-1 text-yellow-500" title={`${pendingCount} pendente${pendingCount > 1 ? "s" : ""}`}>
       <RefreshCw className="h-4 w-4" />
       <span className="text-xs">{pendingCount}</span>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { TransactionCard } from "./TransactionCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Transaction } from "@dindin/shared";
@@ -54,9 +55,11 @@ export function TransactionList({ transactions, onTransactionClick, isLoading }:
     (a, b) => new Date(b).getTime() - new Date(a).getTime()
   );
 
+  let globalIndex = 0;
+
   return (
     <div className="space-y-6">
-      {sortedDates.map((date) => {
+      {sortedDates.map((date, dateIndex) => {
         // Ordena por createdAt desc (mais recente primeiro)
         const dateTransactions = groupedByDate[date].sort(
           (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -64,20 +67,29 @@ export function TransactionList({ transactions, onTransactionClick, isLoading }:
         const formattedDate = formatDateHeader(date);
 
         return (
-          <div key={date}>
+          <motion.div
+            key={date}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, delay: dateIndex * 0.05 }}
+          >
             <h3 className="mb-2 text-sm font-medium text-muted-foreground">
               {formattedDate}
             </h3>
             <div className="space-y-2">
-              {dateTransactions.map((transaction) => (
-                <TransactionCard
-                  key={transaction.id}
-                  transaction={transaction}
-                  onClick={() => onTransactionClick?.(transaction)}
-                />
-              ))}
+              {dateTransactions.map((transaction) => {
+                const index = globalIndex++;
+                return (
+                  <TransactionCard
+                    key={transaction.id}
+                    transaction={transaction}
+                    onClick={() => onTransactionClick?.(transaction)}
+                    index={index}
+                  />
+                );
+              })}
             </div>
-          </div>
+          </motion.div>
         );
       })}
     </div>

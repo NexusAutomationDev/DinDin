@@ -12,14 +12,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useAuth } from "@/providers";
+import { ApiError } from "@/services/api";
 
 const registerSchema = z.object({
-  name: z.string().min(1, "Nome obrigatorio").min(2, "Nome muito curto"),
-  email: z.string().min(1, "Email obrigatorio").email("Email invalido"),
-  password: z.string().min(1, "Senha obrigatoria").min(6, "Minimo 6 caracteres"),
+  name: z.string().min(1, "Nome obrigatório").min(2, "Nome muito curto"),
+  email: z.string().min(1, "Email obrigatório").email("Email inválido"),
+  password: z.string().min(1, "Senha obrigatória").min(6, "Mínimo 6 caracteres"),
   confirmPassword: z.string().min(1, "Confirme sua senha"),
 }).refine((data) => data.password === data.confirmPassword, {
-  message: "As senhas nao conferem",
+  message: "As senhas não conferem",
   path: ["confirmPassword"],
 });
 
@@ -74,8 +75,12 @@ export default function RegisterPage() {
       await registerUser(data.email, data.password, data.name);
       toast.success("Conta criada com sucesso!");
       router.push("/dashboard");
-    } catch {
-      toast.error("Erro ao criar conta. Tente outro email.");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 429) {
+        toast.error("Muitas tentativas. Aguarde 1 minuto.");
+      } else {
+        toast.error("Erro ao criar conta. Tente outro email.");
+      }
     }
   };
 
@@ -87,7 +92,11 @@ export default function RegisterPage() {
       router.push("/dashboard");
     } catch (error) {
       console.error("Google login error:", error);
-      toast.error("Erro ao criar conta com Google");
+      if (error instanceof ApiError && error.status === 429) {
+        toast.error("Muitas tentativas. Aguarde 1 minuto.");
+      } else {
+        toast.error("Erro ao criar conta com Google");
+      }
     } finally {
       setIsGoogleLoading(false);
     }
@@ -180,7 +189,7 @@ export default function RegisterPage() {
               <label className="mb-2 block text-sm font-medium">Senha</label>
               <Input
                 type="password"
-                placeholder="Minimo 6 caracteres"
+                placeholder="Mínimo 6 caracteres"
                 className="h-12"
                 disabled={anyLoading}
                 {...register("password")}
@@ -219,7 +228,7 @@ export default function RegisterPage() {
           </form>
 
           <div className="text-center text-sm text-muted-foreground">
-            Ja tem conta?{" "}
+            Já tem conta?{" "}
             <Link
               href="/login"
               className="font-medium text-primary hover:underline"
@@ -231,7 +240,7 @@ export default function RegisterPage() {
           {/* Security Notice */}
           <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <Lock className="h-3 w-3" />
-            <span>Seus dados sao totalmente criptografados</span>
+            <span>Seus dados são totalmente criptografados</span>
           </div>
         </CardContent>
       </Card>

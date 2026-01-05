@@ -49,8 +49,8 @@ export function GoalList({ goals, onGoalClick, isLoading }: GoalListProps) {
       {activeGoals.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-sm font-medium text-muted-foreground">Ativas</h3>
-          {activeGoals.map((goal) => (
-            <GoalCard key={goal.id} goal={goal} onClick={() => onGoalClick?.(goal)} />
+          {activeGoals.map((goal, index) => (
+            <GoalCard key={goal.id} goal={goal} onClick={() => onGoalClick?.(goal)} index={index} />
           ))}
         </div>
       )}
@@ -60,8 +60,8 @@ export function GoalList({ goals, onGoalClick, isLoading }: GoalListProps) {
           <h3 className="text-sm font-medium text-muted-foreground">
             Concluidas 🎉
           </h3>
-          {completedGoals.map((goal) => (
-            <GoalCard key={goal.id} goal={goal} onClick={() => onGoalClick?.(goal)} />
+          {completedGoals.map((goal, index) => (
+            <GoalCard key={goal.id} goal={goal} onClick={() => onGoalClick?.(goal)} index={index + activeGoals.length} />
           ))}
         </div>
       )}

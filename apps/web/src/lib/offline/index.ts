@@ -43,3 +43,8 @@ export {
   createTransactionWithOffline,
   deleteTransactionWithOffline,
 } from "./transactions-offline";
+
+export {
+  fetchGoalsWithOffline,
+  createGoalWithOffline,
+} from "./goals-offline";

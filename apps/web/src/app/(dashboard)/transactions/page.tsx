@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getTransactions } from "@/app/actions/transactions";
 import { TransactionsContent } from "./transactions-content";
 
 export const metadata: Metadata = {
@@ -31,10 +32,18 @@ function TransactionsLoading() {
   );
 }
 
+async function TransactionsContentWrapper() {
+  // Busca dados iniciais no servidor
+  const result = await getTransactions({});
+  const initialData = result.success ? result.data : null;
+
+  return <TransactionsContent initialData={initialData} />;
+}
+
 export default function TransactionsPage() {
   return (
     <Suspense fallback={<TransactionsLoading />}>
-      <TransactionsContent />
+      <TransactionsContentWrapper />
     </Suspense>
   );
 }

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoalList, GoalForm, GoalEditDialog } from "@/components/features/goals";
-import { getGoals, createGoal } from "@/app/actions/goals";
+import { fetchGoalsWithOffline, createGoalWithOffline } from "@/lib/offline";
 import type { Goal, GoalType } from "@dindin/shared";
 
 export default function GoalsPage() {
@@ -16,17 +16,14 @@ export default function GoalsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
 
-  const loadGoals = () => {
-    getGoals().then((result) => {
-      if (result.success && result.data) {
-        setGoals(result.data);
-      }
-      setIsLoading(false);
-    });
+  const loadGoals = async () => {
+    const result = await fetchGoalsWithOffline();
+    setGoals(result.data);
+    setIsLoading(false);
   };
 
   useEffect(() => {
-    loadGoals();
+    loadGoals(); // eslint-disable-line react-hooks/set-state-in-effect -- intentional: initial data load
   }, []);
 
   const handleSave = (data: {
@@ -38,7 +35,7 @@ export default function GoalsPage() {
     type: GoalType;
   }) => {
     startTransition(async () => {
-      const result = await createGoal({
+      const result = await createGoalWithOffline({
         title: data.title,
         emoji: data.emoji,
         targetAmount: data.targetAmount,
@@ -49,7 +46,14 @@ export default function GoalsPage() {
 
       if (result.success) {
         setFormOpen(false);
-        toast.success(`Meta "${data.title}" criada!`);
+
+        const successMessage = `Meta "${data.title}" criada!`;
+        if (result.isOffline) {
+          toast.success(`${successMessage} (será sincronizada quando voltar online)`);
+        } else {
+          toast.success(successMessage);
+        }
+
         loadGoals();
       } else {
         toast.error(result.error || "Erro ao criar meta");

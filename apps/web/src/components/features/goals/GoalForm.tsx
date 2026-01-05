@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { haptics } from "@/lib/haptics";
 import type { GoalType } from "@dindin/shared";
 
 interface GoalFormProps {
@@ -30,8 +33,8 @@ const emojiOptions = ["🎯", "💰", "🎮", "✈️", "📱", "🎁", "🏠", 
 
 const typeOptions: { value: GoalType; label: string; description: string }[] = [
   { value: "weekly", label: "Semanal", description: "Meta pra essa semana" },
-  { value: "monthly", label: "Mensal", description: "Meta do mes" },
-  { value: "event", label: "Evento", description: "Meta pra uma ocasiao" },
+  { value: "monthly", label: "Mensal", description: "Meta do mês" },
+  { value: "event", label: "Evento", description: "Meta pra uma ocasião" },
 ];
 
 const percentageOptions = [
@@ -52,6 +55,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
 
   const handleSubmit = () => {
     if (title && amount && deadline && percentage) {
+      haptics.success();
       const amountCents = Math.round(parseFloat(amount.replace(",", ".")) * 100);
       onSave({
         title,
@@ -81,6 +85,9 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
             <span className="text-2xl">🎯</span>
             Nova meta
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Criar uma nova meta financeira
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-5 pt-2">
@@ -90,11 +97,18 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
               Escolha um emoji
             </label>
             <div className="flex flex-wrap gap-2">
-              {emojiOptions.map((e) => (
-                <button
+              {emojiOptions.map((e, index) => (
+                <motion.button
                   key={e}
                   type="button"
-                  onClick={() => setEmoji(e)}
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: index * 0.03, type: "spring", stiffness: 300 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => {
+                    haptics.selection();
+                    setEmoji(e);
+                  }}
                   className={cn(
                     "flex h-10 w-10 items-center justify-center rounded-xl text-xl transition-all",
                     emoji === e
@@ -103,7 +117,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
                   )}
                 >
                   {e}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
@@ -114,7 +128,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
               Qual a meta?
             </label>
             <Input
-              placeholder="Ex: Nao estourar no role"
+              placeholder="Ex: Não estourar no rolê"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
@@ -140,14 +154,18 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
               Quanto do seu saldo vai pra essa meta?
             </label>
             <p className="mb-3 text-xs text-muted-foreground">
-              Ex: se voce tem R$100 e escolher 20%, R$20 vao pra essa meta
+              Ex: se você tem R$100 e escolher 20%, R$20 vão pra essa meta
             </p>
             <div className="flex flex-wrap gap-2">
               {percentageOptions.map((opt) => (
-                <button
+                <motion.button
                   key={opt.value}
                   type="button"
-                  onClick={() => setPercentage(opt.value)}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => {
+                    haptics.selection();
+                    setPercentage(opt.value);
+                  }}
                   className={cn(
                     "rounded-xl px-4 py-2 text-sm font-medium transition-all",
                     percentage === opt.value
@@ -156,7 +174,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
                   )}
                 >
                   {opt.label}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
@@ -168,10 +186,14 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
             </label>
             <div className="grid grid-cols-3 gap-2">
               {typeOptions.map((opt) => (
-                <button
+                <motion.button
                   key={opt.value}
                   type="button"
-                  onClick={() => setType(opt.value)}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => {
+                    haptics.selection();
+                    setType(opt.value);
+                  }}
                   className={cn(
                     "rounded-xl p-2 text-left transition-all",
                     type === opt.value
@@ -181,7 +203,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
                 >
                   <p className="text-sm font-medium">{opt.label}</p>
                   <p className="text-xs opacity-70">{opt.description}</p>
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
@@ -189,7 +211,7 @@ export function GoalForm({ open, onOpenChange, onSave }: GoalFormProps) {
           {/* Data limite */}
           <div>
             <label className="mb-2 block text-sm font-medium text-muted-foreground">
-              Ate quando?
+              Até quando?
             </label>
             <Input
               type="date"

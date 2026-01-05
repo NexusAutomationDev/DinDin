@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { ThemeProvider } from "next-themes";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { AuthProvider } from "./auth-provider";
+import { OfflineProvider } from "@/contexts/OfflineContext";
+import { OfflineIndicator } from "@/components/shared/OfflineIndicator";
 import { Toaster } from "sonner";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -16,8 +18,11 @@ export function Providers({ children }: { children: ReactNode }) {
     >
       <NuqsAdapter>
         <AuthProvider>
-          {children}
-          <Toaster position="top-center" richColors />
+          <OfflineProvider>
+            {children}
+            <OfflineIndicator />
+            <Toaster position="top-center" richColors />
+          </OfflineProvider>
         </AuthProvider>
       </NuqsAdapter>
     </ThemeProvider>

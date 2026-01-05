@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, ChevronLeft, X, Loader2 } from "lucide-react";
@@ -28,31 +30,31 @@ const steps: OnboardingStep[] = [
   {
     emoji: "💸",
     title: "Registre seus gastos",
-    description: "Clique em '+Gasto' ou '+Entrada' para adicionar suas movimentacoes. Escolha uma categoria e pronto!",
+    description: "Clique em '+Gasto' ou '+Entrada' para adicionar suas movimentações. Escolha uma categoria e pronto!",
     tip: "Quanto mais registrar, melhor o controle",
   },
   {
     emoji: "📊",
     title: "Acompanhe seu saldo",
-    description: "Na tela principal voce ve seu saldo atual: entradas menos saidas. Simples assim!",
+    description: "Na tela principal você vê seu saldo atual: entradas menos saídas. Simples assim!",
     tip: "O saldo atualiza automaticamente",
   },
   {
     emoji: "🎯",
-    title: "Crie metas automaticas",
-    description: "Defina metas e escolha quanto % do seu saldo vai pra cada uma. O progresso e calculado automaticamente!",
+    title: "Crie metas automáticas",
+    description: "Defina metas e escolha quanto % do seu saldo vai pra cada uma. O progresso é calculado automaticamente!",
     tip: "Ex: 20% do saldo vai pra 'Viagem'",
   },
   {
     emoji: "🔥",
     title: "Mantenha seu streak",
-    description: "Registre pelo menos uma transacao por dia e mantenha sua sequencia. Quanto maior o streak, melhor!",
+    description: "Registre pelo menos uma transação por dia e mantenha sua sequência. Quanto maior o streak, melhor!",
     tip: "Ganhe badges por manter o streak",
   },
   {
     emoji: "🚀",
-    title: "Pronto pra comecar!",
-    description: "Agora e so comecar a usar. Adicione sua primeira transacao e veja a magica acontecer!",
+    title: "Pronto pra começar!",
+    description: "Agora é só começar a usar. Adicione sua primeira transação e veja a mágica acontecer!",
   },
 ];
 
@@ -103,6 +105,10 @@ export function OnboardingModal() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-sm p-0 gap-0 overflow-hidden">
+        <DialogTitle className="sr-only">Bem-vindo ao DinDin</DialogTitle>
+        <DialogDescription className="sr-only">
+          Tutorial de introducao ao app
+        </DialogDescription>
         {/* Header com botao de pular */}
         <div className="flex justify-end p-3">
           <button
@@ -151,7 +157,7 @@ export function OnboardingModal() {
           ))}
         </div>
 
-        {/* Botoes de navegacao */}
+        {/* Botões de navegação */}
         <div className="flex gap-2 p-4 border-t bg-muted/30">
           {!isFirstStep && (
             <Button
@@ -172,10 +178,10 @@ export function OnboardingModal() {
             {isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : isLastStep ? (
-              "Comecar!"
+              "Começar!"
             ) : (
               <>
-                Proximo
+                Próximo
                 <ChevronRight className="h-4 w-4 ml-1" />
               </>
             )}

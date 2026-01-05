@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useTransition } from "react";
 import { toast } from "sonner";
-import { Loader2, LogOut, Trash2, AlertTriangle, HelpCircle } from "lucide-react";
+import { Loader2, LogOut, Trash2, AlertTriangle, HelpCircle, Sun, Moon, Monitor } from "lucide-react";
+import { useTheme } from "next-themes";
 import { resetOnboarding } from "@/app/actions/user";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,14 +23,22 @@ import {
 import { useAuth } from "@/providers";
 import { updateUser, requestAccountDeletion, cancelAccountDeletion } from "@/app/actions/user";
 import { Avatar } from "@/components/shared/Avatar";
+import { NotificationSettings } from "@/components/features/notifications/NotificationSettings";
 
 export default function SettingsPage() {
   const { user, isLoading, logout } = useAuth();
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [isDeleting, setIsDeleting] = useState(false);
   const [isCanceling, setIsCanceling] = useState(false);
 
   const [name, setName] = useState("");
+
+  // Evita hydration mismatch
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -57,14 +66,14 @@ export default function SettingsPage() {
     try {
       const result = await requestAccountDeletion();
       if (result.success) {
-        toast.success("Conta marcada para exclusao. Voce tem 30 dias para cancelar fazendo login novamente.");
+        toast.success("Conta marcada para exclusão. Você tem 30 dias para cancelar fazendo login novamente.");
         await logout();
       } else {
-        toast.error(result.error || "Erro ao solicitar exclusao");
+        toast.error(result.error || "Erro ao solicitar exclusão");
         setIsDeleting(false);
       }
     } catch {
-      toast.error("Erro ao solicitar exclusao da conta");
+      toast.error("Erro ao solicitar exclusão da conta");
       setIsDeleting(false);
     }
   };
@@ -74,12 +83,12 @@ export default function SettingsPage() {
     try {
       const result = await cancelAccountDeletion();
       if (result.success) {
-        toast.success("Exclusao da conta cancelada!");
+        toast.success("Exclusão da conta cancelada!");
       } else {
-        toast.error(result.error || "Erro ao cancelar exclusao");
+        toast.error(result.error || "Erro ao cancelar exclusão");
       }
     } catch {
-      toast.error("Erro ao cancelar exclusao da conta");
+      toast.error("Erro ao cancelar exclusão da conta");
     } finally {
       setIsCanceling(false);
     }
@@ -92,7 +101,7 @@ export default function SettingsPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Configuracoes</h1>
+          <h1 className="text-2xl font-bold">Configurações</h1>
           <p className="text-muted-foreground">Gerencie seu perfil</p>
         </div>
         <Card>
@@ -109,11 +118,11 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Configuracoes</h1>
+        <h1 className="text-2xl font-bold">Configurações</h1>
         <p className="text-muted-foreground">Gerencie seu perfil</p>
       </div>
 
-      {/* Aviso de conta marcada para exclusao */}
+      {/* Aviso de conta marcada para exclusão */}
       {isScheduledForDeletion && (
         <Card className="border-yellow-500 bg-yellow-50 dark:bg-yellow-950/20">
           <CardContent className="p-4">
@@ -121,12 +130,12 @@ export default function SettingsPage() {
               <AlertTriangle className="h-5 w-5 text-yellow-600 mt-0.5" />
               <div className="flex-1">
                 <p className="font-medium text-yellow-800 dark:text-yellow-200">
-                  Sua conta esta marcada para exclusao
+                  Sua conta está marcada para exclusão
                 </p>
                 <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
-                  Sua conta sera excluida permanentemente em{" "}
+                  Sua conta será excluída permanentemente em{" "}
                   {new Date(user.scheduledDeletionAt!).toLocaleDateString("pt-BR")}.
-                  Faca login novamente ou clique abaixo para cancelar.
+                  Faça login novamente ou clique abaixo para cancelar.
                 </p>
                 <Button
                   variant="outline"
@@ -141,7 +150,7 @@ export default function SettingsPage() {
                       Cancelando...
                     </>
                   ) : (
-                    "Cancelar exclusao"
+                    "Cancelar exclusão"
                   )}
                 </Button>
               </div>
@@ -154,7 +163,7 @@ export default function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Perfil</CardTitle>
-          <CardDescription>Suas informacoes pessoais</CardDescription>
+          <CardDescription>Suas informações pessoais</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Nome */}
@@ -177,7 +186,7 @@ export default function SettingsPage() {
               className="max-w-md bg-muted"
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              O email nao pode ser alterado
+              O email não pode ser alterado
             </p>
           </div>
 
@@ -187,7 +196,7 @@ export default function SettingsPage() {
             <div className="flex items-center gap-3">
               <Avatar name={name || "U"} size="lg" />
               <p className="text-sm text-muted-foreground">
-                Seu avatar e gerado automaticamente com as iniciais do nome
+                Seu avatar é gerado automaticamente com as iniciais do nome
               </p>
             </div>
           </div>
@@ -204,11 +213,56 @@ export default function SettingsPage() {
                 Salvando...
               </>
             ) : (
-              "Salvar alteracoes"
+              "Salvar alterações"
             )}
           </Button>
         </CardContent>
       </Card>
+
+      {/* Aparencia */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Aparencia</CardTitle>
+          <CardDescription>Personalize o visual do app</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant={mounted && theme === "light" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setTheme("light")}
+              className="gap-2"
+            >
+              <Sun className="h-4 w-4" />
+              Claro
+            </Button>
+            <Button
+              variant={mounted && theme === "dark" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setTheme("dark")}
+              className="gap-2"
+            >
+              <Moon className="h-4 w-4" />
+              Escuro
+            </Button>
+            <Button
+              variant={mounted && theme === "system" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setTheme("system")}
+              className="gap-2"
+            >
+              <Monitor className="h-4 w-4" />
+              Automático
+            </Button>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            O modo automático segue a configuração do seu dispositivo
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Notificações */}
+      <NotificationSettings />
 
       {/* Ajuda */}
       <Card>
@@ -222,7 +276,7 @@ export default function SettingsPage() {
             onClick={async () => {
               const result = await resetOnboarding();
               if (result.success) {
-                toast.success("Recarregue a pagina pra ver o tutorial!");
+                toast.success("Recarregue a página pra ver o tutorial!");
               } else {
                 toast.error(result.error || "Erro ao resetar tutorial");
               }
@@ -239,7 +293,7 @@ export default function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Conta</CardTitle>
-          <CardDescription>Opcoes da sua conta</CardDescription>
+          <CardDescription>Opções da sua conta</CardDescription>
         </CardHeader>
         <CardContent>
           <Button
@@ -257,7 +311,7 @@ export default function SettingsPage() {
       <Card className="border-red-200 dark:border-red-900">
         <CardHeader>
           <CardTitle className="text-red-600 dark:text-red-400">Zona de perigo</CardTitle>
-          <CardDescription>Acoes irreversiveis</CardDescription>
+          <CardDescription>Ações irreversíveis</CardDescription>
         </CardHeader>
         <CardContent>
           <AlertDialog>
@@ -276,13 +330,13 @@ export default function SettingsPage() {
                 <AlertDialogTitle>Tem certeza que deseja deletar sua conta?</AlertDialogTitle>
                 <AlertDialogDescription className="space-y-2">
                   <p>
-                    Sua conta sera marcada para exclusao e deletada permanentemente apos <strong>30 dias</strong>.
+                    Sua conta será marcada para exclusão e deletada permanentemente após <strong>30 dias</strong>.
                   </p>
                   <p>
-                    Durante esse periodo, voce pode cancelar a exclusao fazendo login novamente ou clicando em &quot;Cancelar exclusao&quot; nas configuracoes.
+                    Durante esse período, você pode cancelar a exclusão fazendo login novamente ou clicando em &quot;Cancelar exclusão&quot; nas configurações.
                   </p>
                   <p className="text-red-500 font-medium">
-                    Apos 30 dias, todos os seus dados serao apagados permanentemente.
+                    Após 30 dias, todos os seus dados serão apagados permanentemente.
                   </p>
                 </AlertDialogDescription>
               </AlertDialogHeader>
@@ -306,7 +360,7 @@ export default function SettingsPage() {
             </AlertDialogContent>
           </AlertDialog>
           <p className="mt-2 text-xs text-muted-foreground">
-            Voce tera 30 dias para cancelar antes da exclusao permanente
+            Você terá 30 dias para cancelar antes da exclusão permanente
           </p>
         </CardContent>
       </Card>

@@ -3,11 +3,13 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { haptics } from "@/lib/haptics";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,14 +75,17 @@ export function QuickAddSheet({
           });
 
           if (result.success) {
-            toast.success("Transacao fixa criada!");
+            haptics.success();
+            toast.success("Transação fixa criada!");
             resetForm();
             onOpenChange(false);
           } else {
-            toast.error(result.error || "Erro ao criar transacao fixa");
+            haptics.error();
+            toast.error(result.error || "Erro ao criar transação fixa");
           }
         });
       } else {
+        haptics.success();
         onSave({ amount, categoryId, description });
         resetForm();
       }
@@ -106,6 +111,9 @@ export function QuickAddSheet({
               </>
             )}
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Adicionar valor, categoria e descrição
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-5 pt-2">
@@ -129,13 +137,13 @@ export function QuickAddSheet({
             />
           </div>
 
-          {/* Descricao */}
+          {/* Descrição */}
           <div>
             <label className="mb-2 block text-sm font-medium text-muted-foreground">
-              Descricao {isRecurring ? "" : "(opcional)"}
+              Descrição {isRecurring ? "" : "(opcional)"}
             </label>
             <Input
-              placeholder={type === "expense" ? "Ex: Almoco, Netflix..." : "Ex: Salario, Freela..."}
+              placeholder={type === "expense" ? "Ex: Almoço, Netflix..." : "Ex: Salário, Freela..."}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -144,9 +152,9 @@ export function QuickAddSheet({
           {/* Toggle recorrente */}
           <div className="flex items-center justify-between rounded-lg border p-3">
             <div>
-              <p className="font-medium">Transacao fixa?</p>
+              <p className="font-medium">Transação fixa?</p>
               <p className="text-sm text-muted-foreground">
-                Repete todo mes automaticamente
+                Repete todo mês automaticamente
               </p>
             </div>
             <Switch
@@ -155,11 +163,11 @@ export function QuickAddSheet({
             />
           </div>
 
-          {/* Dia do mes (quando recorrente) */}
+          {/* Dia do mês (quando recorrente) */}
           {isRecurring && (
             <div>
               <label className="mb-2 block text-sm font-medium text-muted-foreground">
-                Dia do mes
+                Dia do mês
               </label>
               <Select
                 value={String(dayOfMonth)}
@@ -191,7 +199,7 @@ export function QuickAddSheet({
                 Salvando...
               </>
             ) : isRecurring ? (
-              "Criar transacao fixa"
+              "Criar transação fixa"
             ) : type === "expense" ? (
               "Registrar gasto"
             ) : (

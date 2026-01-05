@@ -14,7 +14,7 @@ const tourSteps: Record<string, DriveStep[]> = {
       element: "#tour-balance",
       popover: {
         title: "Seu saldo",
-        description: "Aqui voce ve sua grana atual: entradas menos saidas. Simples assim!",
+        description: "Aqui você vê sua grana atual: entradas menos saídas. Simples assim!",
         side: "bottom",
         align: "center",
       },
@@ -22,8 +22,8 @@ const tourSteps: Record<string, DriveStep[]> = {
     {
       element: "#tour-quick-actions",
       popover: {
-        title: "Adicione transacoes",
-        description: "Clique em 'Gastei' ou 'Entrou' para registrar suas movimentacoes rapidinho!",
+        title: "Adicione transações",
+        description: "Clique em 'Gastei' ou 'Entrou' para registrar suas movimentações rapidinho!",
         side: "top",
         align: "center",
       },
@@ -33,8 +33,8 @@ const tourSteps: Record<string, DriveStep[]> = {
     {
       element: "#tour-transactions-list",
       popover: {
-        title: "Suas transacoes",
-        description: "Aqui ficam todas as suas movimentacoes. Voce pode filtrar por tipo e periodo!",
+        title: "Suas transações",
+        description: "Aqui ficam todas as suas movimentações. Você pode filtrar por tipo e período!",
         side: "top",
         align: "center",
       },
@@ -45,7 +45,7 @@ const tourSteps: Record<string, DriveStep[]> = {
       element: "#tour-goals-list",
       popover: {
         title: "Suas metas",
-        description: "Crie metas e defina quanto % do saldo vai pra cada uma. O progresso e automatico!",
+        description: "Crie metas e defina quanto % do saldo vai pra cada uma. O progresso é automático!",
         side: "top",
         align: "center",
       },
@@ -127,9 +127,9 @@ export function OnboardingTour() {
         stageRadius: 8,
         popoverClass: "dindin-tour-popover",
         progressText: "{{current}} de {{total}}",
-        nextBtnText: "Proximo",
+        nextBtnText: "Próximo",
         prevBtnText: "Voltar",
-        doneBtnText: isLastPage ? "Finalizar" : "Proxima tela",
+        doneBtnText: isLastPage ? "Finalizar" : "Próxima tela",
         allowClose: true,
         steps: validSteps,
         onDestroyStarted: () => {

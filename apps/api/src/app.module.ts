@@ -15,6 +15,7 @@ import { GoalsModule } from "./goals";
 import { RecurringTransactionsModule } from "./recurring-transactions";
 import { NotificationsModule } from "./notifications";
 import { BadgesModule } from "./badges";
+import { AuditModule } from "./audit";
 
 @Module({
   imports: [
@@ -55,6 +56,7 @@ import { BadgesModule } from "./badges";
     RecurringTransactionsModule,
     NotificationsModule,
     BadgesModule,
+    AuditModule,
   ],
   providers: [
     {

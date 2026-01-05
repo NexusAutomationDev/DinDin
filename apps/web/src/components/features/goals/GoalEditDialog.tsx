@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -29,8 +30,8 @@ const emojiOptions = ["🎯", "💰", "🎮", "✈️", "📱", "🎁", "🏠", 
 
 const typeOptions: { value: GoalType; label: string; description: string }[] = [
   { value: "weekly", label: "Semanal", description: "Meta pra essa semana" },
-  { value: "monthly", label: "Mensal", description: "Meta do mes" },
-  { value: "event", label: "Evento", description: "Meta pra uma ocasiao" },
+  { value: "monthly", label: "Mensal", description: "Meta do mês" },
+  { value: "event", label: "Evento", description: "Meta pra uma ocasião" },
 ];
 
 const percentageOptions = [
@@ -128,6 +129,9 @@ export function GoalEditDialog({
             {view === "edit" && "Editar meta"}
             {view === "delete" && "Excluir meta"}
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Gerenciar meta financeira
+          </DialogDescription>
         </DialogHeader>
 
         {view === "progress" ? (

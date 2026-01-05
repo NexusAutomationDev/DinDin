@@ -167,7 +167,7 @@ export class RecurringTransactionsService {
     return generated;
   }
 
-  async generateAllPendingTransactions(): Promise<void> {
+  async generateAllPendingTransactions(): Promise<number> {
     this.logger.log("Iniciando geracao de transacoes recorrentes...");
 
     const usersWithRecurring = await this.prisma.recurringTransaction.findMany({
@@ -184,6 +184,7 @@ export class RecurringTransactionsService {
     }
 
     this.logger.log(`Geracao concluida. Total: ${totalGenerated} transacoes`);
+    return totalGenerated;
   }
 
   private async generateIfNeeded(recurring: {
@@ -199,6 +200,16 @@ export class RecurringTransactionsService {
   }): Promise<void> {
     const today = new Date();
     const currentDay = today.getDate();
+
+    // Verifica se startDate já passou
+    const startDate = new Date(recurring.startDate);
+    startDate.setHours(0, 0, 0, 0);
+    const todayStart = new Date(today);
+    todayStart.setHours(0, 0, 0, 0);
+
+    if (startDate > todayStart) {
+      return; // startDate ainda não chegou
+    }
 
     // Se o dia do mes ja passou, gera a transacao
     if (recurring.dayOfMonth <= currentDay && !recurring.lastGeneratedAt) {

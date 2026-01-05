@@ -1,70 +1,25 @@
-"use client";
+import { getBalance, getDailySummary } from "@/app/actions/summary";
+import { getTransactions } from "@/app/actions/transactions";
+import { getStreak } from "@/app/actions/user";
+import { DashboardContent } from "./dashboard-content";
 
-import { useState } from "react";
-import { toast } from "sonner";
-import {
-  BalanceCard,
-  DailySummary,
-  RecentTransactions,
-  QuickActions,
-  StreakBadge,
-} from "@/components/features/dashboard";
-import { QuickAddSheet } from "@/components/features/transactions";
-import type { TransactionType } from "@dindin/shared";
+export default async function DashboardPage() {
+  const today = new Date().toISOString().split("T")[0];
 
-export default function DashboardPage() {
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [transactionType, setTransactionType] = useState<TransactionType>("expense");
-
-  const handleAddExpense = () => {
-    setTransactionType("expense");
-    setSheetOpen(true);
-  };
-
-  const handleAddIncome = () => {
-    setTransactionType("income");
-    setSheetOpen(true);
-  };
-
-  const handleSave = (data: { amount: number; categoryId: string; description: string }) => {
-    setSheetOpen(false);
-    toast.success(
-      transactionType === "expense"
-        ? `Gasto de R$ ${(data.amount / 100).toFixed(2)} registrado! 📝`
-        : `Entrada de R$ ${(data.amount / 100).toFixed(2)} registrada! 💰`
-    );
-  };
+  // Busca todos os dados em paralelo no servidor
+  const [balanceResult, summaryResult, transactionsResult, streakResult] = await Promise.all([
+    getBalance(),
+    getDailySummary(today),
+    getTransactions({ limit: 5 }),
+    getStreak(),
+  ]);
 
   return (
-    <div className="space-y-4 md:space-y-6">
-      {/* Saudacao */}
-      <div>
-        <h1 className="text-xl font-bold md:text-2xl">E ai! 👋</h1>
-        <p className="text-sm text-muted-foreground md:text-base">Como ta a grana hoje?</p>
-      </div>
-
-      {/* Streak */}
-      <StreakBadge />
-
-      {/* Saldo */}
-      <BalanceCard />
-
-      {/* Botoes rapidos */}
-      <QuickActions onAddExpense={handleAddExpense} onAddIncome={handleAddIncome} />
-
-      {/* Resumo do dia */}
-      <DailySummary />
-
-      {/* Ultimas transacoes */}
-      <RecentTransactions />
-
-      {/* Sheet para adicionar */}
-      <QuickAddSheet
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
-        type={transactionType}
-        onSave={handleSave}
-      />
-    </div>
+    <DashboardContent
+      initialBalance={balanceResult.success ? balanceResult.data ?? null : null}
+      initialDailySummary={summaryResult.success ? summaryResult.data ?? null : null}
+      initialTransactions={transactionsResult.success ? transactionsResult.data?.data ?? [] : []}
+      initialStreak={streakResult.success ? streakResult.data ?? null : null}
+    />
   );
 }

@@ -40,6 +40,7 @@ export class AuthService {
 
     const user = await this.prisma.user.create({
       data: {
+        email: dto.email,
         emailHash,
         emailEncrypted,
         password: hashedPassword,
@@ -80,6 +81,12 @@ export class AuthService {
     if (!isPasswordValid) {
       throw new UnauthorizedException("Credenciais invalidas");
     }
+
+    // Atualiza lastLoginAt
+    user = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
 
     const tokens = await this.generateTokens(user.id);
 
@@ -172,6 +179,7 @@ export class AuthService {
 
         user = await this.prisma.user.create({
           data: {
+            email,
             emailHash,
             emailEncrypted,
             name,
@@ -187,6 +195,12 @@ export class AuthService {
         });
       }
     }
+
+    // Atualiza lastLoginAt
+    user = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
 
     const tokens = await this.generateTokens(user.id);
 
@@ -286,6 +300,8 @@ export class AuthService {
     avatarUrl: string | null;
     streak: number;
     lastActiveDate: Date | null;
+    lastLoginAt?: Date | null;
+    hasCompletedOnboarding: boolean;
     createdAt: Date;
     updatedAt: Date;
   }) {
@@ -306,6 +322,8 @@ export class AuthService {
       avatarUrl: user.avatarUrl,
       streak: user.streak,
       lastActiveDate: user.lastActiveDate?.toISOString().split("T")[0],
+      lastLoginAt: user.lastLoginAt,
+      hasCompletedOnboarding: user.hasCompletedOnboarding,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };
