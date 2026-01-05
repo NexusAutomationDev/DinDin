@@ -24,6 +24,7 @@ import { useAuth } from "@/providers";
 import { updateUser, requestAccountDeletion, cancelAccountDeletion } from "@/app/actions/user";
 import { Avatar } from "@/components/shared/Avatar";
 import { NotificationSettings } from "@/components/features/notifications/NotificationSettings";
+import { ConnectedAccounts } from "@/components/features/settings/ConnectedAccounts";
 
 export default function SettingsPage() {
   const { user, isLoading, logout } = useAuth();
@@ -260,6 +261,9 @@ export default function SettingsPage() {
           </p>
         </CardContent>
       </Card>
+
+      {/* Contas Vinculadas */}
+      <ConnectedAccounts />
 
       {/* Notificações */}
       <NotificationSettings />

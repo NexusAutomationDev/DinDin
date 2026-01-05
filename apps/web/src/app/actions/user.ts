@@ -105,3 +105,41 @@ export async function resetOnboarding(): Promise<ActionResult> {
     return { success: false, error: "Erro ao resetar onboarding" };
   }
 }
+
+export type LinkedAccount = {
+  id: string;
+  provider: string;
+  createdAt: string;
+};
+
+export type AccountsData = {
+  hasPassword: boolean;
+  accounts: LinkedAccount[];
+};
+
+export async function listAccounts(): Promise<ActionResult<AccountsData>> {
+  try {
+    const data = await serverApi.get<AccountsData>("/auth/accounts");
+    return { success: true, data };
+  } catch (error) {
+    if (error instanceof ServerApiError) {
+      return { success: false, error: error.message };
+    }
+    return { success: false, error: "Erro ao listar contas vinculadas" };
+  }
+}
+
+export async function unlinkAccount(provider: string): Promise<ActionResult> {
+  try {
+    await serverApi.post(`/auth/accounts/${provider}/unlink`, {});
+
+    revalidatePath("/settings");
+
+    return { success: true };
+  } catch (error) {
+    if (error instanceof ServerApiError) {
+      return { success: false, error: error.message };
+    }
+    return { success: false, error: "Erro ao desvincular conta" };
+  }
+}
