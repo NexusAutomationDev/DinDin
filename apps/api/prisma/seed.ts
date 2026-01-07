@@ -1,14 +1,6 @@
 import { PrismaClient } from ".prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { Pool } from "pg";
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
-
-const adapter = new PrismaPg(pool, { schema: "public" });
-
-const prisma = new PrismaClient({ adapter });
+const prisma = new PrismaClient();
 
 const defaultBadges = [
   {
@@ -78,6 +70,7 @@ const defaultCategories = [
   { id: "cat-expense-5", name: "Educação", emoji: "📚", color: "#3498DB", type: "expense" as const, isDefault: true },
   { id: "cat-expense-6", name: "Casa", emoji: "🏠", color: "#F39C12", type: "expense" as const, isDefault: true },
   { id: "cat-expense-7", name: "Roupas", emoji: "👕", color: "#1ABC9C", type: "expense" as const, isDefault: true },
+  { id: "cat-expense-9", name: "Cartão de Crédito", emoji: "💳", color: "#FF9F43", type: "expense" as const, isDefault: true },
   { id: "cat-expense-8", name: "Outros", emoji: "📦", color: "#95A5A6", type: "expense" as const, isDefault: true },
   // Entradas (income)
   { id: "cat-income-1", name: "Salário", emoji: "💰", color: "#27AE60", type: "income" as const, isDefault: true },
@@ -120,5 +113,4 @@ main()
   })
   .finally(async () => {
     await prisma.$disconnect();
-    await pool.end();
   });
