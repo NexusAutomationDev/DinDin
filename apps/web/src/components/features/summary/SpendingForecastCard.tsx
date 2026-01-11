@@ -110,15 +110,12 @@ export function SpendingForecastCard({ initialData }: SpendingForecastCardProps)
           </div>
 
           <div className="rounded-lg bg-green-50 p-3 dark:bg-green-950/30">
-            <p className="text-xs text-muted-foreground">Entrada atual</p>
+            <p className="text-xs text-muted-foreground">Entrada do mês</p>
             <p className="text-lg font-bold text-green-600 dark:text-green-400">
               {formatMoney(data.currentIncome)}
             </p>
-            <p className="text-xs text-muted-foreground mt-1">
-              Projetado: {formatMoney(data.projectedIncome)}
-            </p>
             {data.comparedToLastMonth.income !== 0 && (
-              <div className="flex items-center gap-1 mt-1">
+              <div className="flex items-center gap-1 mt-2">
                 {data.comparedToLastMonth.income > 0 ? (
                   <TrendingUp className="h-3 w-3 text-green-500" />
                 ) : (
