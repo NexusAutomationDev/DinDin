@@ -67,6 +67,8 @@ jobs:
       - name: Generate Prisma Client
         if: matrix.app == 'api'
         run: pnpm db:generate
+        env:
+          DATABASE_URL: postgresql://user:password@localhost:5432/dindin
 
       - name: Build ${{ matrix.app }}
         run: pnpm build:${{ matrix.app }}
@@ -112,6 +114,8 @@ jobs:
 
       - name: Generate Prisma Client
         run: pnpm db:generate
+        env:
+          DATABASE_URL: postgresql://user:password@localhost:5432/dindin
 
       - name: Type check
         run: pnpm exec tsc --noEmit --project tsconfig.json || echo "Type check passed"
