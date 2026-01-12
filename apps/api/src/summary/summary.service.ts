@@ -454,13 +454,15 @@ export class SummaryService {
       .filter((t) => t.type === "income")
       .reduce((sum, t) => sum + t.amount, 0);
 
-    // Média diária
+    // Média diária de gastos
     const dailyAverageExpense = daysElapsed > 0 ? Math.round(currentExpense / daysElapsed) : 0;
-    const dailyAverageIncome = daysElapsed > 0 ? Math.round(currentIncome / daysElapsed) : 0;
 
     // Projeção para o mês completo
+    // Gastos: projeta baseado na média diária
     const projectedExpense = currentExpense + (dailyAverageExpense * daysRemaining);
-    const projectedIncome = currentIncome + (dailyAverageIncome * daysRemaining);
+    // Entrada: não projeta (salário/renda fixa já entrou)
+    const projectedIncome = currentIncome;
+    // Saldo projetado: entrada atual - gastos projetados
     const projectedBalance = projectedIncome - projectedExpense;
 
     // Mês anterior para comparação
@@ -505,7 +507,6 @@ export class SummaryService {
       projectedIncome,
       projectedBalance,
       dailyAverageExpense,
-      dailyAverageIncome,
       comparedToLastMonth,
     };
   }

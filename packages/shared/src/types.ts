@@ -281,7 +281,6 @@ export interface SpendingForecast {
   projectedIncome: number;
   projectedBalance: number;
   dailyAverageExpense: number;
-  dailyAverageIncome: number;
   comparedToLastMonth: {
     expense: number; // percentual
     income: number;
