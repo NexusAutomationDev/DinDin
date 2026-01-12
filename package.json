@@ -19,6 +19,7 @@
     "build:web": "dotenv -- turbo build --filter=@dindin/web",
     "build:api": "dotenv -- turbo build --filter=@dindin/api",
     "lint": "turbo lint",
+    "type-check": "turbo type-check",
     "clean": "turbo clean && rm -rf node_modules",
     "db:generate": "dotenv -- turbo db:generate --filter=@dindin/api",
     "db:push": "dotenv -- turbo db:push --filter=@dindin/api",
