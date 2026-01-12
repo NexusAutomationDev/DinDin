@@ -2,6 +2,8 @@ import { Injectable, Logger } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { NotificationsService } from "./notifications.service";
 
+const TZ = process.env.TZ || "America/Sao_Paulo";
+
 @Injectable()
 export class NotificationsScheduler {
   private readonly logger = new Logger(NotificationsScheduler.name);
@@ -9,7 +11,7 @@ export class NotificationsScheduler {
   constructor(private notificationsService: NotificationsService) {}
 
   // Roda a cada hora, nos minutos :00
-  @Cron("0 * * * *")
+  @Cron("0 * * * *", { timeZone: TZ })
   async handleDailyReminders() {
     const now = new Date();
     const currentTime = `${now.getHours().toString().padStart(2, "0")}:00`;
@@ -39,7 +41,7 @@ export class NotificationsScheduler {
   }
 
   // Roda às 21:00 - alerta de streak em risco
-  @Cron("0 21 * * *")
+  @Cron("0 21 * * *", { timeZone: TZ })
   async handleStreakAlerts() {
     this.logger.log("Checking streak alerts");
 
@@ -64,7 +66,7 @@ export class NotificationsScheduler {
   }
 
   // Roda todo domingo às 10:00 - relatório semanal
-  @Cron("0 10 * * 0")
+  @Cron("0 10 * * 0", { timeZone: TZ })
   async handleWeeklyReport() {
     this.logger.log("Starting weekly report job");
 
