@@ -13,7 +13,7 @@ const tourSteps: Record<string, DriveStep[]> = {
     {
       element: "#tour-balance",
       popover: {
-        title: "Seu saldo",
+        title: "💰 Seu saldo",
         description: "Aqui você vê sua grana atual: entradas menos saídas. Simples assim!",
         side: "bottom",
         align: "center",
@@ -22,7 +22,7 @@ const tourSteps: Record<string, DriveStep[]> = {
     {
       element: "#tour-quick-actions",
       popover: {
-        title: "Adicione transações",
+        title: "➕ Adicione transações",
         description: "Clique em 'Gastei' ou 'Entrou' para registrar suas movimentações rapidinho!",
         side: "top",
         align: "center",
@@ -33,9 +33,20 @@ const tourSteps: Record<string, DriveStep[]> = {
     {
       element: "#tour-transactions-list",
       popover: {
-        title: "Suas transações",
+        title: "📊 Suas transações",
         description: "Aqui ficam todas as suas movimentações. Você pode filtrar por tipo e período!",
         side: "top",
+        align: "center",
+      },
+    },
+  ],
+  "/summary": [
+    {
+      element: "main",
+      popover: {
+        title: "📈 Resumo mensal",
+        description: "Veja gráficos e análises dos seus gastos por categoria. Perfeito pra entender pra onde vai sua grana!",
+        side: "bottom",
         align: "center",
       },
     },
@@ -44,9 +55,20 @@ const tourSteps: Record<string, DriveStep[]> = {
     {
       element: "#tour-goals-list",
       popover: {
-        title: "Suas metas",
+        title: "🎯 Suas metas",
         description: "Crie metas e defina quanto % do saldo vai pra cada uma. O progresso é automático!",
         side: "top",
+        align: "center",
+      },
+    },
+  ],
+  "/settings": [
+    {
+      element: "main",
+      popover: {
+        title: "⚙️ Configurações",
+        description: "Aqui você gerencia seu perfil, notificações, contas vinculadas e muito mais!",
+        side: "bottom",
         align: "center",
       },
     },
@@ -54,7 +76,7 @@ const tourSteps: Record<string, DriveStep[]> = {
 };
 
 // Ordem das paginas no tour
-const tourPages = ["/dashboard", "/transactions", "/goals"];
+const tourPages = ["/dashboard", "/transactions", "/summary", "/goals", "/settings"];
 
 export function OnboardingTour() {
   const { user, refreshUser } = useAuth();
@@ -122,7 +144,7 @@ export function OnboardingTour() {
       const driverInstance = driver({
         showProgress: true,
         animate: true,
-        overlayColor: "rgba(0, 0, 0, 0.7)",
+        overlayColor: "rgba(0, 0, 0, 0.85)",
         stagePadding: 8,
         stageRadius: 8,
         popoverClass: "dindin-tour-popover",
@@ -248,7 +270,7 @@ export function OnboardingTour() {
         padding: 4px !important;
       }
       .driver-overlay {
-        background: rgba(0, 0, 0, 0.7) !important;
+        background: rgba(0, 0, 0, 0.85) !important;
       }
     `;
     document.head.appendChild(style);
