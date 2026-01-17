@@ -145,11 +145,10 @@ export async function unlinkAccount(provider: string): Promise<ActionResult> {
 }
 
 export async function linkAccount(data: {
-  provider: string;
   idToken: string;
 }): Promise<ActionResult> {
   try {
-    await serverApi.post(`/auth/accounts/link`, data);
+    await serverApi.post(`/auth/accounts/link`, { idToken: data.idToken });
 
     revalidatePath("/settings");
 

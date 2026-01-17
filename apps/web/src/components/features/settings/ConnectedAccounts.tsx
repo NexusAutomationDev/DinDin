@@ -82,7 +82,7 @@ export function ConnectedAccounts() {
     setLinkingProvider("google.com");
     try {
       const { idToken } = await signInWithGoogle();
-      const result = await linkAccount({ provider: "google.com", idToken });
+      const result = await linkAccount({ idToken });
 
       if (result.success) {
         toast.success("Conta Google vinculada com sucesso!");
