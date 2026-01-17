@@ -130,7 +130,7 @@ export function NotificationPermission() {
             <div className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center md:h-12 md:w-12">
               <div className="absolute h-10 w-10 animate-ping rounded-full bg-primary/20 md:h-12 md:w-12" />
               <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/80 shadow-lg shadow-primary/20 md:h-12 md:w-12">
-                <Bell className="h-5 w-5 text-primary-foreground md:h-6 md:w-6" />
+                <Bell className="bell-ring h-5 w-5 text-primary-foreground md:h-6 md:w-6" />
               </div>
             </div>
 
