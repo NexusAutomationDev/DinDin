@@ -1,10 +1,21 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Wifi, WifiOff, RefreshCw } from "lucide-react";
 import { useOfflineContext } from "@/contexts/OfflineContext";
 
 export function OfflineIndicator() {
   const { isOnline, pendingCount, isSyncing, triggerSync } = useOfflineContext();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Don't render anything until mounted (prevents hydration mismatch)
+  if (!mounted) {
+    return null;
+  }
 
   // Don't render anything if online and no pending items
   if (isOnline && pendingCount === 0) {
@@ -49,6 +60,16 @@ export function OfflineIndicator() {
 // Small badge version for header
 export function OfflineBadge() {
   const { isOnline, pendingCount } = useOfflineContext();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Don't render anything until mounted (prevents hydration mismatch)
+  if (!mounted) {
+    return null;
+  }
 
   if (isOnline && pendingCount === 0) {
     return (

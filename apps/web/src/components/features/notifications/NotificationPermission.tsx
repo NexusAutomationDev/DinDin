@@ -15,8 +15,15 @@ import { toast } from "sonner";
 export function NotificationPermission() {
   const [showPrompt, setShowPrompt] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+
     // Check if we should show the notification prompt
     if (!isNotificationSupported()) return;
 
@@ -43,7 +50,7 @@ export function NotificationPermission() {
       });
       return unsubscribe;
     }
-  }, []);
+  }, [mounted]);
 
   const handleEnable = async () => {
     setIsLoading(true);
