@@ -1,21 +1,39 @@
-import { getMonthlySummary, getExpensiveDayAnalysis } from "@/app/actions/summary";
+import {
+  getMonthlySummary,
+  getExpensiveDayAnalysis,
+  getSpendingForecast,
+  getMonthlyComparison,
+  getSpendingTrend,
+} from "@/app/actions/summary";
 import { SummaryContent } from "./summary-content";
 
-export default async function SummaryPage() {
-  const now = new Date();
-  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+interface SummaryPageProps {
+  searchParams?: Promise<{ month?: string }>;
+}
 
-  // Busca dados do mês atual no servidor em paralelo
-  const [summaryResult, expensiveDayResult] = await Promise.all([
-    getMonthlySummary(currentMonth),
-    getExpensiveDayAnalysis(currentMonth),
-  ]);
+export default async function SummaryPage({ searchParams }: SummaryPageProps) {
+  const params = await searchParams;
+  const now = new Date();
+  const currentMonth = params?.month ?? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+  // Busca TODOS os dados no servidor em paralelo (muito mais rápido!)
+  const [summaryResult, expensiveDayResult, forecastResult, comparisonResult, trendResult] =
+    await Promise.all([
+      getMonthlySummary(currentMonth),
+      getExpensiveDayAnalysis(currentMonth),
+      getSpendingForecast(),
+      getMonthlyComparison(6),
+      getSpendingTrend(30),
+    ]);
 
   return (
     <SummaryContent
-      initialData={summaryResult.success ? summaryResult.data ?? null : null}
-      initialExpensiveDay={expensiveDayResult.success ? expensiveDayResult.data ?? null : null}
-      initialMonth={currentMonth}
+      summary={summaryResult.success ? summaryResult.data ?? null : null}
+      expensiveDay={expensiveDayResult.success ? expensiveDayResult.data ?? null : null}
+      forecast={forecastResult.success ? forecastResult.data ?? null : null}
+      comparison={comparisonResult.success ? comparisonResult.data ?? null : null}
+      trend={trendResult.success ? trendResult.data ?? null : null}
+      currentMonth={currentMonth}
     />
   );
 }
