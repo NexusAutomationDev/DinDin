@@ -90,8 +90,8 @@ export function ConnectedAccounts() {
       } else {
         toast.error(result.error || "Erro ao vincular conta");
       }
-    } catch (error: any) {
-      if (error?.message?.includes("popup-closed")) {
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("popup-closed")) {
         // Usuário fechou o popup, não mostra erro
         return;
       }
