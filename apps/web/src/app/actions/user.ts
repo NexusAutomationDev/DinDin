@@ -143,3 +143,21 @@ export async function unlinkAccount(provider: string): Promise<ActionResult> {
     return { success: false, error: "Erro ao desvincular conta" };
   }
 }
+
+export async function linkAccount(data: {
+  provider: string;
+  idToken: string;
+}): Promise<ActionResult> {
+  try {
+    await serverApi.post(`/auth/accounts/link`, data);
+
+    revalidatePath("/settings");
+
+    return { success: true };
+  } catch (error) {
+    if (error instanceof ServerApiError) {
+      return { success: false, error: error.message };
+    }
+    return { success: false, error: "Erro ao vincular conta" };
+  }
+}

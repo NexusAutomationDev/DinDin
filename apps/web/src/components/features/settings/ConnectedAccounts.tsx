@@ -2,10 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Loader2, Link2, Unlink, AlertCircle } from "lucide-react";
+import { Loader2, Link2, Unlink, AlertCircle, Plus } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { signInWithGoogle } from "@/lib/firebase";
+import { linkAccount } from "@/app/actions/user";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,6 +38,7 @@ export function ConnectedAccounts() {
   const [hasPassword, setHasPassword] = useState(false);
   const [accounts, setAccounts] = useState<LinkedAccount[]>([]);
   const [unlinkingProvider, setUnlinkingProvider] = useState<string | null>(null);
+  const [linkingProvider, setLinkingProvider] = useState<string | null>(null);
 
   const loadAccounts = async () => {
     setIsLoading(true);
@@ -75,7 +78,31 @@ export function ConnectedAccounts() {
     }
   };
 
+  const handleLinkGoogle = async () => {
+    setLinkingProvider("google.com");
+    try {
+      const { idToken } = await signInWithGoogle();
+      const result = await linkAccount({ provider: "google.com", idToken });
+
+      if (result.success) {
+        toast.success("Conta Google vinculada com sucesso!");
+        await loadAccounts();
+      } else {
+        toast.error(result.error || "Erro ao vincular conta");
+      }
+    } catch (error: any) {
+      if (error?.message?.includes("popup-closed")) {
+        // Usuário fechou o popup, não mostra erro
+        return;
+      }
+      toast.error("Erro ao vincular conta Google");
+    } finally {
+      setLinkingProvider(null);
+    }
+  };
+
   const canUnlink = hasPassword || accounts.length > 1;
+  const isGoogleLinked = accounts.some((acc) => acc.provider === "google.com");
 
   if (isLoading) {
     return (
@@ -203,6 +230,51 @@ export function ConnectedAccounts() {
             </p>
           </div>
         )}
+
+        {/* Vincular novas contas */}
+        <div className="border-t pt-4">
+          <h3 className="mb-3 text-sm font-medium">Vincular nova conta</h3>
+          <div className="flex flex-wrap gap-2">
+            {!isGoogleLinked && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLinkGoogle}
+                disabled={linkingProvider === "google.com"}
+                className="gap-2"
+              >
+                {linkingProvider === "google.com" ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Vinculando...
+                  </>
+                ) : (
+                  <>
+                    <span className="text-base">🔵</span>
+                    <Plus className="h-3.5 w-3.5" />
+                    Vincular Google
+                  </>
+                )}
+              </Button>
+            )}
+
+            {/* Apple - Em breve */}
+            <Button
+              variant="outline"
+              size="sm"
+              disabled
+              className="gap-2 opacity-50"
+              title="Em breve"
+            >
+              <span className="text-base">🍎</span>
+              <Plus className="h-3.5 w-3.5" />
+              Apple (em breve)
+            </Button>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Vincule outras contas para ter mais opções de login
+          </p>
+        </div>
       </CardContent>
     </Card>
   );
