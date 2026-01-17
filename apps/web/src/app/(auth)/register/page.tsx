@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Lock } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -61,7 +60,6 @@ function AppleIcon() {
 export default function RegisterPage() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const { register: registerUser, loginWithGoogle } = useAuth();
-  const router = useRouter();
 
   const {
     register,

@@ -9,6 +9,7 @@ export function OfflineIndicator() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Necessário para evitar hydration mismatch
     setMounted(true);
   }, []);
 
@@ -63,6 +64,7 @@ export function OfflineBadge() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Necessário para evitar hydration mismatch
     setMounted(true);
   }, []);
 
