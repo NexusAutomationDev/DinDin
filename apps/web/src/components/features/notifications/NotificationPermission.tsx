@@ -112,9 +112,9 @@ export function NotificationPermission() {
 
   return (
     <div className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md animate-in slide-in-from-bottom-5 fade-in duration-500 md:bottom-6 md:left-auto md:right-6">
-      <div className="group relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 p-5 shadow-2xl backdrop-blur-sm transition-all hover:border-primary/30 hover:shadow-primary/10">
-        {/* Brilho animado no fundo */}
-        <div className="absolute -right-12 -top-12 h-24 w-24 rounded-full bg-primary/10 blur-2xl transition-all group-hover:scale-150" />
+      <div className="group relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 p-4 shadow-2xl backdrop-blur-sm transition-all hover:border-primary/30 hover:shadow-primary/10 md:p-5">
+        {/* Brilho animado no fundo - escondido no mobile para não bugar */}
+        <div className="pointer-events-none absolute -right-12 -top-12 hidden h-24 w-24 rounded-full bg-primary/10 blur-2xl transition-all group-hover:scale-150 md:block" />
 
         <div className="relative">
           <button
@@ -125,30 +125,30 @@ export function NotificationPermission() {
             <X className="h-4 w-4" />
           </button>
 
-          <div className="flex gap-4">
+          <div className="flex gap-3 md:gap-4">
             {/* Ícone animado */}
             <div className="relative flex-shrink-0">
               <div className="absolute inset-0 animate-ping rounded-full bg-primary/20" />
-              <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/80 shadow-lg shadow-primary/20">
-                <Bell className="h-6 w-6 text-primary-foreground" />
+              <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/80 shadow-lg shadow-primary/20 md:h-12 md:w-12">
+                <Bell className="h-5 w-5 text-primary-foreground md:h-6 md:w-6" />
               </div>
             </div>
 
-            <div className="flex-1 space-y-3">
+            <div className="flex-1 space-y-2 md:space-y-3">
               {/* Título com emoji */}
               <div>
-                <h3 className="flex items-center gap-2 text-base font-bold">
+                <h3 className="flex items-center gap-1.5 text-sm font-bold md:gap-2 md:text-base">
                   <span>Nunca esqueça de registrar!</span>
-                  <Sparkles className="h-4 w-4 text-primary" />
+                  <Sparkles className="h-3.5 w-3.5 text-primary md:h-4 md:w-4" />
                 </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground md:mt-1.5 md:text-sm">
                   Ative as notificações e receba lembretes diários para registrar seus gastos.
                   Assim você mantém suas finanças sempre em dia! 📊
                 </p>
               </div>
 
-              {/* Benefícios */}
-              <div className="flex flex-col gap-1.5 text-xs">
+              {/* Benefícios - escondidos no mobile para economizar espaço */}
+              <div className="hidden flex-col gap-1.5 text-xs md:flex">
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
                   <span>Lembretes personalizados no melhor horário</span>
