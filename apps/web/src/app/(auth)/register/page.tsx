@@ -74,8 +74,13 @@ export default function RegisterPage() {
     try {
       await registerUser(data.email, data.password, data.name);
       toast.success("Conta criada com sucesso!");
-      router.push("/dashboard");
+
+      // Força navegação usando window.location para garantir redirecionamento
+      setTimeout(() => {
+        window.location.href = "/dashboard";
+      }, 100);
     } catch (error) {
+      console.error("Register error:", error);
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
       } else {
@@ -89,9 +94,13 @@ export default function RegisterPage() {
     try {
       await loginWithGoogle();
       toast.success("Conta criada com sucesso!");
-      router.push("/dashboard");
+
+      // Força navegação usando window.location para garantir redirecionamento
+      setTimeout(() => {
+        window.location.href = "/dashboard";
+      }, 100);
     } catch (error) {
-      console.error("Google login error:", error);
+      console.error("Google register error:", error);
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
       } else {

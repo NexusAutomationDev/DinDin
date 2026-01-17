@@ -71,8 +71,13 @@ function LoginForm() {
     try {
       await login(data.email, data.password);
       toast.success("Login realizado com sucesso!");
-      router.push(redirect);
+
+      // Força navegação usando window.location para garantir redirecionamento
+      setTimeout(() => {
+        window.location.href = redirect;
+      }, 100);
     } catch (error) {
+      console.error("Login error:", error);
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
       } else {
