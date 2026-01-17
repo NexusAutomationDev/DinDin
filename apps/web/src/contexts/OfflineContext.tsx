@@ -8,6 +8,7 @@ import {
   syncPendingActions,
   setupOnlineSync,
 } from "@/lib/offline";
+import { logger } from "@/lib/logger";
 
 interface OfflineContextValue {
   isOnline: boolean;
@@ -44,7 +45,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
 
       await loadPending();
     } catch (error) {
-      console.error("Sync failed:", error);
+      logger.error("Sync failed:", error);
       toast.error("Erro ao sincronizar dados");
     } finally {
       setIsSyncing(false);

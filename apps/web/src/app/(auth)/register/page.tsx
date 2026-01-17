@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useAuth } from "@/providers";
 import { ApiError } from "@/services/api";
+import { logger } from "@/lib/logger";
 
 const registerSchema = z.object({
   name: z.string().min(1, "Nome obrigatório").min(2, "Nome muito curto"),
@@ -80,7 +81,7 @@ export default function RegisterPage() {
         window.location.href = "/dashboard";
       }, 100);
     } catch (error) {
-      console.error("Register error:", error);
+      logger.error("Register error:", error);
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
       } else {
@@ -100,7 +101,7 @@ export default function RegisterPage() {
         window.location.href = "/dashboard";
       }, 100);
     } catch (error) {
-      console.error("Google register error:", error);
+      logger.error("Google register error:", error);
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
       } else {

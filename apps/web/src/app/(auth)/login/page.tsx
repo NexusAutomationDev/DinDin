@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useAuth } from "@/providers";
 import { ApiError } from "@/services/api";
+import { logger } from "@/lib/logger";
 
 const loginSchema = z.object({
   email: z.string().min(1, "Email obrigatório").email("Email inválido"),
@@ -77,7 +78,7 @@ function LoginForm() {
         window.location.href = redirect;
       }, 100);
     } catch (error) {
-      console.error("Login error:", error);
+      logger.error("Login error:", error);
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
       } else {
@@ -93,7 +94,7 @@ function LoginForm() {
       toast.success("Login realizado com sucesso!");
       window.location.href = redirect;
     } catch (error) {
-      console.error("Google login error:", error);
+      logger.error("Google login error:", error);
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
       } else {

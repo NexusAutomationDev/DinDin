@@ -11,6 +11,7 @@ import {
 } from "@/lib/firebase-messaging";
 import { registerDevice } from "@/app/actions/notifications";
 import { toast } from "sonner";
+import { logger } from "@/lib/logger";
 
 export function NotificationPermission() {
   const [showPrompt, setShowPrompt] = useState(false);
@@ -76,7 +77,7 @@ export function NotificationPermission() {
         toast.error("Não foi possível ativar notificações");
       }
     } catch (error) {
-      console.error("Error enabling notifications:", error);
+      logger.error("Error enabling notifications:", error);
       toast.error("Erro ao ativar notificações");
     } finally {
       setIsLoading(false);
