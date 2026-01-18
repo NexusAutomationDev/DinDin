@@ -1,48 +1,72 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Card, Text, H3 } from '@dindin/mobile-ui';
+import { Card, Text } from '@dindin/mobile-ui';
 import { theme } from '@dindin/mobile-ui';
-import type { BadgeWithStatus } from '../../../lib/api/badges';
-import { formatDate } from '../../../lib/utils/format';
+import type { BadgeWithStatus } from '@dindin/shared';
 
 export interface BadgeCardProps {
   badge: BadgeWithStatus;
 }
 
 export function BadgeCard({ badge }: BadgeCardProps) {
-  const isLocked = !badge.unlocked;
+  const formattedDate = badge.unlockedAt
+    ? new Date(badge.unlockedAt).toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+    : null;
+
+  const cardStyle = badge.unlocked
+    ? [styles.container, styles.unlocked]
+    : [styles.container, styles.locked];
 
   return (
-    <Card
-      variant="outlined"
-      style={[styles.container, isLocked && styles.locked]}
-    >
-      <Text style={styles.emoji}>{badge.emoji}</Text>
+    <Card style={cardStyle}>
+      {/* Emoji with background circle */}
+      <View style={[styles.emojiCircle, !badge.unlocked && styles.emojiCircleLocked]}>
+        <Text style={[styles.emoji, !badge.unlocked && styles.emojiLocked]}>
+          {badge.emoji}
+        </Text>
+      </View>
 
-      <H3 weight="bold" style={styles.name}>
+      {/* Name */}
+      <Text
+        variant="body"
+        weight="semibold"
+        style={[styles.name, !badge.unlocked && styles.textLocked]}
+        numberOfLines={2}
+      >
         {badge.name}
-      </H3>
+      </Text>
 
-      <Text variant="caption" color="secondary" style={styles.description}>
+      {/* Description */}
+      <Text
+        variant="caption"
+        color="secondary"
+        style={styles.description}
+        numberOfLines={2}
+      >
         {badge.description}
       </Text>
 
-      {badge.unlocked ? (
-        <View style={styles.statusContainer}>
-          <Text variant="caption" style={styles.unlocked}>
-            ✓ Desbloqueada
+      {/* Status */}
+      <View style={styles.statusContainer}>
+        {badge.unlocked ? (
+          <Text variant="caption" style={styles.unlockedDate}>
+            {formattedDate}
           </Text>
-          {badge.unlockedAt && (
-            <Text variant="small" color="secondary">
-              {formatDate(badge.unlockedAt)}
-            </Text>
-          )}
-        </View>
-      ) : (
-        <View style={styles.statusContainer}>
-          <Text variant="caption" color="secondary">
-            🔒 Bloqueada
+        ) : (
+          <Text variant="caption" color="secondary" style={styles.lockedText}>
+            🔒 Bloqueado
           </Text>
+        )}
+      </View>
+
+      {/* Unlocked indicator */}
+      {badge.unlocked && (
+        <View style={styles.checkmarkBadge}>
+          <Text style={styles.checkmark}>✓</Text>
         </View>
       )}
     </Card>
@@ -53,30 +77,70 @@ const styles = StyleSheet.create({
   container: {
     padding: theme.spacing.md,
     alignItems: 'center',
-    minHeight: 160,
-    justifyContent: 'space-between',
+    position: 'relative',
+  },
+  unlocked: {
+    backgroundColor: theme.colors.light.card,
   },
   locked: {
-    opacity: 0.5,
+    backgroundColor: '#F9FAFB', // gray-50
+    opacity: 0.6,
+  },
+  emojiCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: '#FEF3C7', // primary-100
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: theme.spacing.sm,
+  },
+  emojiCircleLocked: {
+    backgroundColor: '#E5E7EB', // gray-200
   },
   emoji: {
-    fontSize: 48,
-    marginBottom: theme.spacing.sm,
+    fontSize: 32,
+  },
+  emojiLocked: {
+    opacity: 0.5,
   },
   name: {
     textAlign: 'center',
     marginBottom: theme.spacing.xs,
+    minHeight: 40,
+  },
+  textLocked: {
+    color: theme.colors.gray[600],
   },
   description: {
     textAlign: 'center',
     marginBottom: theme.spacing.sm,
+    minHeight: 32,
   },
   statusContainer: {
-    alignItems: 'center',
-    marginTop: 'auto',
+    marginTop: theme.spacing.xs,
   },
-  unlocked: {
-    color: theme.colors.success.main,
-    fontWeight: '600',
+  unlockedDate: {
+    color: theme.colors.success[500],
+    fontWeight: '500',
+  },
+  lockedText: {
+    fontSize: 11,
+  },
+  checkmarkBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: theme.colors.success[500],
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  checkmark: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: 'bold',
   },
 });
