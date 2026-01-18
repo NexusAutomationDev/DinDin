@@ -1,11 +1,14 @@
 import { apiClient } from '../utils/api-client';
-import type { Goal, ApiResponse } from '@dindin/shared';
+import type { Goal, ApiResponse, GoalType } from '@dindin/shared';
 
 export interface CreateGoalData {
   title: string;
+  emoji: string;
   targetAmount: number;
+  percentage: number;
+  deadline: string;
+  type: GoalType;
   currentAmount?: number;
-  deadline?: string;
   category?: string;
 }
 
