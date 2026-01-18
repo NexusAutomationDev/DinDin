@@ -1,22 +1,51 @@
-import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet, ScrollView, RefreshControl, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { H1, Text, Card } from '@dindin/mobile-ui';
+import { H1, Text } from '@dindin/mobile-ui';
 import { theme } from '@dindin/mobile-ui';
-import { useAuth } from '../../lib/hooks/useAuth';
 import { useTheme } from '../../lib/hooks/useTheme';
 import { StreakBadge } from '../../components/features/dashboard/StreakBadge';
+import { BalanceCard } from '../../components/features/dashboard/BalanceCard';
+import { QuickActions } from '../../components/features/dashboard/QuickActions';
+import { DailySummary } from '../../components/features/dashboard/DailySummary';
+import { RecentTransactions } from '../../components/features/dashboard/RecentTransactions';
 
 export default function DashboardScreen() {
-  const { user } = useAuth();
   const { colors } = useTheme();
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  async function onRefresh() {
+    setRefreshing(true);
+    // Incrementa o refreshKey para forçar reload de todos componentes
+    setRefreshKey((prev) => prev + 1);
+    // Simula um pequeno delay para feedback visual
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    setRefreshing(false);
+  }
+
+  function handleAddExpense() {
+    Alert.alert(
+      'Adicionar Gasto',
+      'Funcionalidade em desenvolvimento. Em breve você poderá adicionar gastos diretamente aqui!',
+      [{ text: 'OK' }]
+    );
+  }
+
+  function handleAddIncome() {
+    Alert.alert(
+      'Adicionar Entrada',
+      'Funcionalidade em desenvolvimento. Em breve você poderá adicionar entradas diretamente aqui!',
+      [{ text: 'OK' }]
+    );
+  }
 
   const styles = StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor: colors.background,
     },
-    content: {
+    scrollContent: {
       padding: theme.spacing.lg,
     },
     header: {
@@ -26,60 +55,49 @@ export default function DashboardScreen() {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
+      marginBottom: theme.spacing.xs,
     },
     greeting: {
       flex: 1,
       marginRight: theme.spacing.md,
     },
-    balanceCard: {
-      marginBottom: theme.spacing.lg,
-    },
-    balance: {
+    subtitle: {
       marginTop: theme.spacing.xs,
-      color: theme.colors.primary[500],
-    },
-    sectionTitle: {
-      marginBottom: theme.spacing.md,
-    },
-    infoCard: {
-      padding: theme.spacing.md,
     },
   });
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
+        {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerTop}>
             <View style={styles.greeting}>
-              <H1 weight="bold">Olá, {user?.name?.split(' ')[0] || 'Usuário'}! 👋</H1>
-              <Text variant="caption" color="secondary">
-                Bem-vindo ao DinDin
-              </Text>
+              <H1 weight="bold">E ai! 👋</H1>
             </View>
             <StreakBadge />
           </View>
+          <Text variant="body" color="secondary" style={styles.subtitle}>
+            Como ta a grana hoje?
+          </Text>
         </View>
 
-        <Card variant="elevated" style={styles.balanceCard}>
-          <Text variant="caption" color="secondary">
-            Saldo disponível
-          </Text>
-          <H1 weight="bold" style={styles.balance}>
-            R$ 0,00
-          </H1>
-        </Card>
+        {/* Balance Card */}
+        <BalanceCard refreshKey={refreshKey} />
 
-        <Text variant="h3" weight="semibold" style={styles.sectionTitle}>
-          Dashboard em construção 🚧
-        </Text>
+        {/* Quick Actions */}
+        <QuickActions onAddExpense={handleAddExpense} onAddIncome={handleAddIncome} />
 
-        <Card style={styles.infoCard}>
-          <Text variant="body">
-            Esta é a tela principal do DinDin Mobile.{'\n\n'}
-            Os componentes estão sendo implementados de acordo com o plano.
-          </Text>
-        </Card>
+        {/* Daily Summary */}
+        <DailySummary refreshKey={refreshKey} />
+
+        {/* Recent Transactions */}
+        <RecentTransactions refreshKey={refreshKey} />
       </ScrollView>
     </SafeAreaView>
   );
