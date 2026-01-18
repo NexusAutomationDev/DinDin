@@ -106,6 +106,8 @@ export function OnboardingTour() {
 
     cleanup();
     isActiveRef.current = false;
+    // Limpa o estado do localStorage
+    localStorage.removeItem("onboarding-tour-page");
 
     startTransition(async () => {
       await completeOnboarding();
@@ -177,6 +179,8 @@ export function OnboardingTour() {
 
     if (nextPageIndex < tourPages.length) {
       currentPageIndexRef.current = nextPageIndex;
+      // Salva o estado no localStorage antes de navegar
+      localStorage.setItem("onboarding-tour-page", String(nextPageIndex));
       router.push(tourPages[nextPageIndex]);
     } else {
       finishTour();
@@ -198,11 +202,16 @@ export function OnboardingTour() {
     if (!shouldStart || isActiveRef.current) return;
 
     isActiveRef.current = true;
-    currentPageIndexRef.current = 0;
 
-    // Navigate to dashboard if not there
-    if (pathname !== "/dashboard") {
-      router.push("/dashboard");
+    // Recupera o índice salvo no localStorage
+    const savedPage = localStorage.getItem("onboarding-tour-page");
+    currentPageIndexRef.current = savedPage ? parseInt(savedPage) : 0;
+
+    const targetPage = tourPages[currentPageIndexRef.current];
+
+    // Navigate to target page if not there
+    if (pathname !== targetPage) {
+      router.push(targetPage);
     } else {
       runCurrentPageSteps();
     }
