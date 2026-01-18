@@ -92,6 +92,23 @@ export function formatGroupDate(date: string | Date): string {
 }
 
 /**
+ * Format date friendly (matches web version)
+ * Data amigavel para displays simplificados
+ */
+export function formatDateFriendly(date: string): string {
+  const today = new Date().toISOString().split('T')[0];
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+  if (date === today) return 'Hoje';
+  if (date === yesterday) return 'Ontem';
+
+  return new Date(date + 'T12:00:00').toLocaleDateString('pt-BR', {
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+/**
  * Format percentage (0.15 -> 15%)
  */
 export function formatPercentage(value: number): string {
