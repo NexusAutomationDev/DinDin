@@ -46,6 +46,12 @@ appleProvider.addScope("name");
 
 export async function signInWithGoogle() {
   const firebaseAuth = getFirebaseAuth();
+
+  // Faz logout antes para evitar conflitos com sessão existente
+  if (firebaseAuth.currentUser) {
+    await firebaseSignOut(firebaseAuth);
+  }
+
   const result = await signInWithPopup(firebaseAuth, googleProvider);
   const idToken = await result.user.getIdToken();
   return {
@@ -60,6 +66,12 @@ export async function signInWithGoogle() {
 
 export async function signInWithApple() {
   const firebaseAuth = getFirebaseAuth();
+
+  // Faz logout antes para evitar conflitos com sessão existente
+  if (firebaseAuth.currentUser) {
+    await firebaseSignOut(firebaseAuth);
+  }
+
   const result = await signInWithPopup(firebaseAuth, appleProvider);
   const idToken = await result.user.getIdToken();
   return {

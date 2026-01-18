@@ -196,6 +196,28 @@ export class AuthController {
     return this.authService.listAccounts(user.id);
   }
 
+  @Post("accounts/link")
+  async linkAccount(
+    @CurrentUser() user: User,
+    @Body() dto: FirebaseLoginDto,
+    @Req() req: Request,
+    @Headers("user-agent") userAgent?: string
+  ) {
+    const ip = req.ip || req.socket.remoteAddress || undefined;
+
+    const result = await this.authService.linkAccount(user.id, dto);
+
+    this.auditService.log({
+      userId: user.id,
+      action: "account_link",
+      ip,
+      userAgent,
+      metadata: { provider: dto.idToken ? "firebase" : "unknown" },
+    });
+
+    return result;
+  }
+
   @Post("accounts/:provider/unlink")
   async unlinkAccount(
     @CurrentUser() user: User,

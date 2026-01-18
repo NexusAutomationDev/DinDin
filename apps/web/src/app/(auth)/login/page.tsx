@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Lock } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useAuth } from "@/providers";
 import { ApiError } from "@/services/api";
+import { logger } from "@/lib/logger";
 
 const loginSchema = z.object({
   email: z.string().min(1, "Email obrigatório").email("Email inválido"),
@@ -55,7 +56,6 @@ function AppleIcon() {
 function LoginForm() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const { login, loginWithGoogle } = useAuth();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") || "/dashboard";
 
@@ -71,8 +71,13 @@ function LoginForm() {
     try {
       await login(data.email, data.password);
       toast.success("Login realizado com sucesso!");
-      router.push(redirect);
+
+      // Força navegação usando window.location para garantir redirecionamento
+      setTimeout(() => {
+        window.location.href = redirect;
+      }, 100);
     } catch (error) {
+      logger.error("Login error:", error);
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
       } else {
@@ -88,7 +93,7 @@ function LoginForm() {
       toast.success("Login realizado com sucesso!");
       window.location.href = redirect;
     } catch (error) {
-      console.error("Google login error:", error);
+      logger.error("Google login error:", error);
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
       } else {

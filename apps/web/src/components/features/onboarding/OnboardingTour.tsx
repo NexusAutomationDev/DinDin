@@ -13,7 +13,7 @@ const tourSteps: Record<string, DriveStep[]> = {
     {
       element: "#tour-balance",
       popover: {
-        title: "Seu saldo",
+        title: "💰 Seu saldo",
         description: "Aqui você vê sua grana atual: entradas menos saídas. Simples assim!",
         side: "bottom",
         align: "center",
@@ -22,7 +22,7 @@ const tourSteps: Record<string, DriveStep[]> = {
     {
       element: "#tour-quick-actions",
       popover: {
-        title: "Adicione transações",
+        title: "➕ Adicione transações",
         description: "Clique em 'Gastei' ou 'Entrou' para registrar suas movimentações rapidinho!",
         side: "top",
         align: "center",
@@ -33,8 +33,19 @@ const tourSteps: Record<string, DriveStep[]> = {
     {
       element: "#tour-transactions-list",
       popover: {
-        title: "Suas transações",
+        title: "📊 Suas transações",
         description: "Aqui ficam todas as suas movimentações. Você pode filtrar por tipo e período!",
+        side: "top",
+        align: "center",
+      },
+    },
+  ],
+  "/summary": [
+    {
+      element: "#tour-summary-chart",
+      popover: {
+        title: "📈 Resumo mensal",
+        description: "Veja gráficos e análises dos seus gastos por categoria. Perfeito pra entender pra onde vai sua grana!",
         side: "top",
         align: "center",
       },
@@ -42,19 +53,30 @@ const tourSteps: Record<string, DriveStep[]> = {
   ],
   "/goals": [
     {
-      element: "#tour-goals-list",
+      element: "#tour-goals-header",
       popover: {
-        title: "Suas metas",
+        title: "🎯 Suas metas",
         description: "Crie metas e defina quanto % do saldo vai pra cada uma. O progresso é automático!",
-        side: "top",
-        align: "center",
+        side: "bottom",
+        align: "start",
+      },
+    },
+  ],
+  "/settings": [
+    {
+      element: "#tour-settings-header",
+      popover: {
+        title: "⚙️ Configurações",
+        description: "Aqui você gerencia seu perfil, notificações, contas vinculadas e muito mais!",
+        side: "bottom",
+        align: "start",
       },
     },
   ],
 };
 
 // Ordem das paginas no tour
-const tourPages = ["/dashboard", "/transactions", "/goals"];
+const tourPages = ["/dashboard", "/transactions", "/summary", "/goals", "/settings"];
 
 export function OnboardingTour() {
   const { user, refreshUser } = useAuth();
@@ -84,6 +106,8 @@ export function OnboardingTour() {
 
     cleanup();
     isActiveRef.current = false;
+    // Limpa o estado do localStorage
+    localStorage.removeItem("onboarding-tour-page");
 
     startTransition(async () => {
       await completeOnboarding();
@@ -104,7 +128,7 @@ export function OnboardingTour() {
     // Destroy previous driver if exists
     cleanup();
 
-    // Small delay to ensure elements are rendered
+    // Delay maior para garantir que elementos sejam renderizados
     setTimeout(() => {
       const validSteps = steps.filter((step) => {
         if (!step.element) return true;
@@ -122,24 +146,29 @@ export function OnboardingTour() {
       const driverInstance = driver({
         showProgress: true,
         animate: true,
-        overlayColor: "rgba(0, 0, 0, 0.7)",
-        stagePadding: 8,
-        stageRadius: 8,
+        overlayColor: "rgba(0, 0, 0, 0.75)",
+        stagePadding: 12,
+        stageRadius: 12,
         popoverClass: "dindin-tour-popover",
         progressText: "{{current}} de {{total}}",
         nextBtnText: "Próximo",
         prevBtnText: "Voltar",
         doneBtnText: isLastPage ? "Finalizar" : "Próxima tela",
         allowClose: true,
+        smoothScroll: true,
         steps: validSteps,
-        onDestroyStarted: () => {
-          if (!isFinishingRef.current) {
-            driverInstance.destroy();
-            goToNextPage();
+        onDestroyed: () => {
+          // Chamado quando o tour termina naturalmente (botao "Próxima tela" ou "Finalizar")
+          if (!isFinishingRef.current && isActiveRef.current) {
+            if (isLastPage) {
+              finishTour();
+            } else {
+              goToNextPage();
+            }
           }
         },
         onCloseClick: () => {
-          driverInstance.destroy();
+          // Chamado quando clica no X
           finishTour();
         },
       });
@@ -155,6 +184,8 @@ export function OnboardingTour() {
 
     if (nextPageIndex < tourPages.length) {
       currentPageIndexRef.current = nextPageIndex;
+      // Salva o estado no localStorage antes de navegar
+      localStorage.setItem("onboarding-tour-page", String(nextPageIndex));
       router.push(tourPages[nextPageIndex]);
     } else {
       finishTour();
@@ -176,11 +207,16 @@ export function OnboardingTour() {
     if (!shouldStart || isActiveRef.current) return;
 
     isActiveRef.current = true;
-    currentPageIndexRef.current = 0;
 
-    // Navigate to dashboard if not there
-    if (pathname !== "/dashboard") {
-      router.push("/dashboard");
+    // Recupera o índice salvo no localStorage
+    const savedPage = localStorage.getItem("onboarding-tour-page");
+    currentPageIndexRef.current = savedPage ? parseInt(savedPage) : 0;
+
+    const targetPage = tourPages[currentPageIndexRef.current];
+
+    // Navigate to target page if not there
+    if (pathname !== targetPage) {
+      router.push(targetPage);
     } else {
       runCurrentPageSteps();
     }
@@ -248,7 +284,19 @@ export function OnboardingTour() {
         padding: 4px !important;
       }
       .driver-overlay {
-        background: rgba(0, 0, 0, 0.7) !important;
+        background: rgba(0, 0, 0, 0.75) !important;
+      }
+      .driver-active-element {
+        box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.8), 0 0 20px rgba(59, 130, 246, 0.4) !important;
+        outline: none !important;
+        position: relative !important;
+        z-index: 10000 !important;
+      }
+      .driver-highlighted-element {
+        box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.8), 0 0 20px rgba(59, 130, 246, 0.4) !important;
+        outline: none !important;
+        position: relative !important;
+        z-index: 10000 !important;
       }
     `;
     document.head.appendChild(style);

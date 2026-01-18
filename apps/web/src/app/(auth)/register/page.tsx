@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Lock } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -13,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useAuth } from "@/providers";
 import { ApiError } from "@/services/api";
+import { logger } from "@/lib/logger";
 
 const registerSchema = z.object({
   name: z.string().min(1, "Nome obrigatório").min(2, "Nome muito curto"),
@@ -60,7 +60,6 @@ function AppleIcon() {
 export default function RegisterPage() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const { register: registerUser, loginWithGoogle } = useAuth();
-  const router = useRouter();
 
   const {
     register,
@@ -74,8 +73,13 @@ export default function RegisterPage() {
     try {
       await registerUser(data.email, data.password, data.name);
       toast.success("Conta criada com sucesso!");
-      router.push("/dashboard");
+
+      // Força navegação usando window.location para garantir redirecionamento
+      setTimeout(() => {
+        window.location.href = "/dashboard";
+      }, 100);
     } catch (error) {
+      logger.error("Register error:", error);
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
       } else {
@@ -89,9 +93,13 @@ export default function RegisterPage() {
     try {
       await loginWithGoogle();
       toast.success("Conta criada com sucesso!");
-      router.push("/dashboard");
+
+      // Força navegação usando window.location para garantir redirecionamento
+      setTimeout(() => {
+        window.location.href = "/dashboard";
+      }, 100);
     } catch (error) {
-      console.error("Google login error:", error);
+      logger.error("Google register error:", error);
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
       } else {

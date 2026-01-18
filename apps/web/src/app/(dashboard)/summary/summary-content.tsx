@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   DonutChart,
   MonthlySummaryCard,
@@ -15,49 +14,32 @@ import {
   SpendingTrendChart,
   SpendingForecastCard,
 } from "@/components/features/summary";
-import { getMonthlySummary, getExpensiveDayAnalysis } from "@/app/actions/summary";
-import type { MonthlySummary, ExpensiveDayAnalysis } from "@dindin/shared";
+import type {
+  MonthlySummary,
+  ExpensiveDayAnalysis,
+  SpendingForecast,
+  MonthlyComparison,
+  SpendingTrend,
+} from "@dindin/shared";
 
 interface SummaryContentProps {
-  initialData?: MonthlySummary | null;
-  initialExpensiveDay?: ExpensiveDayAnalysis | null;
-  initialMonth: string;
+  summary: MonthlySummary | null;
+  expensiveDay: ExpensiveDayAnalysis | null;
+  forecast: SpendingForecast | null;
+  comparison: MonthlyComparison | null;
+  trend: SpendingTrend | null;
+  currentMonth: string;
 }
 
-export function SummaryContent({ initialData, initialExpensiveDay, initialMonth }: SummaryContentProps) {
-  const [currentMonth, setCurrentMonth] = useState(initialMonth);
-  const [summary, setSummary] = useState<MonthlySummary | null>(initialData ?? null);
-  const [expensiveDay, setExpensiveDay] = useState<ExpensiveDayAnalysis | null>(initialExpensiveDay ?? null);
-  const [isLoading, setIsLoading] = useState(!initialData);
-  const [isLoadingExpensiveDay, setIsLoadingExpensiveDay] = useState(!initialExpensiveDay);
-  const isFirstRender = useRef(true);
-
-  useEffect(() => {
-    // Pula o fetch inicial se já tem dados do servidor e mês não mudou
-    if (isFirstRender.current && initialData && currentMonth === initialMonth) {
-      isFirstRender.current = false;
-      return;
-    }
-    isFirstRender.current = false;
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: fetch data on mount and when month changes
-    setIsLoading(true);
-    setIsLoadingExpensiveDay(true);
-
-    getMonthlySummary(currentMonth).then((result) => {
-      if (result.success && result.data) {
-        setSummary(result.data);
-      }
-      setIsLoading(false);
-    });
-
-    getExpensiveDayAnalysis(currentMonth).then((result) => {
-      if (result.success && result.data) {
-        setExpensiveDay(result.data);
-      }
-      setIsLoadingExpensiveDay(false);
-    });
-  }, [currentMonth, initialData, initialMonth]);
+export function SummaryContent({
+  summary,
+  expensiveDay,
+  forecast,
+  comparison,
+  trend,
+  currentMonth,
+}: SummaryContentProps) {
+  const router = useRouter();
 
   const formatMonthDisplay = (month: string) => {
     const [year, m] = month.split("-");
@@ -73,52 +55,9 @@ export function SummaryContent({ initialData, initialExpensiveDay, initialMonth 
     } else {
       date.setMonth(date.getMonth() + 1);
     }
-    setCurrentMonth(
-      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`
-    );
+    const newMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    router.push(`/summary?month=${newMonth}`);
   };
-
-  if (isLoading) {
-    return (
-      <div className="space-y-6">
-        {/* Header com navegação */}
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Resumo</h1>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" disabled>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="min-w-32 text-center font-medium capitalize">
-              {formatMonthDisplay(currentMonth)}
-            </span>
-            <Button variant="outline" size="icon" disabled>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-
-        {/* Loading skeleton */}
-        <Card>
-          <CardContent className="p-6">
-            <div className="grid grid-cols-3 gap-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i}>
-                  <Skeleton className="h-4 w-16 mb-2" />
-                  <Skeleton className="h-8 w-24" />
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <Skeleton className="h-48 w-full" />
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
@@ -157,7 +96,7 @@ export function SummaryContent({ initialData, initialExpensiveDay, initialMonth 
       <InsightCard insight={summary?.insight ?? ""} />
 
       {/* Grafico */}
-      <Card>
+      <Card id="tour-summary-chart">
         <CardHeader>
           <CardTitle className="text-lg">Gastos por categoria</CardTitle>
         </CardHeader>
@@ -170,16 +109,16 @@ export function SummaryContent({ initialData, initialExpensiveDay, initialMonth 
       <CategoryBreakdown categories={summary?.byCategory ?? []} />
 
       {/* Dia mais caro */}
-      <ExpensiveDayCard data={expensiveDay} isLoading={isLoadingExpensiveDay} />
+      <ExpensiveDayCard data={expensiveDay} isLoading={false} />
 
       {/* Previsão do mês */}
-      <SpendingForecastCard />
+      <SpendingForecastCard initialData={forecast} />
 
       {/* Comparação mensal */}
-      <MonthlyComparisonChart />
+      <MonthlyComparisonChart initialData={comparison} />
 
       {/* Evolução dos gastos */}
-      <SpendingTrendChart />
+      <SpendingTrendChart initialData={trend} />
     </div>
   );
 }

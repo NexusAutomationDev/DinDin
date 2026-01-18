@@ -295,6 +295,58 @@ export class AuthService {
     };
   }
 
+  async linkAccount(userId: string, dto: FirebaseLoginDto) {
+    // Verifica token do Firebase
+    const decodedToken = await this.firebaseService.verifyIdToken(dto.idToken);
+
+    const provider = decodedToken.firebase.sign_in_provider;
+    const providerAccountId = decodedToken.uid;
+    const avatarUrl = decodedToken.picture;
+
+    // Verifica se a conta OAuth já está vinculada a outro usuário
+    const existingAccount = await this.prisma.account.findUnique({
+      where: {
+        provider_providerAccountId: {
+          provider,
+          providerAccountId,
+        },
+      },
+    });
+
+    if (existingAccount) {
+      if (existingAccount.userId === userId) {
+        throw new ConflictException("Essa conta ja esta vinculada ao seu usuario");
+      } else {
+        throw new ConflictException(
+          "Essa conta ja esta vinculada a outro usuario"
+        );
+      }
+    }
+
+    // Cria a vinculação
+    await this.prisma.account.create({
+      data: {
+        userId,
+        provider,
+        providerAccountId,
+      },
+    });
+
+    // Atualiza avatar se não tiver
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (avatarUrl && !user?.avatarUrl) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { avatarUrl },
+      });
+    }
+
+    return { success: true };
+  }
+
   async unlinkAccount(userId: string, provider: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },

@@ -123,3 +123,23 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Animação de sino para notificações */
+@keyframes bell-ring {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  10%, 30% {
+    transform: rotate(-10deg);
+  }
+  20%, 40% {
+    transform: rotate(10deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+}
+
+.bell-ring {
+  animation: bell-ring 1s ease-in-out infinite;
+}

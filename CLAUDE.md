@@ -63,6 +63,7 @@ Variaveis:
 | `JWT_EXPIRES_IN` | Tempo de expiracao do token |
 | `API_PORT` | Porta da API (default: 3001) |
 | `API_HOST` | Host da API (default: 0.0.0.0) |
+| `TZ` | Fuso horario (default: America/Sao_Paulo) |
 | `NEXT_PUBLIC_API_URL` | URL da API para o frontend |
 
 ## Comandos

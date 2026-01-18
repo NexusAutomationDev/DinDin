@@ -6,6 +6,7 @@
     "JWT_EXPIRES_IN",
     "API_PORT",
     "API_HOST",
+    "TZ",
     "NEXT_PUBLIC_API_URL"
   ],
   "tasks": {

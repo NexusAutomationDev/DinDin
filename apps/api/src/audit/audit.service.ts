@@ -12,6 +12,7 @@ export type AuditAction =
   | "create_goal"
   | "delete_goal"
   | "delete_account"
+  | "account_link"
   | "account_unlink";
 
 interface LogParams {
