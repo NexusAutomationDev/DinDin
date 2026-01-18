@@ -128,7 +128,7 @@ export function OnboardingTour() {
     // Destroy previous driver if exists
     cleanup();
 
-    // Small delay to ensure elements are rendered
+    // Delay maior para garantir que elementos sejam renderizados
     setTimeout(() => {
       const validSteps = steps.filter((step) => {
         if (!step.element) return true;
@@ -146,7 +146,7 @@ export function OnboardingTour() {
       const driverInstance = driver({
         showProgress: true,
         animate: true,
-        overlayColor: "rgba(0, 0, 0, 0.85)",
+        overlayColor: "rgba(0, 0, 0, 0.92)",
         stagePadding: 8,
         stageRadius: 8,
         popoverClass: "dindin-tour-popover",
@@ -280,7 +280,7 @@ export function OnboardingTour() {
         padding: 4px !important;
       }
       .driver-overlay {
-        background: rgba(0, 0, 0, 0.85) !important;
+        background: rgba(0, 0, 0, 0.92) !important;
       }
     `;
     document.head.appendChild(style);
