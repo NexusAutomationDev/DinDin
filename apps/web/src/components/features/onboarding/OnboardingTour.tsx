@@ -42,34 +42,34 @@ const tourSteps: Record<string, DriveStep[]> = {
   ],
   "/summary": [
     {
-      element: "main",
+      element: "#tour-summary-chart",
       popover: {
         title: "📈 Resumo mensal",
         description: "Veja gráficos e análises dos seus gastos por categoria. Perfeito pra entender pra onde vai sua grana!",
-        side: "bottom",
+        side: "top",
         align: "center",
       },
     },
   ],
   "/goals": [
     {
-      element: "#tour-goals-list",
+      element: "#tour-goals-header",
       popover: {
         title: "🎯 Suas metas",
         description: "Crie metas e defina quanto % do saldo vai pra cada uma. O progresso é automático!",
-        side: "top",
-        align: "center",
+        side: "bottom",
+        align: "start",
       },
     },
   ],
   "/settings": [
     {
-      element: "main",
+      element: "#tour-settings-header",
       popover: {
         title: "⚙️ Configurações",
         description: "Aqui você gerencia seu perfil, notificações, contas vinculadas e muito mais!",
         side: "bottom",
-        align: "center",
+        align: "start",
       },
     },
   ],
@@ -155,6 +155,7 @@ export function OnboardingTour() {
         prevBtnText: "Voltar",
         doneBtnText: isLastPage ? "Finalizar" : "Próxima tela",
         allowClose: true,
+        smoothScroll: true,
         steps: validSteps,
         onDestroyStarted: () => {
           if (!isFinishingRef.current) {

@@ -96,7 +96,7 @@ export function SummaryContent({
       <InsightCard insight={summary?.insight ?? ""} />
 
       {/* Grafico */}
-      <Card>
+      <Card id="tour-summary-chart">
         <CardHeader>
           <CardTitle className="text-lg">Gastos por categoria</CardTitle>
         </CardHeader>

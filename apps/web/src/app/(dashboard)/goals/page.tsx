@@ -69,7 +69,7 @@ export default function GoalsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div id="tour-goals-header" className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Metas</h1>
           <p className="text-muted-foreground">
