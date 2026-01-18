@@ -146,9 +146,9 @@ export function OnboardingTour() {
       const driverInstance = driver({
         showProgress: true,
         animate: true,
-        overlayColor: "rgba(0, 0, 0, 0.92)",
-        stagePadding: 8,
-        stageRadius: 8,
+        overlayColor: "rgba(0, 0, 0, 0.75)",
+        stagePadding: 12,
+        stageRadius: 12,
         popoverClass: "dindin-tour-popover",
         progressText: "{{current}} de {{total}}",
         nextBtnText: "Próximo",
@@ -157,14 +157,18 @@ export function OnboardingTour() {
         allowClose: true,
         smoothScroll: true,
         steps: validSteps,
-        onDestroyStarted: () => {
-          if (!isFinishingRef.current) {
-            driverInstance.destroy();
-            goToNextPage();
+        onDestroyed: () => {
+          // Chamado quando o tour termina naturalmente (botao "Próxima tela" ou "Finalizar")
+          if (!isFinishingRef.current && isActiveRef.current) {
+            if (isLastPage) {
+              finishTour();
+            } else {
+              goToNextPage();
+            }
           }
         },
         onCloseClick: () => {
-          driverInstance.destroy();
+          // Chamado quando clica no X
           finishTour();
         },
       });
@@ -280,13 +284,19 @@ export function OnboardingTour() {
         padding: 4px !important;
       }
       .driver-overlay {
-        background: rgba(0, 0, 0, 0.92) !important;
+        background: rgba(0, 0, 0, 0.75) !important;
       }
       .driver-active-element {
-        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.5) !important;
+        box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.8), 0 0 20px rgba(59, 130, 246, 0.4) !important;
+        outline: none !important;
+        position: relative !important;
+        z-index: 10000 !important;
       }
       .driver-highlighted-element {
-        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.5) !important;
+        box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.8), 0 0 20px rgba(59, 130, 246, 0.4) !important;
+        outline: none !important;
+        position: relative !important;
+        z-index: 10000 !important;
       }
     `;
     document.head.appendChild(style);
