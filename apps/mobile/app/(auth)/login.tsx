@@ -39,7 +39,7 @@ export default function LoginScreen() {
     } catch (error) {
       if (error instanceof z.ZodError) {
         const formErrors: { email?: string; password?: string } = {};
-        error.errors.forEach((err) => {
+        error.issues.forEach((err: z.ZodIssue) => {
           if (err.path[0] === 'email') {
             formErrors.email = err.message;
           } else if (err.path[0] === 'password') {

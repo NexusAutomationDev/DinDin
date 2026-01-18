@@ -19,7 +19,7 @@ export interface UpdateGoalData extends Partial<CreateGoalData> {}
  */
 export async function getGoals(): Promise<Goal[]> {
   const response = await apiClient.get<ApiResponse<Goal[]>>('/goals');
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -27,7 +27,7 @@ export async function getGoals(): Promise<Goal[]> {
  */
 export async function getGoalById(id: string): Promise<Goal> {
   const response = await apiClient.get<ApiResponse<Goal>>(`/goals/${id}`);
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -35,7 +35,7 @@ export async function getGoalById(id: string): Promise<Goal> {
  */
 export async function createGoal(data: CreateGoalData): Promise<Goal> {
   const response = await apiClient.post<ApiResponse<Goal>>('/goals', data);
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -43,7 +43,7 @@ export async function createGoal(data: CreateGoalData): Promise<Goal> {
  */
 export async function updateGoal(id: string, data: UpdateGoalData): Promise<Goal> {
   const response = await apiClient.patch<ApiResponse<Goal>>(`/goals/${id}`, data);
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -58,7 +58,7 @@ export async function deleteGoal(id: string): Promise<void> {
  */
 export async function completeGoal(id: string): Promise<Goal> {
   const response = await apiClient.patch<ApiResponse<Goal>>(`/goals/${id}/complete`);
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -66,5 +66,5 @@ export async function completeGoal(id: string): Promise<Goal> {
  */
 export async function addToGoal(id: string, amount: number): Promise<Goal> {
   const response = await apiClient.patch<ApiResponse<Goal>>(`/goals/${id}/add`, { amount });
-  return response.data.data;
+  return response.data.data!;
 }

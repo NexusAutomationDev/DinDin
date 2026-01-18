@@ -58,7 +58,7 @@ export default function RegisterScreen() {
           password?: string;
           confirmPassword?: string;
         } = {};
-        error.errors.forEach((err) => {
+        error.issues.forEach((err: z.ZodIssue) => {
           const field = err.path[0] as keyof typeof formErrors;
           if (field) {
             formErrors[field] = err.message;

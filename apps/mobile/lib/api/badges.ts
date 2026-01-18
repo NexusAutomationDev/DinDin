@@ -20,7 +20,7 @@ export interface BadgeWithStatus extends Badge {
  */
 export async function getMyBadges(): Promise<BadgeWithStatus[]> {
   const response = await apiClient.get<ApiResponse<BadgeWithStatus[]>>('/badges/my');
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**

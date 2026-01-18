@@ -4,7 +4,6 @@ import { Card, Text, H1 } from '@dindin/mobile-ui';
 import { theme } from '@dindin/mobile-ui';
 import { getBalance } from '../../../lib/api/summary';
 import { formatMoney } from '../../../lib/utils/format';
-import type { BalanceInfo } from '@dindin/shared';
 
 interface BalanceCardProps {
   refreshKey?: number;
@@ -21,8 +20,8 @@ export function BalanceCard({ refreshKey = 0 }: BalanceCardProps) {
   async function loadBalance() {
     try {
       setIsLoading(true);
-      const data: BalanceInfo = await getBalance();
-      setBalance(data.balance);
+      const data = await getBalance();
+      setBalance(data);
     } finally {
       setIsLoading(false);
     }

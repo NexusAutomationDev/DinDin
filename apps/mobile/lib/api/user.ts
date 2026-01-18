@@ -12,7 +12,7 @@ export interface UpdateProfileData {
  */
 export async function getUserProfile(): Promise<User> {
   const response = await apiClient.get<ApiResponse<User>>('/users/profile');
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -20,7 +20,7 @@ export async function getUserProfile(): Promise<User> {
  */
 export async function updateUserProfile(data: UpdateProfileData): Promise<User> {
   const response = await apiClient.patch<ApiResponse<User>>('/users/profile', data);
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**

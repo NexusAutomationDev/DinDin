@@ -1,33 +1,5 @@
 import { apiClient } from '../utils/api-client';
-import type { ApiResponse } from '@dindin/shared';
-
-export interface MonthlySummary {
-  month: string;
-  totalIncome: number;
-  totalExpense: number;
-  balance: number;
-  categoryBreakdown: CategoryBreakdown[];
-  comparisonWithLastMonth: {
-    income: number;
-    expense: number;
-    balance: number;
-  };
-}
-
-export interface CategoryBreakdown {
-  category: string;
-  amount: number;
-  percentage: number;
-  emoji: string;
-}
-
-export interface DailySummary {
-  date: string;
-  totalIncome: number;
-  totalExpense: number;
-  balance: number;
-  transactionCount: number;
-}
+import type { ApiResponse, MonthlySummary, DailySummary } from '@dindin/shared';
 
 /**
  * Get monthly summary
@@ -36,7 +8,7 @@ export async function getMonthlySummary(year: number, month: number): Promise<Mo
   const response = await apiClient.get<ApiResponse<MonthlySummary>>('/summary/monthly', {
     params: { year, month },
   });
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -54,7 +26,7 @@ export async function getDailySummary(date: string): Promise<DailySummary> {
   const response = await apiClient.get<ApiResponse<DailySummary>>('/summary/daily', {
     params: { date },
   });
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -63,4 +35,12 @@ export async function getDailySummary(date: string): Promise<DailySummary> {
 export async function getTodaySummary(): Promise<DailySummary> {
   const today = new Date().toISOString().split('T')[0];
   return getDailySummary(today);
+}
+
+/**
+ * Get current balance
+ */
+export async function getBalance(): Promise<number> {
+  const summary = await getCurrentMonthSummary();
+  return summary.balance;
 }

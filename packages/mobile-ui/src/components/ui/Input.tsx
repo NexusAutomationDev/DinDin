@@ -16,6 +16,7 @@ export interface InputProps extends TextInputProps {
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   fullWidth?: boolean;
+  disabled?: boolean;
 }
 
 export function Input({
@@ -25,6 +26,7 @@ export function Input({
   leftIcon,
   rightIcon,
   fullWidth = true,
+  disabled = false,
   style,
   ...props
 }: InputProps) {
@@ -41,7 +43,7 @@ export function Input({
         </Text>
       )}
 
-      <View style={[styles.inputContainer, error && styles.inputError]}>
+      <View style={[styles.inputContainer, error && styles.inputError, disabled && styles.inputDisabled]}>
         {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
 
         <TextInput
@@ -52,6 +54,7 @@ export function Input({
             style,
           ]}
           placeholderTextColor={theme.colors.gray[400]}
+          editable={!disabled}
           {...props}
         />
 
@@ -99,6 +102,11 @@ const styles = StyleSheet.create({
 
   inputError: {
     borderColor: theme.colors.danger.main,
+  },
+
+  inputDisabled: {
+    opacity: 0.5,
+    backgroundColor: theme.colors.gray[100],
   },
 
   input: {

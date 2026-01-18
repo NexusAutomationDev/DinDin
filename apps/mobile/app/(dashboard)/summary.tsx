@@ -27,7 +27,8 @@ export default function SummaryScreen() {
   async function loadSummary() {
     try {
       setIsLoading(true);
-      const data: MonthlySummary = await getMonthlySummary(currentMonth);
+      const [year, month] = currentMonth.split('-').map(Number);
+      const data = await getMonthlySummary(year, month);
       setSummary(data);
     } finally {
       setIsLoading(false);

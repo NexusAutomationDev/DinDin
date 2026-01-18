@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.xs,
   },
   unlockedDate: {
-    color: theme.colors.success[500],
+    color: theme.colors.success.main,
     fontWeight: '500',
   },
   lockedText: {
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: theme.colors.success[500],
+    backgroundColor: theme.colors.success.main,
     justifyContent: 'center',
     alignItems: 'center',
   },

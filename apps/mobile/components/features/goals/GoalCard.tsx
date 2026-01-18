@@ -13,7 +13,7 @@ interface GoalCardProps {
 export function GoalCard({ goal, onPress }: GoalCardProps) {
   const progress = (goal.currentAmount / goal.targetAmount) * 100;
   const remaining = goal.targetAmount - goal.currentAmount;
-  const isCompleted = goal.status === 'completed';
+  const isCompleted = goal.isCompleted;
 
   function formatDeadline(deadline: string): string {
     const date = new Date(deadline);
@@ -62,7 +62,7 @@ export function GoalCard({ goal, onPress }: GoalCardProps) {
                 {
                   width: `${Math.min(progress, 100)}%`,
                   backgroundColor: isCompleted
-                    ? theme.colors.success[500]
+                    ? theme.colors.success.main
                     : theme.colors.primary[500],
                 },
               ]}
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: theme.colors.success[500],
+    backgroundColor: theme.colors.success.main,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -172,6 +172,6 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   completedText: {
-    color: theme.colors.success[600],
+    color: theme.colors.success.dark,
   },
 });

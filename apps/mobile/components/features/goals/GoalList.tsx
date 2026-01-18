@@ -38,8 +38,8 @@ export function GoalList({ goals, onGoalClick, isLoading }: GoalListProps) {
   }
 
   // Separate active and completed goals
-  const activeGoals = goals.filter((goal) => goal.status === 'active');
-  const completedGoals = goals.filter((goal) => goal.status === 'completed');
+  const activeGoals = goals.filter((goal) => !goal.isCompleted);
+  const completedGoals = goals.filter((goal) => goal.isCompleted);
 
   return (
     <View style={styles.container}>

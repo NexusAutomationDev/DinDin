@@ -30,7 +30,7 @@ export function RecurringTransactionCard({
   };
 
   const handleMenuPress = () => {
-    const options = [
+    const options: Array<{ text: string; onPress?: () => void; style?: 'default' | 'cancel' | 'destructive' }> = [
       { text: 'Editar', onPress: onEdit },
       isPaused
         ? { text: 'Retomar', onPress: onResume }
@@ -42,7 +42,7 @@ export function RecurringTransactionCard({
     Alert.alert(
       'Ações',
       'O que você deseja fazer?',
-      options as Array<{ text: string; onPress?: () => void; style?: string }>
+      options
     );
   };
 

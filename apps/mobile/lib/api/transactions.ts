@@ -25,7 +25,7 @@ export interface GetTransactionsParams {
  */
 export async function getTransactions(params?: GetTransactionsParams): Promise<Transaction[]> {
   const response = await apiClient.get<ApiResponse<Transaction[]>>('/transactions', { params });
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -33,7 +33,7 @@ export async function getTransactions(params?: GetTransactionsParams): Promise<T
  */
 export async function getTransactionById(id: string): Promise<Transaction> {
   const response = await apiClient.get<ApiResponse<Transaction>>(`/transactions/${id}`);
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -41,7 +41,7 @@ export async function getTransactionById(id: string): Promise<Transaction> {
  */
 export async function createTransaction(data: CreateTransactionData): Promise<Transaction> {
   const response = await apiClient.post<ApiResponse<Transaction>>('/transactions', data);
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -49,7 +49,7 @@ export async function createTransaction(data: CreateTransactionData): Promise<Tr
  */
 export async function updateTransaction(id: string, data: UpdateTransactionData): Promise<Transaction> {
   const response = await apiClient.patch<ApiResponse<Transaction>>(`/transactions/${id}`, data);
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**

@@ -19,7 +19,7 @@ export async function getRecurringTransactions(): Promise<RecurringTransaction[]
   const response = await apiClient.get<ApiResponse<RecurringTransaction[]>>(
     '/recurring-transactions'
   );
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -31,7 +31,7 @@ export async function getRecurringTransactionById(
   const response = await apiClient.get<ApiResponse<RecurringTransaction>>(
     `/recurring-transactions/${id}`
   );
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -44,7 +44,7 @@ export async function createRecurringTransaction(
     '/recurring-transactions',
     data
   );
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -58,7 +58,7 @@ export async function updateRecurringTransaction(
     `/recurring-transactions/${id}`,
     data
   );
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**

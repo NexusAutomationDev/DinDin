@@ -22,7 +22,7 @@ export interface AuthResponse {
  */
 export async function login(credentials: LoginCredentials): Promise<AuthResponse> {
   const response = await apiClient.post<ApiResponse<AuthResponse>>('/auth/login', credentials);
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -30,7 +30,7 @@ export async function login(credentials: LoginCredentials): Promise<AuthResponse
  */
 export async function register(data: RegisterData): Promise<AuthResponse> {
   const response = await apiClient.post<ApiResponse<AuthResponse>>('/auth/register', data);
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**
@@ -38,7 +38,7 @@ export async function register(data: RegisterData): Promise<AuthResponse> {
  */
 export async function getProfile(): Promise<User> {
   const response = await apiClient.get<ApiResponse<User>>('/auth/profile');
-  return response.data.data;
+  return response.data.data!;
 }
 
 /**

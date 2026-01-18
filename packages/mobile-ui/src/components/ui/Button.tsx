@@ -11,7 +11,7 @@ import {
 import { theme } from '../../theme';
 
 export interface ButtonProps extends TouchableOpacityProps {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline';
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
   fullWidth?: boolean;
@@ -86,6 +86,11 @@ const styles = StyleSheet.create({
   danger: {
     backgroundColor: theme.colors.danger.main,
   },
+  outline: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: theme.colors.primary[500],
+  },
 
   // Sizes
   size_sm: {
@@ -124,6 +129,9 @@ const styles = StyleSheet.create({
   },
   text_danger: {
     color: '#FFFFFF',
+  },
+  text_outline: {
+    color: theme.colors.primary[500],
   },
 
   // Text sizes

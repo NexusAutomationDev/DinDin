@@ -50,7 +50,8 @@ export function DinDinThemeProvider({ children }: ThemeProviderProps) {
 
   async function saveTheme(mode: ThemeMode) {
     try {
-      await storage.saveTheme(mode);
+      const themeToSave = mode === 'system' ? 'light' : mode;
+      await storage.saveTheme(themeToSave);
       setThemeMode(mode);
     } catch (error) {
       console.error('Error saving theme:', error);
@@ -63,12 +64,14 @@ export function DinDinThemeProvider({ children }: ThemeProviderProps) {
   }
 
   // Determine actual theme based on mode and system preference
-  const actualTheme =
+  const actualTheme: 'light' | 'dark' =
     themeMode === 'system'
       ? systemColorScheme === 'dark'
         ? 'dark'
         : 'light'
-      : themeMode;
+      : themeMode === 'dark'
+      ? 'dark'
+      : 'light';
 
   const isDark = actualTheme === 'dark';
   const colors = isDark ? themeConfig.colors.dark : themeConfig.colors.light;
