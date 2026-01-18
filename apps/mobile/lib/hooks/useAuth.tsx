@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { useRouter, useSegments } from 'expo-router';
 import type { User } from '@dindin/shared';
 import * as authApi from '../api/auth';
 import * as storage from '../utils/storage';
+import { logger } from '../utils/logger';
 
 interface AuthContextData {
   user: User | null;
@@ -11,9 +12,10 @@ interface AuthContextData {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextData>({} as AuthContextData);
+const AuthContext = createContext<AuthContextData | null>(null);
 
 export function useAuth() {
   const context = useContext(AuthContext);
@@ -62,15 +64,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       if (storedUser && token) {
         setUser(storedUser);
+        // Try to refresh user data from API
+        try {
+          const userData = await authApi.getMe();
+          setUser(userData);
+          await storage.saveUser(userData);
+        } catch (error) {
+          // If API fails, use stored user (might be offline)
+          logger.warn('Failed to refresh user from API:', error);
+        }
       }
     } catch (error) {
-      console.error('Error loading stored user:', error);
+      logger.error('Error loading stored user:', error);
     } finally {
       setIsLoading(false);
     }
   }
 
-  async function login(email: string, password: string) {
+  const login = useCallback(async (email: string, password: string) => {
     try {
       const { user: userData, access_token } = await authApi.login({ email, password });
 
@@ -82,12 +93,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       setUser(userData);
     } catch (error) {
-      console.error('Login error:', error);
+      logger.error('Login error:', error);
       throw error;
     }
-  }
+  }, []);
 
-  async function register(name: string, email: string, password: string) {
+  const register = useCallback(async (name: string, email: string, password: string) => {
     try {
       const { user: userData, access_token } = await authApi.register({ name, email, password });
 
@@ -99,13 +110,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       setUser(userData);
     } catch (error) {
-      console.error('Register error:', error);
+      logger.error('Register error:', error);
       throw error;
     }
-  }
+  }, []);
 
-  async function logout() {
+  const logout = useCallback(async () => {
     try {
+      // Try to call logout endpoint
+      try {
+        await authApi.logout();
+      } catch (error) {
+        // Ignore logout API errors (token might be expired)
+        logger.warn('Logout API call failed:', error);
+      }
+
       // Clear storage
       await Promise.all([
         storage.removeToken(),
@@ -115,10 +134,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setUser(null);
       router.replace('/(auth)/login');
     } catch (error) {
-      console.error('Logout error:', error);
+      logger.error('Logout error:', error);
       throw error;
     }
-  }
+  }, [router]);
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const userData = await authApi.getMe();
+      setUser(userData);
+      await storage.saveUser(userData);
+    } catch (error) {
+      logger.error('Failed to refresh user:', error);
+    }
+  }, []);
 
   const value: AuthContextData = {
     user,
@@ -127,6 +156,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     login,
     register,
     logout,
+    refreshUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

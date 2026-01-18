@@ -42,9 +42,19 @@ export async function getProfile(): Promise<User> {
 }
 
 /**
- * Logout (client-side only, clears token)
+ * Get current user (alias for getProfile, matches web API)
+ */
+export async function getMe(): Promise<User> {
+  return getProfile();
+}
+
+/**
+ * Logout (server-side logout)
  */
 export async function logout(): Promise<void> {
-  // Just a placeholder, actual logout happens in AuthProvider
-  return Promise.resolve();
+  try {
+    await apiClient.post('/auth/logout', {});
+  } catch (error) {
+    // Ignore errors, token might be expired
+  }
 }
