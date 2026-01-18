@@ -282,6 +282,12 @@ export function OnboardingTour() {
       .driver-overlay {
         background: rgba(0, 0, 0, 0.92) !important;
       }
+      .driver-active-element {
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.5) !important;
+      }
+      .driver-highlighted-element {
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.5) !important;
+      }
     `;
     document.head.appendChild(style);
     return () => {
