@@ -11,9 +11,6 @@ const navItems = [
   { href: "/summary", icon: PieChart, label: "Resumo" },
   { href: "/goals", icon: Target, label: "Metas" },
   { href: "/badges", icon: Trophy, label: "Conquistas" },
-];
-
-const bottomItems = [
   { href: "/settings", icon: Settings, label: "Configurações" },
 ];
 
@@ -45,29 +42,6 @@ export function Sidebar() {
           );
         })}
       </nav>
-
-      <div className="border-t border-border/40 p-3">
-        {bottomItems.map((item) => {
-          const isActive = pathname === item.href;
-          const Icon = item.icon;
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
-                isActive
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-      </div>
     </aside>
   );
 }
