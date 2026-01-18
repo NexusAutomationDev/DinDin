@@ -10,12 +10,6 @@ export default function BadgesScreen() {
   const { colors } = useTheme();
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // This will be called by BadgeList's pull-to-refresh
-  // We can trigger re-fetch by changing refreshKey
-  function handleRefresh() {
-    setRefreshKey((prev) => prev + 1);
-  }
-
   const styles = StyleSheet.create({
     container: {
       flex: 1,

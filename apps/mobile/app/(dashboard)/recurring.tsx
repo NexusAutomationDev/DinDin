@@ -36,7 +36,7 @@ export default function RecurringTransactionsScreen() {
       setIsLoading(true);
       const data = await getRecurringTransactions();
       setTransactions(data);
-    } catch (error) {
+    } catch {
       Alert.alert('Erro', 'Não foi possível carregar as transações recorrentes');
     } finally {
       setIsLoading(false);
@@ -73,28 +73,24 @@ export default function RecurringTransactionsScreen() {
     description: string;
     dayOfMonth: number;
   }) {
-    try {
-      if (selectedRecurring) {
-        await updateRecurringTransaction(selectedRecurring.id, data);
-      } else {
-        await createRecurringTransaction({
-          ...data,
-          type: dialogType,
-        });
-      }
-      await loadTransactions();
-      setDialogVisible(false);
-      setSelectedRecurring(undefined);
-    } catch (error) {
-      throw error;
+    if (selectedRecurring) {
+      await updateRecurringTransaction(selectedRecurring.id, data);
+    } else {
+      await createRecurringTransaction({
+        ...data,
+        type: dialogType,
+      });
     }
+    await loadTransactions();
+    setDialogVisible(false);
+    setSelectedRecurring(undefined);
   }
 
   async function handlePause(id: string) {
     try {
       await pauseRecurringTransaction(id);
       await loadTransactions();
-    } catch (error) {
+    } catch {
       Alert.alert('Erro', 'Não foi possível pausar a transação');
     }
   }
@@ -103,7 +99,7 @@ export default function RecurringTransactionsScreen() {
     try {
       await resumeRecurringTransaction(id);
       await loadTransactions();
-    } catch (error) {
+    } catch {
       Alert.alert('Erro', 'Não foi possível retomar a transação');
     }
   }
@@ -121,7 +117,7 @@ export default function RecurringTransactionsScreen() {
             try {
               await deleteRecurringTransaction(id);
               await loadTransactions();
-            } catch (error) {
+            } catch {
               Alert.alert('Erro', 'Não foi possível excluir a transação');
             }
           },
