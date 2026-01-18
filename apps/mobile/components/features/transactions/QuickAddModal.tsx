@@ -23,7 +23,7 @@ interface QuickAddModalProps {
   visible: boolean;
   onClose: () => void;
   type: TransactionType;
-  onSave: (data: { amount: number; categoryId: string; description: string }) => void;
+  onSave: (_data: { amount: number; categoryId: string; description: string }) => void;
   initialAmount?: number;
   initialDescription?: string;
 }

@@ -7,7 +7,7 @@ import type { Goal } from '@dindin/shared';
 
 interface GoalCardProps {
   goal: Goal;
-  onPress?: (goal: Goal) => void;
+  onPress?: (_goal: Goal) => void;
 }
 
 export function GoalCard({ goal, onPress }: GoalCardProps) {

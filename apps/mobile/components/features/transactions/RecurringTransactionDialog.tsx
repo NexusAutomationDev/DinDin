@@ -24,7 +24,7 @@ interface RecurringTransactionDialogProps {
   onClose: () => void;
   type: TransactionType;
   recurring?: RecurringTransaction;
-  onSave: (data: {
+  onSave: (_data: {
     amount: number;
     categoryId: string;
     description: string;
@@ -82,7 +82,7 @@ export function RecurringTransactionDialog({
       });
       haptics.success();
       onClose();
-    } catch (error) {
+    } catch {
       haptics.error();
       Alert.alert('Erro', 'Não foi possível salvar a transação recorrente');
     } finally {

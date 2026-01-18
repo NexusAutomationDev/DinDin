@@ -3,7 +3,6 @@ import { View, StyleSheet, Dimensions } from 'react-native';
 import { PieChart } from 'react-native-chart-kit';
 import { Text } from '@dindin/mobile-ui';
 import { theme } from '@dindin/mobile-ui';
-import { formatMoney } from '../../../lib/utils/format';
 import type { CategorySummary } from '@dindin/shared';
 
 interface DonutChartProps {

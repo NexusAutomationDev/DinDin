@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Text } from '@dindin/mobile-ui';
 import { theme } from '@dindin/mobile-ui';
@@ -19,7 +19,6 @@ export function RecurringTransactionCard({
   onEdit,
   onDelete,
 }: RecurringTransactionCardProps) {
-  const [menuVisible, setMenuVisible] = useState(false);
   const isPaused = recurring.status === 'paused';
   const isExpense = recurring.type === 'expense';
 
@@ -40,7 +39,11 @@ export function RecurringTransactionCard({
       { text: 'Cancelar', style: 'cancel' },
     ];
 
-    Alert.alert('Ações', 'O que você deseja fazer?', options as any);
+    Alert.alert(
+      'Ações',
+      'O que você deseja fazer?',
+      options as Array<{ text: string; onPress?: () => void; style?: string }>
+    );
   };
 
   return (

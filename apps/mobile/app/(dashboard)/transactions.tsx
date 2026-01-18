@@ -69,7 +69,7 @@ export default function TransactionsScreen() {
       });
       await loadTransactions();
       setAddModalVisible(false);
-    } catch (error) {
+    } catch {
       Alert.alert('Erro', 'Não foi possível criar a transação');
     }
   }

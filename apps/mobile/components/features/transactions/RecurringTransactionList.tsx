@@ -7,10 +7,10 @@ import type { RecurringTransaction } from '@dindin/shared';
 
 interface RecurringTransactionListProps {
   transactions: RecurringTransaction[];
-  onEdit: (recurring: RecurringTransaction) => void;
-  onPause: (id: string) => void;
-  onResume: (id: string) => void;
-  onDelete: (id: string) => void;
+  onEdit: (_recurring: RecurringTransaction) => void;
+  onPause: (_id: string) => void;
+  onResume: (_id: string) => void;
+  onDelete: (_id: string) => void;
   isLoading?: boolean;
 }
 

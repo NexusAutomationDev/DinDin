@@ -7,7 +7,7 @@ import type { TransactionType } from '@dindin/shared';
 interface AmountInputProps {
   type: TransactionType;
   value: number;
-  onChange: (value: number) => void;
+  onChange: (_value: number) => void;
 }
 
 const formatCurrency = (cents: number) => {
@@ -34,7 +34,6 @@ export function AmountInput({ type, value, onChange }: AmountInputProps) {
   };
 
   const borderColor = type === 'expense' ? '#FCA5A5' : '#86EFAC'; // red-300 : green-300
-  const focusBorderColor = type === 'expense' ? '#EF4444' : '#22C55E'; // red-500 : green-500
   const symbolColor = type === 'expense' ? '#EF4444' : '#22C55E';
 
   return (

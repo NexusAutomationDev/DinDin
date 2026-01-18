@@ -8,7 +8,7 @@ import type { TransactionType, Category } from '@dindin/shared';
 interface CategoryPickerProps {
   type: TransactionType;
   selected: string | null;
-  onSelect: (category: Category) => void;
+  onSelect: (_category: Category) => void;
 }
 
 export function CategoryPicker({ type, selected, onSelect }: CategoryPickerProps) {
@@ -39,23 +39,23 @@ export function CategoryPicker({ type, selected, onSelect }: CategoryPickerProps
 
   return (
     <View style={styles.grid}>
-      {categories.map((category) => {
-        const isSelected = selected === category.id;
+      {categories.map((cat) => {
+        const isSelected = selected === cat.id;
         return (
           <TouchableOpacity
-            key={category.id}
+            key={cat.id}
             style={[styles.categoryButton, isSelected && styles.categoryButtonSelected]}
-            onPress={() => onSelect(category)}
+            onPress={() => onSelect(cat)}
             activeOpacity={0.7}
           >
-            <Text style={styles.emoji}>{category.emoji}</Text>
+            <Text style={styles.emoji}>{cat.emoji}</Text>
             <Text
               variant="caption"
               weight={isSelected ? 'semibold' : 'medium'}
               style={[styles.name, isSelected && styles.nameSelected]}
               numberOfLines={1}
             >
-              {category.name}
+              {cat.name}
             </Text>
           </TouchableOpacity>
         );

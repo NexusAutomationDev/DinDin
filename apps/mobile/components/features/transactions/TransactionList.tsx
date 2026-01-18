@@ -5,7 +5,7 @@ import { theme } from '@dindin/mobile-ui';
 import { formatMoney, formatGroupDate } from '../../../lib/utils/format';
 import type { Transaction } from '@dindin/shared';
 
-// eslint-disable-next-line no-unused-vars
+ 
 type TransactionClickHandler = (transaction: Transaction) => void;
 
 interface TransactionListProps {

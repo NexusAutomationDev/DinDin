@@ -5,7 +5,7 @@ import { theme } from '@dindin/mobile-ui';
 
 interface EmojiPickerProps {
   selected: string;
-  onSelect: (emoji: string) => void;
+  onSelect: (_emoji: string) => void;
 }
 
 const emojiOptions = ['🎯', '💰', '🎮', '✈️', '📱', '🎁', '🏠', '🚗', '👕', '🍻'];
@@ -13,16 +13,16 @@ const emojiOptions = ['🎯', '💰', '🎮', '✈️', '📱', '🎁', '🏠', 
 export function EmojiPicker({ selected, onSelect }: EmojiPickerProps) {
   return (
     <View style={styles.container}>
-      {emojiOptions.map((emoji) => {
-        const isSelected = selected === emoji;
+      {emojiOptions.map((emojiOption) => {
+        const isSelected = selected === emojiOption;
         return (
           <TouchableOpacity
-            key={emoji}
+            key={emojiOption}
             style={[styles.emojiButton, isSelected && styles.emojiButtonSelected]}
-            onPress={() => onSelect(emoji)}
+            onPress={() => onSelect(emojiOption)}
             activeOpacity={0.7}
           >
-            <Text style={styles.emoji}>{emoji}</Text>
+            <Text style={styles.emoji}>{emojiOption}</Text>
           </TouchableOpacity>
         );
       })}

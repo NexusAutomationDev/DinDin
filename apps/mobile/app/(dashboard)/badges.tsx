@@ -8,7 +8,7 @@ import { BadgeList } from '../../components/features/badges/BadgeList';
 
 export default function BadgesScreen() {
   const { colors } = useTheme();
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [refreshKey] = useState(0);
 
   const styles = StyleSheet.create({
     container: {

@@ -21,7 +21,7 @@ interface GoalFormProps {
   visible: boolean;
   onClose: () => void;
   goal?: Goal;
-  onSave: (data: {
+  onSave: (_data: {
     title: string;
     emoji: string;
     targetAmount: number;
@@ -92,7 +92,7 @@ export function GoalForm({ visible, onClose, goal, onSave }: GoalFormProps) {
       });
       haptics.success();
       onClose();
-    } catch (error) {
+    } catch {
       haptics.error();
     } finally {
       setIsPending(false);

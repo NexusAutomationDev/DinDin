@@ -5,7 +5,7 @@ import { theme } from '@dindin/mobile-ui';
 import { GoalCard } from './GoalCard';
 import type { Goal } from '@dindin/shared';
 
-// eslint-disable-next-line no-unused-vars
+ 
 type GoalClickHandler = (goal: Goal) => void;
 
 interface GoalListProps {

@@ -78,7 +78,7 @@ export function TransactionEditModal({
         onUpdate();
         onClose();
       }
-    } catch (error) {
+    } catch {
       haptics.error();
       Alert.alert('Erro', 'Não foi possível atualizar a transação');
     } finally {
@@ -96,7 +96,7 @@ export function TransactionEditModal({
       haptics.success();
       onUpdate();
       onClose();
-    } catch (error) {
+    } catch {
       haptics.error();
       Alert.alert('Erro', 'Não foi possível excluir a transação');
     } finally {
