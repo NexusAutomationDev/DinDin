@@ -67,7 +67,7 @@ export default function SettingsScreen() {
           try {
             await logout();
             successHaptic();
-          } catch (error) {
+          } catch {
             errorHaptic();
             Alert.alert('Erro', 'Erro ao sair');
           }

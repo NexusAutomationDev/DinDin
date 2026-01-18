@@ -18,8 +18,6 @@ export function StreakBadge() {
     try {
       const data = await getStreak();
       setStreak(data);
-    } catch (error) {
-      console.error('Error loading streak:', error);
     } finally {
       setIsLoading(false);
     }

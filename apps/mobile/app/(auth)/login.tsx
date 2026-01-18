@@ -23,9 +23,13 @@ export default function LoginScreen() {
       lightHaptic();
       await login(email, password);
       successHaptic();
-    } catch (error: any) {
+    } catch (error) {
       errorHaptic();
-      Alert.alert('Erro', error?.data?.message || 'Erro ao fazer login');
+      const errorMessage = error && typeof error === 'object' && 'data' in error &&
+        error.data && typeof error.data === 'object' && 'message' in error.data
+        ? String(error.data.message)
+        : 'Erro ao fazer login';
+      Alert.alert('Erro', errorMessage);
     } finally {
       setIsSubmitting(false);
     }

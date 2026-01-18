@@ -18,8 +18,6 @@ export function BadgeList() {
     try {
       const data = await getMyBadges();
       setBadges(data);
-    } catch (error) {
-      console.error('Error loading badges:', error);
     } finally {
       setIsLoading(false);
     }
@@ -43,7 +41,6 @@ export function BadgeList() {
   const lockedBadges = badges.filter((b) => !b.unlocked);
   const totalBadges = badges.length;
   const unlockedCount = unlockedBadges.length;
-  const progress = totalBadges > 0 ? (unlockedCount / totalBadges) * 100 : 0;
 
   return (
     <ScrollView

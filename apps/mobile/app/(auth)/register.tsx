@@ -37,9 +37,13 @@ export default function RegisterScreen() {
       lightHaptic();
       await register(name, email, password);
       successHaptic();
-    } catch (error: any) {
+    } catch (error) {
       errorHaptic();
-      Alert.alert('Erro', error?.data?.message || 'Erro ao criar conta');
+      const errorMessage = error && typeof error === 'object' && 'data' in error &&
+        error.data && typeof error.data === 'object' && 'message' in error.data
+        ? String(error.data.message)
+        : 'Erro ao criar conta';
+      Alert.alert('Erro', errorMessage);
     } finally {
       setIsSubmitting(false);
     }

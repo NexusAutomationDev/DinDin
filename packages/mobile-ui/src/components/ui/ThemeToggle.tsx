@@ -50,7 +50,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgb(229, 231, 235)', // gray-200
     padding: 2,
     justifyContent: 'flex-start',
-    transition: 'background-color 0.2s',
   },
   trackDark: {
     backgroundColor: 'rgb(55, 65, 81)', // gray-700
