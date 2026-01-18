@@ -6,6 +6,8 @@ import { theme } from '@dindin/mobile-ui';
 import { useTheme } from '../../lib/hooks/useTheme';
 import { getTransactions } from '../../lib/api/transactions';
 import { TransactionList } from '../../components/features/transactions/TransactionList';
+import { TransactionEditModal } from '../../components/features/transactions/TransactionEditModal';
+import { QuickAddModal } from '../../components/features/transactions/QuickAddModal';
 import type { Transaction, TransactionType } from '@dindin/shared';
 
 type FilterType = 'all' | 'expense' | 'income';
@@ -16,6 +18,10 @@ export default function TransactionsScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<FilterType>('all');
+  const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [addModalVisible, setAddModalVisible] = useState(false);
+  const [addModalType, setAddModalType] = useState<TransactionType>('expense');
 
   useEffect(() => {
     loadTransactions();
@@ -39,27 +45,47 @@ export default function TransactionsScreen() {
   }
 
   function handleAddExpense() {
-    Alert.alert(
-      'Adicionar Gasto',
-      'Funcionalidade em desenvolvimento. Em breve você poderá adicionar gastos aqui!',
-      [{ text: 'OK' }]
-    );
+    setAddModalType('expense');
+    setAddModalVisible(true);
   }
 
   function handleAddIncome() {
-    Alert.alert(
-      'Adicionar Entrada',
-      'Funcionalidade em desenvolvimento. Em breve você poderá adicionar entradas aqui!',
-      [{ text: 'OK' }]
-    );
+    setAddModalType('income');
+    setAddModalVisible(true);
+  }
+
+  async function handleQuickAddSave(data: {
+    amount: number;
+    categoryId: string;
+    description: string;
+  }) {
+    try {
+      const { createTransaction } = await import('../../lib/api/transactions');
+      await createTransaction({
+        ...data,
+        category: data.categoryId,
+        type: addModalType,
+        date: new Date().toISOString().split('T')[0],
+      });
+      await loadTransactions();
+      setAddModalVisible(false);
+    } catch (error) {
+      Alert.alert('Erro', 'Não foi possível criar a transação');
+    }
   }
 
   function handleTransactionClick(transaction: Transaction) {
-    Alert.alert(
-      transaction.description,
-      `Categoria: ${transaction.category?.name || 'Sem categoria'}\nData: ${transaction.date}\n\nFuncionalidade de edição em desenvolvimento.`,
-      [{ text: 'OK' }]
-    );
+    setSelectedTransaction(transaction);
+    setEditModalVisible(true);
+  }
+
+  function handleEditModalClose() {
+    setEditModalVisible(false);
+    setSelectedTransaction(null);
+  }
+
+  async function handleTransactionUpdate() {
+    await loadTransactions();
   }
 
   const styles = StyleSheet.create({
@@ -223,6 +249,21 @@ export default function TransactionsScreen() {
           isLoading={isLoading}
         />
       </ScrollView>
+
+      {/* Modals */}
+      <QuickAddModal
+        visible={addModalVisible}
+        onClose={() => setAddModalVisible(false)}
+        type={addModalType}
+        onSave={handleQuickAddSave}
+      />
+
+      <TransactionEditModal
+        visible={editModalVisible}
+        onClose={handleEditModalClose}
+        transaction={selectedTransaction}
+        onUpdate={handleTransactionUpdate}
+      />
     </SafeAreaView>
   );
 }
