@@ -55,3 +55,14 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 docker-compose.prod.yml
+
+# expo / react native
+.expo
+expo-env.d.ts
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build
