@@ -16,7 +16,7 @@ export const apiClient: AxiosInstance = axios.create({
 apiClient.interceptors.request.use(
   async (config) => {
     try {
-      const token = await AsyncStorage.getItem('@dindin:token');
+      const token = await AsyncStorage.getItem('@dindin:access_token');
       if (token && config.headers) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -36,8 +36,9 @@ apiClient.interceptors.response.use(
   async (error: AxiosError) => {
     // Handle 401 - Unauthorized
     if (error.response?.status === 401) {
-      // Clear token and redirect to login
-      await AsyncStorage.removeItem('@dindin:token');
+      // Clear tokens and redirect to login
+      await AsyncStorage.removeItem('@dindin:access_token');
+      await AsyncStorage.removeItem('@dindin:refresh_token');
       await AsyncStorage.removeItem('@dindin:user');
       // Note: Navigation handled by AuthProvider
     }

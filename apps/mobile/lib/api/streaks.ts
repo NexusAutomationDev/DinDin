@@ -12,6 +12,6 @@ export interface UserStreak {
  * Get user streak data
  */
 export async function getStreak(): Promise<UserStreak> {
-  const response = await apiClient.get<ApiResponse<UserStreak>>('/users/streak');
+  const response = await apiClient.get<ApiResponse<UserStreak>>('/users/me/streak');
   return response.data.data!;
 }

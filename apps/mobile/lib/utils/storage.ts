@@ -1,31 +1,86 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const STORAGE_KEYS = {
-  TOKEN: '@dindin:token',
+  ACCESS_TOKEN: '@dindin:access_token',
+  REFRESH_TOKEN: '@dindin:refresh_token',
   USER: '@dindin:user',
   THEME: '@dindin:theme',
   OFFLINE_QUEUE: '@dindin:offline_queue',
 } as const;
 
 /**
- * Save auth token
+ * Save access token
  */
+export async function saveAccessToken(token: string): Promise<void> {
+  await AsyncStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, token);
+}
+
+/**
+ * Get access token
+ */
+export async function getAccessToken(): Promise<string | null> {
+  return AsyncStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
+}
+
+/**
+ * Remove access token
+ */
+export async function removeAccessToken(): Promise<void> {
+  await AsyncStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
+}
+
+/**
+ * Save refresh token
+ */
+export async function saveRefreshToken(token: string): Promise<void> {
+  await AsyncStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, token);
+}
+
+/**
+ * Get refresh token
+ */
+export async function getRefreshToken(): Promise<string | null> {
+  return AsyncStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
+}
+
+/**
+ * Remove refresh token
+ */
+export async function removeRefreshToken(): Promise<void> {
+  await AsyncStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
+}
+
+/**
+ * Save both tokens (convenience method)
+ */
+export async function saveTokens(accessToken: string, refreshToken: string): Promise<void> {
+  await Promise.all([
+    saveAccessToken(accessToken),
+    saveRefreshToken(refreshToken),
+  ]);
+}
+
+/**
+ * Remove both tokens (convenience method)
+ */
+export async function removeTokens(): Promise<void> {
+  await Promise.all([
+    removeAccessToken(),
+    removeRefreshToken(),
+  ]);
+}
+
+// Legacy compatibility - mantém função antiga mas usa nova implementação
 export async function saveToken(token: string): Promise<void> {
-  await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, token);
+  await saveAccessToken(token);
 }
 
-/**
- * Get auth token
- */
 export async function getToken(): Promise<string | null> {
-  return AsyncStorage.getItem(STORAGE_KEYS.TOKEN);
+  return getAccessToken();
 }
 
-/**
- * Remove auth token
- */
 export async function removeToken(): Promise<void> {
-  await AsyncStorage.removeItem(STORAGE_KEYS.TOKEN);
+  await removeTokens();
 }
 
 /**
