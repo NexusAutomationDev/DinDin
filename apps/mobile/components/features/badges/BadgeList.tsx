@@ -24,6 +24,9 @@ export function BadgeList({ refreshKey = 0 }: BadgeListProps) {
       setIsLoading(true);
       const data = await getMyBadges();
       setBadges(data);
+    } catch (error) {
+      console.warn('Failed to load badges:', error);
+      // Keep default empty array
     } finally {
       setIsLoading(false);
     }

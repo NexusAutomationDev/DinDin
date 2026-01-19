@@ -22,6 +22,9 @@ export function BalanceCard({ refreshKey = 0 }: BalanceCardProps) {
       setIsLoading(true);
       const data = await getBalance();
       setBalance(data);
+    } catch (error) {
+      console.warn('Failed to load balance:', error);
+      // Keep default balance of 0
     } finally {
       setIsLoading(false);
     }

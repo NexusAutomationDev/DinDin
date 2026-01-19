@@ -24,6 +24,9 @@ export function DailySummary({ refreshKey = 0 }: DailySummaryProps) {
       const today = new Date().toISOString().split('T')[0];
       const data: DailySummaryType = await getDailySummary(today);
       setSummary(data);
+    } catch (error) {
+      console.warn('Failed to load daily summary:', error);
+      // Keep default summary of null
     } finally {
       setIsLoading(false);
     }

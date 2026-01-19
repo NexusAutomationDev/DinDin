@@ -25,6 +25,9 @@ export function RecentTransactions({ refreshKey = 0 }: RecentTransactionsProps) 
       setIsLoading(true);
       const data: Transaction[] = await getTransactions({ limit: 5 });
       setTransactions(data);
+    } catch (error) {
+      console.warn('Failed to load recent transactions:', error);
+      // Keep default empty array
     } finally {
       setIsLoading(false);
     }

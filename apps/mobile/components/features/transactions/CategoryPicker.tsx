@@ -24,6 +24,9 @@ export function CategoryPicker({ type, selected, onSelect }: CategoryPickerProps
       setIsLoading(true);
       const data = await getCategories(type);
       setCategories(data);
+    } catch (error) {
+      console.warn('Failed to load categories:', error);
+      // Keep default empty array
     } finally {
       setIsLoading(false);
     }

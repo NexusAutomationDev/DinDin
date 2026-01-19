@@ -18,6 +18,9 @@ export function StreakBadge() {
     try {
       const data = await getStreak();
       setStreak(data);
+    } catch (error) {
+      console.warn('Failed to load streak:', error);
+      // Silently fail - component will return null if streak is not available
     } finally {
       setIsLoading(false);
     }
