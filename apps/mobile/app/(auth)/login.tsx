@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -17,6 +17,7 @@ import { lightHaptic, errorHaptic, successHaptic } from '../../lib/utils/haptics
 import { GoogleIcon } from '../../components/icons/GoogleIcon';
 import { AppleIcon } from '../../components/icons/AppleIcon';
 import { LockIcon } from '../../components/icons/LockIcon';
+import { useGoogleAuth } from '../../lib/firebase';
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email obrigatório').email('Email inválido'),
@@ -24,12 +25,21 @@ const loginSchema = z.object({
 });
 
 export default function LoginScreen() {
-  const { login, isLoading } = useAuth();
+  const { login, loginWithGoogle, isLoading } = useAuth();
+  const { request, response, promptAsync } = useGoogleAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
+  // Handle Google authentication response
+  useEffect(() => {
+    if (response?.type === 'success') {
+      const { id_token } = response.params;
+      handleGoogleLoginSuccess(id_token);
+    }
+  }, [response]);
 
   function validateForm(): boolean {
     try {
@@ -88,15 +98,32 @@ export default function LoginScreen() {
   }
 
   async function handleGoogleLogin() {
+    if (!request) return;
+
     setIsGoogleLoading(true);
     lightHaptic();
+
     try {
-      // TODO: Implement Google login
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      Alert.alert('Em breve', 'Login com Google estará disponível em breve!');
-    } catch {
+      await promptAsync();
+    } catch (error) {
       errorHaptic();
-      Alert.alert('Erro', 'Erro ao fazer login com Google');
+      Alert.alert('Erro', 'Erro ao iniciar login com Google');
+      setIsGoogleLoading(false);
+    }
+  }
+
+  async function handleGoogleLoginSuccess(idToken: string) {
+    try {
+      await loginWithGoogle(idToken);
+      successHaptic();
+      Alert.alert('Sucesso', 'Login realizado com sucesso!');
+    } catch (error) {
+      errorHaptic();
+      const errorMessage =
+        error && typeof error === 'object' && 'message' in error
+          ? String(error.message)
+          : 'Erro ao fazer login com Google';
+      Alert.alert('Erro', errorMessage);
     } finally {
       setIsGoogleLoading(false);
     }
@@ -136,7 +163,7 @@ export default function LoginScreen() {
               fullWidth
               size="lg"
               onPress={handleGoogleLogin}
-              disabled={anyLoading}
+              disabled={anyLoading || !request}
               style={styles.oauthButton}
             >
               <View style={styles.oauthButtonContent}>

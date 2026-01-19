@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -17,6 +17,7 @@ import { lightHaptic, errorHaptic, successHaptic } from '../../lib/utils/haptics
 import { GoogleIcon } from '../../components/icons/GoogleIcon';
 import { AppleIcon } from '../../components/icons/AppleIcon';
 import { LockIcon } from '../../components/icons/LockIcon';
+import { useGoogleAuth } from '../../lib/firebase';
 
 const registerSchema = z
   .object({
@@ -31,7 +32,8 @@ const registerSchema = z
   });
 
 export default function RegisterScreen() {
-  const { register, isLoading } = useAuth();
+  const { register, loginWithGoogle, isLoading } = useAuth();
+  const { request, response, promptAsync } = useGoogleAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,6 +46,14 @@ export default function RegisterScreen() {
   }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
+  // Handle Google authentication response
+  useEffect(() => {
+    if (response?.type === 'success') {
+      const { id_token } = response.params;
+      handleGoogleRegisterSuccess(id_token);
+    }
+  }, [response]);
 
   function validateForm(): boolean {
     try {
@@ -106,15 +116,32 @@ export default function RegisterScreen() {
   }
 
   async function handleGoogleLogin() {
+    if (!request) return;
+
     setIsGoogleLoading(true);
     lightHaptic();
+
     try {
-      // TODO: Implement Google register
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      Alert.alert('Em breve', 'Registro com Google estará disponível em breve!');
-    } catch {
+      await promptAsync();
+    } catch (error) {
       errorHaptic();
-      Alert.alert('Erro', 'Erro ao criar conta com Google');
+      Alert.alert('Erro', 'Erro ao iniciar registro com Google');
+      setIsGoogleLoading(false);
+    }
+  }
+
+  async function handleGoogleRegisterSuccess(idToken: string) {
+    try {
+      await loginWithGoogle(idToken);
+      successHaptic();
+      Alert.alert('Sucesso', 'Conta criada com sucesso!');
+    } catch (error) {
+      errorHaptic();
+      const errorMessage =
+        error && typeof error === 'object' && 'message' in error
+          ? String(error.message)
+          : 'Erro ao criar conta com Google';
+      Alert.alert('Erro', errorMessage);
     } finally {
       setIsGoogleLoading(false);
     }
@@ -154,7 +181,7 @@ export default function RegisterScreen() {
               fullWidth
               size="lg"
               onPress={handleGoogleLogin}
-              disabled={anyLoading}
+              disabled={anyLoading || !request}
               style={styles.oauthButton}
             >
               <View style={styles.oauthButtonContent}>

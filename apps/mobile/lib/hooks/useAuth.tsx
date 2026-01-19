@@ -4,12 +4,14 @@ import type { User } from '@dindin/shared';
 import * as authApi from '../api/auth';
 import * as storage from '../utils/storage';
 import { logger } from '../utils/logger';
+import * as firebase from '../firebase';
 
 interface AuthContextData {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (googleIdToken: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -57,12 +59,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   async function loadStoredUser() {
     try {
-      const [storedUser, token] = await Promise.all([
+      const [storedUser, accessToken] = await Promise.all([
         storage.getUser(),
-        storage.getToken(),
+        storage.getAccessToken(),
       ]);
 
-      if (storedUser && token) {
+      if (storedUser && accessToken) {
         setUser(storedUser);
         // Try to refresh user data from API
         try {
@@ -83,11 +85,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const login = useCallback(async (email: string, password: string) => {
     try {
-      const { user: userData, access_token } = await authApi.login({ email, password });
+      const { user: userData, accessToken, refreshToken } = await authApi.login({ email, password });
 
       // Save to storage
       await Promise.all([
-        storage.saveToken(access_token),
+        storage.saveTokens(accessToken, refreshToken),
         storage.saveUser(userData),
       ]);
 
@@ -98,13 +100,34 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, []);
 
+  const loginWithGoogle = useCallback(async (googleIdToken: string) => {
+    try {
+      // 1. Faz login no Firebase com o token do Google e obtém o ID token do Firebase
+      const { idToken } = await firebase.signInWithGoogleToken(googleIdToken);
+
+      // 2. Envia o ID token do Firebase para o backend
+      const { user: userData, accessToken, refreshToken } = await authApi.firebaseLogin({ idToken });
+
+      // 3. Save to storage
+      await Promise.all([
+        storage.saveTokens(accessToken, refreshToken),
+        storage.saveUser(userData),
+      ]);
+
+      setUser(userData);
+    } catch (error) {
+      logger.error('Google login error:', error);
+      throw error;
+    }
+  }, []);
+
   const register = useCallback(async (name: string, email: string, password: string) => {
     try {
-      const { user: userData, access_token } = await authApi.register({ name, email, password });
+      const { user: userData, accessToken, refreshToken } = await authApi.register({ name, email, password });
 
       // Save to storage
       await Promise.all([
-        storage.saveToken(access_token),
+        storage.saveTokens(accessToken, refreshToken),
         storage.saveUser(userData),
       ]);
 
@@ -120,6 +143,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // Try to call logout endpoint
       try {
         await authApi.logout();
+        // Sign out from Firebase
+        await firebase.signOut();
       } catch (error) {
         // Ignore logout API errors (token might be expired)
         logger.warn('Logout API call failed:', error);
@@ -127,7 +152,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       // Clear storage
       await Promise.all([
-        storage.removeToken(),
+        storage.removeTokens(),
         storage.removeUser(),
       ]);
 
@@ -154,6 +179,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isLoading,
     isAuthenticated: !!user,
     login,
+    loginWithGoogle,
     register,
     logout,
     refreshUser,
