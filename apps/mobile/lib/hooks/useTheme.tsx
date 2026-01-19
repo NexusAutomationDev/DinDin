@@ -14,7 +14,7 @@ interface ThemeContextData {
   colors: typeof themeConfig.colors.light | typeof themeConfig.colors.dark;
 }
 
-const ThemeContext = createContext<ThemeContextData>({} as ThemeContextData);
+const ThemeContext = createContext<ThemeContextData | null>(null);
 
 export function useTheme() {
   const context = useContext(ThemeContext);
