@@ -26,6 +26,9 @@ export default function GoalsScreen() {
       setIsLoading(true);
       const data: Goal[] = await getGoals();
       setGoals(data);
+    } catch (error) {
+      console.warn('Failed to load goals:', error);
+      // Keep default state (empty array) to show empty list
     } finally {
       setIsLoading(false);
     }

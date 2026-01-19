@@ -59,7 +59,7 @@ export default function DashboardLayout() {
         name="badges"
         options={{
           title: 'Conquistas',
-          tabBarIcon: ({ color }) => <FontAwesome size={24} name="trophy" color={color} />,
+          tabBarIcon: ({ color}) => <FontAwesome size={24} name="trophy" color={color} />,
           headerShown: false,
         }}
       />
@@ -68,6 +68,14 @@ export default function DashboardLayout() {
         options={{
           title: 'Config',
           tabBarIcon: ({ color }) => <FontAwesome size={24} name="cog" color={color} />,
+        }}
+      />
+      {/* Página de recurring transactions - não aparece na tab bar */}
+      <Tabs.Screen
+        name="recurring"
+        options={{
+          href: null, // Remove da tab bar
+          title: 'Recorrentes',
         }}
       />
     </Tabs>

@@ -33,6 +33,9 @@ export default function TransactionsScreen() {
       const params = filter === 'all' ? {} : { type: filter as TransactionType };
       const data: Transaction[] = await getTransactions(params);
       setTransactions(data);
+    } catch (error) {
+      console.warn('Failed to load transactions:', error);
+      // Keep default state (empty array) to show empty list
     } finally {
       setIsLoading(false);
     }

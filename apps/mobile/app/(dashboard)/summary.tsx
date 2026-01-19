@@ -30,6 +30,9 @@ export default function SummaryScreen() {
       const [year, month] = currentMonth.split('-').map(Number);
       const data = await getMonthlySummary(year, month);
       setSummary(data);
+    } catch (error) {
+      console.warn('Failed to load summary:', error);
+      // Keep default state (null) to show empty UI
     } finally {
       setIsLoading(false);
     }
