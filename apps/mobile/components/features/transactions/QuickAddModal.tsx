@@ -17,6 +17,7 @@ import { theme } from '@dindin/mobile-ui';
 import { CategoryPicker } from './CategoryPicker';
 import { AmountInput } from './AmountInput';
 import { haptics } from '../../../lib/utils/haptics';
+import { createScheduledTransaction } from '../../../lib/api/scheduled-transactions';
 import type { TransactionType, Category } from '@dindin/shared';
 
 interface QuickAddModalProps {
@@ -42,6 +43,30 @@ export function QuickAddModal({
   const [isRecurring, setIsRecurring] = useState(false);
   const [isPending, setIsPending] = useState(false);
 
+  // Date fields (default: today)
+  const today = new Date();
+  const [day, setDay] = useState(String(today.getDate()).padStart(2, '0'));
+  const [month, setMonth] = useState(String(today.getMonth() + 1).padStart(2, '0'));
+  const [year, setYear] = useState(String(today.getFullYear()));
+
+  const isScheduled = () => {
+    const d = parseInt(day, 10);
+    const m = parseInt(month, 10);
+    const y = parseInt(year, 10);
+    if (isNaN(d) || isNaN(m) || isNaN(y)) return false;
+
+    const selectedDate = new Date(y, m - 1, d);
+    selectedDate.setHours(0, 0, 0, 0);
+    const todayDate = new Date();
+    todayDate.setHours(0, 0, 0, 0);
+
+    return selectedDate > todayDate;
+  };
+
+  const formatDateForApi = () => {
+    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  };
+
   const handleCategorySelect = (category: Category) => {
     setCategoryId(category.id);
     haptics.selection();
@@ -52,16 +77,34 @@ export function QuickAddModal({
     setCategoryId(null);
     setDescription('');
     setIsRecurring(false);
+    const now = new Date();
+    setDay(String(now.getDate()).padStart(2, '0'));
+    setMonth(String(now.getMonth() + 1).padStart(2, '0'));
+    setYear(String(now.getFullYear()));
   };
 
   const handleSubmit = async () => {
     if (amount > 0 && categoryId) {
       setIsPending(true);
       try {
-        haptics.success();
-        onSave({ amount, categoryId, description });
+        if (isScheduled() && !isRecurring) {
+          // Transação agendada para data futura
+          await createScheduledTransaction({
+            type,
+            amount,
+            categoryId,
+            description: description || (type === 'expense' ? 'Gasto agendado' : 'Entrada agendada'),
+            scheduledDate: formatDateForApi(),
+          });
+          haptics.success();
+        } else {
+          haptics.success();
+          onSave({ amount, categoryId, description });
+        }
         resetForm();
         onClose();
+      } catch {
+        haptics.error();
       } finally {
         setIsPending(false);
       }
@@ -126,6 +169,32 @@ export function QuickAddModal({
       fontSize: 16,
       backgroundColor: theme.colors.light.card,
       color: theme.colors.gray[900],
+    },
+    dateContainer: {
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+    },
+    dateInput: {
+      flex: 1,
+      borderWidth: 1,
+      borderColor: theme.colors.light.border,
+      borderRadius: theme.borderRadius.lg,
+      padding: theme.spacing.md,
+      fontSize: 16,
+      backgroundColor: theme.colors.light.card,
+      color: theme.colors.gray[900],
+      textAlign: 'center',
+    },
+    dateInputSmall: {
+      flex: 0.7,
+    },
+    dateInputLarge: {
+      flex: 1.3,
+    },
+    helperText: {
+      marginTop: theme.spacing.xs,
+      fontSize: 12,
+      color: '#D97706',
     },
     recurringToggle: {
       flexDirection: 'row',
@@ -209,7 +278,7 @@ export function QuickAddModal({
             {/* Description */}
             <View style={styles.section}>
               <Text style={styles.label}>
-                Descrição {isRecurring ? '' : '(opcional)'}
+                Descrição {isRecurring || isScheduled() ? '' : '(opcional)'}
               </Text>
               <TextInput
                 style={styles.input}
@@ -222,6 +291,48 @@ export function QuickAddModal({
                 value={description}
                 onChangeText={setDescription}
               />
+            </View>
+
+            {/* Date */}
+            <View style={styles.section}>
+              <Text style={styles.label}>Data</Text>
+              <View style={styles.dateContainer}>
+                <TextInput
+                  style={[styles.dateInput, styles.dateInputSmall]}
+                  placeholder="DD"
+                  placeholderTextColor={theme.colors.gray[400]}
+                  value={day}
+                  onChangeText={(text) => setDay(text.replace(/\D/g, '').slice(0, 2))}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  editable={!isRecurring}
+                />
+                <TextInput
+                  style={[styles.dateInput, styles.dateInputSmall]}
+                  placeholder="MM"
+                  placeholderTextColor={theme.colors.gray[400]}
+                  value={month}
+                  onChangeText={(text) => setMonth(text.replace(/\D/g, '').slice(0, 2))}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  editable={!isRecurring}
+                />
+                <TextInput
+                  style={[styles.dateInput, styles.dateInputLarge]}
+                  placeholder="AAAA"
+                  placeholderTextColor={theme.colors.gray[400]}
+                  value={year}
+                  onChangeText={(text) => setYear(text.replace(/\D/g, '').slice(0, 4))}
+                  keyboardType="number-pad"
+                  maxLength={4}
+                  editable={!isRecurring}
+                />
+              </View>
+              {isScheduled() && !isRecurring && (
+                <Text style={styles.helperText}>
+                  📅 Data futura - será criada como transação agendada
+                </Text>
+              )}
             </View>
 
             {/* Recurring Toggle */}
@@ -266,9 +377,11 @@ export function QuickAddModal({
                 <Text style={styles.submitButtonText}>
                   {isRecurring
                     ? 'Criar transação fixa'
-                    : type === 'expense'
-                      ? 'Registrar gasto'
-                      : 'Registrar entrada'}
+                    : isScheduled()
+                      ? 'Agendar transação'
+                      : type === 'expense'
+                        ? 'Registrar gasto'
+                        : 'Registrar entrada'}
                 </Text>
               )}
             </TouchableOpacity>

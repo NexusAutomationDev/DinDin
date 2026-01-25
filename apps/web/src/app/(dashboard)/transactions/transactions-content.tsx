@@ -7,11 +7,11 @@ import { toast } from "sonner";
 import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TransactionList, QuickAddSheet, TransactionEditDialog, RecurringTransactionList } from "@/components/features/transactions";
+import { TransactionList, QuickAddSheet, TransactionEditDialog, RecurringTransactionList, ScheduledTransactionList } from "@/components/features/transactions";
 import { fetchTransactionsWithOffline, createTransactionWithOffline } from "@/lib/offline";
 import type { TransactionType, Transaction, CreateTransactionDTO, PaginatedResponse } from "@dindin/shared";
 
-const filterOptions = ["all", "expense", "income", "recurring"] as const;
+const filterOptions = ["all", "expense", "income", "recurring", "scheduled"] as const;
 
 interface TransactionsContentProps {
   initialData?: PaginatedResponse<Transaction> | null;
@@ -61,7 +61,7 @@ export function TransactionsContent({ initialData }: TransactionsContentProps) {
   const isFirstRender = useRef(true);
 
   const loadTransactions = useCallback(async () => {
-    if (filter === "recurring") {
+    if (filter === "recurring" || filter === "scheduled") {
       setIsLoading(false);
       return;
     }
@@ -187,18 +187,21 @@ export function TransactionsContent({ initialData }: TransactionsContentProps) {
 
       {/* Filtros */}
       <Tabs id="tour-transactions-list" value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="all">Todos</TabsTrigger>
           <TabsTrigger value="expense">Gastos</TabsTrigger>
           <TabsTrigger value="income">Entradas</TabsTrigger>
-          <TabsTrigger value="recurring" className="gap-1">
-            Fixos
-          </TabsTrigger>
+          <TabsTrigger value="recurring">Fixos</TabsTrigger>
+          <TabsTrigger value="scheduled">Agendadas</TabsTrigger>
         </TabsList>
 
         {filter === "recurring" ? (
           <TabsContent value="recurring" className="mt-4">
             <RecurringTransactionList />
+          </TabsContent>
+        ) : filter === "scheduled" ? (
+          <TabsContent value="scheduled" className="mt-4">
+            <ScheduledTransactionList />
           </TabsContent>
         ) : (
           <TabsContent value={filter} className="mt-4">
