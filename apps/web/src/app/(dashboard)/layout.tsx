@@ -4,6 +4,7 @@ import { Sidebar } from "@/components/shared/Sidebar";
 import { NotificationPermission } from "@/components/features/notifications";
 import { OfflineIndicator } from "@/components/shared/OfflineIndicator";
 import { OnboardingTour } from "@/components/features/onboarding";
+import { WhatsNewModal } from "@/components/features/whats-new";
 
 export default function DashboardLayout({
   children,
@@ -20,6 +21,7 @@ export default function DashboardLayout({
         </main>
       </div>
       <MobileNav />
+      <WhatsNewModal />
       <NotificationPermission />
       <OfflineIndicator />
       <OnboardingTour />

@@ -2,6 +2,7 @@ import React from 'react';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Tabs } from 'expo-router';
 import { theme } from '@dindin/mobile-ui';
+import { WhatsNewButton } from '../../components/features/whats-new';
 
 export default function DashboardLayout() {
   return (
@@ -24,6 +25,7 @@ export default function DashboardLayout() {
           backgroundColor: theme.colors.light.background,
         },
         headerTintColor: theme.colors.light.text.primary,
+        headerRight: () => <WhatsNewButton />,
       }}
     >
       <Tabs.Screen

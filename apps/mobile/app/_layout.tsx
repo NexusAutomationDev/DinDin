@@ -9,6 +9,7 @@ import 'react-native-reanimated';
 import { useColorScheme } from '@/components/useColorScheme';
 import { AuthProvider } from '../lib/hooks/useAuth';
 import { DinDinThemeProvider } from '../lib/hooks/useTheme';
+import { WhatsNewModal } from '../components/features/whats-new';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -55,6 +56,7 @@ function RootLayoutNav() {
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <AuthProvider>
           <Slot />
+          <WhatsNewModal />
         </AuthProvider>
       </ThemeProvider>
     </DinDinThemeProvider>
