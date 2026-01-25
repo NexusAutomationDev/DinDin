@@ -3,6 +3,7 @@ export type TransactionType = "income" | "expense";
 export type CategoryType = "income" | "expense";
 export type GoalType = "weekly" | "monthly" | "event";
 export type RecurringTransactionStatus = "active" | "paused";
+export type ScheduledTransactionStatus = "pending" | "completed" | "cancelled";
 
 // === USER ===
 export interface User {
@@ -105,6 +106,36 @@ export interface UpdateRecurringTransactionDTO {
   dayOfMonth?: number;
   status?: RecurringTransactionStatus;
   endDate?: string | null;
+}
+
+// === SCHEDULED TRANSACTION ===
+export interface ScheduledTransaction {
+  id: string;
+  type: TransactionType;
+  amount: number; // em centavos
+  description: string;
+  categoryId: string;
+  category?: Category;
+  scheduledDate: string; // YYYY-MM-DD
+  status: ScheduledTransactionStatus;
+  transactionId?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface CreateScheduledTransactionDTO {
+  type: TransactionType;
+  amount: number;
+  description: string;
+  categoryId: string;
+  scheduledDate: string; // YYYY-MM-DD (deve ser data futura)
+}
+
+export interface UpdateScheduledTransactionDTO {
+  amount?: number;
+  description?: string;
+  categoryId?: string;
+  scheduledDate?: string;
 }
 
 // === SUMMARY ===

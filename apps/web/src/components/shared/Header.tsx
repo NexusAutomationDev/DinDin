@@ -5,6 +5,7 @@ import { getStreak } from "@/app/actions/user";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeToggle } from "./ThemeToggle";
 import { ProfileDropdown } from "./ProfileDropdown";
+import { WhatsNewButton } from "../features/whats-new";
 import type { UserStreak } from "@dindin/shared";
 
 export function Header() {
@@ -47,6 +48,8 @@ export function Header() {
               </div>
             )
           )}
+
+          <WhatsNewButton />
 
           <div className="hidden h-6 w-px bg-border sm:block" />
 

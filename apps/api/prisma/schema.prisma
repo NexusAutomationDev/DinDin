@@ -32,6 +32,7 @@ model User {
   categories               Category[]
   refreshTokens            RefreshToken[]
   recurringTransactions    RecurringTransaction[]
+  scheduledTransactions    ScheduledTransaction[]
   deviceTokens             DeviceToken[]
   notificationPreference   NotificationPreference?
   userBadges               UserBadge[]
@@ -84,6 +85,7 @@ model Category {
 
   transactions            Transaction[]
   recurringTransactions   RecurringTransaction[]
+  scheduledTransactions   ScheduledTransaction[]
 
   @@map("categories")
 }
@@ -109,6 +111,9 @@ model Transaction {
   // Relacao com transacao recorrente (opcional)
   recurringTransactionId String?
   recurringTransaction   RecurringTransaction? @relation("GeneratedFrom", fields: [recurringTransactionId], references: [id], onDelete: SetNull)
+
+  // Relacao com transacao agendada (opcional)
+  scheduledTransaction   ScheduledTransaction? @relation("GeneratedScheduled")
 
   @@index([userId, date])
   @@index([userId, type])
@@ -174,6 +179,34 @@ model RecurringTransaction {
 enum RecurringTransactionStatus {
   active
   paused
+}
+
+// === SCHEDULED TRANSACTION ===
+model ScheduledTransaction {
+  id              String                      @id @default(uuid())
+  type            TransactionType
+  amount          Int                         // em centavos
+  description     String
+  categoryId      String
+  category        Category                    @relation(fields: [categoryId], references: [id])
+  userId          String
+  user            User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scheduledDate   DateTime                    @db.Date
+  status          ScheduledTransactionStatus  @default(pending)
+  transactionId   String?                     @unique
+  transaction     Transaction?                @relation("GeneratedScheduled", fields: [transactionId], references: [id], onDelete: SetNull)
+  createdAt       DateTime                    @default(now())
+  updatedAt       DateTime                    @updatedAt
+
+  @@index([userId, status])
+  @@index([scheduledDate, status])
+  @@map("scheduled_transactions")
+}
+
+enum ScheduledTransactionStatus {
+  pending
+  completed
+  cancelled
 }
 
 // === DEVICE TOKEN (FCM) ===

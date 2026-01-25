@@ -24,6 +24,7 @@ import {
 import { CategoryPicker } from "./CategoryPicker";
 import { AmountInput } from "./AmountInput";
 import { createRecurringTransaction } from "@/app/actions/recurring-transactions";
+import { createScheduledTransaction } from "@/app/actions/scheduled-transactions";
 import type { TransactionType, Category } from "@dindin/shared";
 
 interface QuickAddSheetProps {
@@ -48,7 +49,13 @@ export function QuickAddSheet({
   const [description, setDescription] = useState(initialDescription ?? "");
   const [isRecurring, setIsRecurring] = useState(false);
   const [dayOfMonth, setDayOfMonth] = useState(new Date().getDate());
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]);
   const [isPending, startTransition] = useTransition();
+
+  const isScheduled = () => {
+    const today = new Date().toISOString().split("T")[0];
+    return selectedDate > today;
+  };
 
   const handleCategorySelect = (category: Category) => {
     setCategoryId(category.id);
@@ -60,6 +67,7 @@ export function QuickAddSheet({
     setDescription("");
     setIsRecurring(false);
     setDayOfMonth(new Date().getDate());
+    setSelectedDate(new Date().toISOString().split("T")[0]);
   };
 
   const handleSubmit = () => {
@@ -82,6 +90,27 @@ export function QuickAddSheet({
           } else {
             haptics.error();
             toast.error(result.error || "Erro ao criar transação fixa");
+          }
+        });
+      } else if (isScheduled()) {
+        // Transação agendada para data futura
+        startTransition(async () => {
+          const result = await createScheduledTransaction({
+            type,
+            amount,
+            categoryId,
+            description: description || (type === "expense" ? "Gasto agendado" : "Entrada agendada"),
+            scheduledDate: selectedDate,
+          });
+
+          if (result.success) {
+            haptics.success();
+            toast.success("Transação agendada criada!");
+            resetForm();
+            onOpenChange(false);
+          } else {
+            haptics.error();
+            toast.error(result.error || "Erro ao criar transação agendada");
           }
         });
       } else {
@@ -140,13 +169,32 @@ export function QuickAddSheet({
           {/* Descrição */}
           <div>
             <label className="mb-2 block text-sm font-medium text-muted-foreground">
-              Descrição {isRecurring ? "" : "(opcional)"}
+              Descrição {isRecurring || isScheduled() ? "" : "(opcional)"}
             </label>
             <Input
               placeholder={type === "expense" ? "Ex: Almoço, Netflix..." : "Ex: Salário, Freela..."}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
+          </div>
+
+          {/* Data */}
+          <div>
+            <label className="mb-2 block text-sm font-medium text-muted-foreground">
+              Data
+            </label>
+            <Input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              min={new Date().toISOString().split("T")[0]}
+              disabled={isRecurring}
+            />
+            {isScheduled() && !isRecurring && (
+              <p className="mt-1 text-xs text-amber-600">
+                📅 Data futura - será criada como transação agendada
+              </p>
+            )}
           </div>
 
           {/* Toggle recorrente */}
@@ -200,6 +248,8 @@ export function QuickAddSheet({
               </>
             ) : isRecurring ? (
               "Criar transação fixa"
+            ) : isScheduled() ? (
+              "Agendar transação"
             ) : type === "expense" ? (
               "Registrar gasto"
             ) : (

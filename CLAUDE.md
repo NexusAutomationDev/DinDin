@@ -4,10 +4,20 @@ App de controle de gastos para jovens. Simples, visual, com emojis.
 
 ## Stack
 
-- **Frontend**: Next.js 16 + React 19 + Tailwind CSS + shadcn/ui
+- **Frontend Web**: Next.js 16 + React 19 + Tailwind CSS + shadcn/ui
+- **Frontend Mobile**: React Native + Expo
 - **Backend**: NestJS 11 + TypeScript
 - **Monorepo**: pnpm workspaces + Turborepo
 - **Database**: PostgreSQL + Prisma
+
+## Regras de Desenvolvimento
+
+**IMPORTANTE**: Sempre que editar algo no frontend web (`apps/web`), DEVE fazer as alterações correspondentes no mobile (`apps/mobile`). Isso inclui:
+- Componentes
+- Lógica de negócio
+- Tipos/interfaces
+- Chamadas de API
+- Correções de bugs
 
 ## Documentacao
 
@@ -19,7 +29,7 @@ App de controle de gastos para jovens. Simples, visual, com emojis.
 ```
 DinDin/
 ├── apps/
-│   ├── web/                    # Frontend (Next.js) - porta 3000
+│   ├── web/                    # Frontend Web (Next.js) - porta 3000
 │   │   └── src/
 │   │       ├── app/
 │   │       │   ├── (dashboard)/ # dashboard, transactions, summary, goals
@@ -30,6 +40,12 @@ DinDin/
 │   │       │   └── features/    # dashboard, transactions, summary, goals
 │   │       └── lib/
 │   │           └── mock/        # Dados fake (temporario)
+│   │
+│   ├── mobile/                 # Frontend Mobile (React Native + Expo)
+│   │   └── src/
+│   │       ├── app/            # Expo Router (file-based routing)
+│   │       ├── components/     # Componentes React Native
+│   │       └── lib/            # Utilitarios e services
 │   │
 │   └── api/                    # Backend (NestJS) - porta 3001
 │       └── src/                # Modules: auth, users, transactions, etc
@@ -102,6 +118,7 @@ Ver [docs/BACKEND.md](./docs/BACKEND.md) para lista completa.
 | Package | Nome | Descricao |
 |---------|------|-----------|
 | apps/web | @dindin/web | Frontend Next.js |
+| apps/mobile | @dindin/mobile | Frontend React Native + Expo |
 | apps/api | @dindin/api | Backend NestJS |
 | packages/shared | @dindin/shared | Types compartilhados |
 

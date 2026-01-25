@@ -13,6 +13,7 @@ import { TransactionsModule } from "./transactions";
 import { SummaryModule } from "./summary";
 import { GoalsModule } from "./goals";
 import { RecurringTransactionsModule } from "./recurring-transactions";
+import { ScheduledTransactionsModule } from "./scheduled-transactions";
 import { NotificationsModule } from "./notifications";
 import { BadgesModule } from "./badges";
 import { AuditModule } from "./audit";
@@ -54,6 +55,7 @@ import { AuditModule } from "./audit";
     SummaryModule,
     GoalsModule,
     RecurringTransactionsModule,
+    ScheduledTransactionsModule,
     NotificationsModule,
     BadgesModule,
     AuditModule,
