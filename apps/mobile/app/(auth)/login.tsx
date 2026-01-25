@@ -105,7 +105,7 @@ export default function LoginScreen() {
 
     try {
       await promptAsync();
-    } catch (error) {
+    } catch {
       errorHaptic();
       Alert.alert('Erro', 'Erro ao iniciar login com Google');
       setIsGoogleLoading(false);

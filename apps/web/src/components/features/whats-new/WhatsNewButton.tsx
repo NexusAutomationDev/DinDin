@@ -1,30 +1,40 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useCallback, useSyncExternalStore } from "react";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CURRENT_VERSION, hasNewRelease } from "@/data/releases";
 import { WhatsNewSidebar } from "./WhatsNewSidebar";
 
+// Hook to safely access localStorage (SSR-safe)
+function useHasNewRelease() {
+  const subscribe = useCallback((callback: () => void) => {
+    window.addEventListener("storage", callback);
+    return () => window.removeEventListener("storage", callback);
+  }, []);
+
+  const getSnapshot = useCallback(() => {
+    const lastSeen = localStorage.getItem("whats-new-seen-version");
+    return hasNewRelease(lastSeen);
+  }, []);
+
+  const getServerSnapshot = useCallback(() => false, []);
+
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
 export function WhatsNewButton() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [showBadge, setShowBadge] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    const lastSeen = localStorage.getItem("whats-new-seen-version");
-    setShowBadge(hasNewRelease(lastSeen));
-  }, []);
+  const [badgeDismissed, setBadgeDismissed] = useState(false);
+  const hasNew = useHasNewRelease();
+  const showBadge = hasNew && !badgeDismissed;
 
   const handleOpenSidebar = () => {
     setSidebarOpen(true);
     // Mark as seen when opening sidebar
     localStorage.setItem("whats-new-seen-version", CURRENT_VERSION);
-    setShowBadge(false);
+    setBadgeDismissed(true);
   };
-
-  if (!mounted) return null;
 
   return (
     <>

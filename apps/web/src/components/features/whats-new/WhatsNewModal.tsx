@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, X, ChevronRight } from "lucide-react";
 import {
@@ -15,22 +15,35 @@ import { CURRENT_VERSION, getLatestRelease, hasNewRelease } from "@/data/release
 import { WhatsNewCard } from "./WhatsNewCard";
 import { WhatsNewSidebar } from "./WhatsNewSidebar";
 
+// Hook to safely access localStorage (SSR-safe)
+function useHasNewRelease() {
+  const subscribe = useCallback((callback: () => void) => {
+    window.addEventListener("storage", callback);
+    return () => window.removeEventListener("storage", callback);
+  }, []);
+
+  const getSnapshot = useCallback(() => {
+    const lastSeen = localStorage.getItem("whats-new-seen-version");
+    return hasNewRelease(lastSeen);
+  }, []);
+
+  const getServerSnapshot = useCallback(() => false, []);
+
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
 export function WhatsNewModal() {
   const [open, setOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const hasNew = useHasNewRelease();
 
+  // Show modal with delay when there's a new version
   useEffect(() => {
-    setMounted(true);
-    const lastSeen = localStorage.getItem("whats-new-seen-version");
-
-    // Show modal if there's a new version
-    if (hasNewRelease(lastSeen)) {
-      // Small delay to not show immediately on page load
+    if (hasNew && !open) {
       const timer = setTimeout(() => setOpen(true), 1000);
       return () => clearTimeout(timer);
     }
-  }, []);
+  }, [hasNew]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleClose = () => {
     setOpen(false);
@@ -42,8 +55,6 @@ export function WhatsNewModal() {
     localStorage.setItem("whats-new-seen-version", CURRENT_VERSION);
     setSidebarOpen(true);
   };
-
-  if (!mounted) return null;
 
   const latestRelease = getLatestRelease();
 

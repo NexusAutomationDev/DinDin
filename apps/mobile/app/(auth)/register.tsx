@@ -123,7 +123,7 @@ export default function RegisterScreen() {
 
     try {
       await promptAsync();
-    } catch (error) {
+    } catch {
       errorHaptic();
       Alert.alert('Erro', 'Erro ao iniciar registro com Google');
       setIsGoogleLoading(false);
