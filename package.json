@@ -8,7 +8,12 @@
       "bcrypt",
       "prisma",
       "@prisma/engines",
-      "@nestjs/core"
+      "@nestjs/core",
+      "@firebase/util",
+      "esbuild",
+      "protobufjs",
+      "sharp",
+      "unrs-resolver"
     ],
     "overrides": {
       "react": "19.1.0",

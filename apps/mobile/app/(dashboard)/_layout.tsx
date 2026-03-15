@@ -76,8 +76,30 @@ export default function DashboardLayout() {
       <Tabs.Screen
         name="recurring"
         options={{
-          href: null, // Remove da tab bar
+          href: null,
           title: 'Recorrentes',
+        }}
+      />
+      {/* Novas telas — acessadas via Sidebar/links internos */}
+      <Tabs.Screen
+        name="budget"
+        options={{
+          href: null,
+          title: 'Orçamento',
+        }}
+      />
+      <Tabs.Screen
+        name="debts"
+        options={{
+          href: null,
+          title: 'Dívidas',
+        }}
+      />
+      <Tabs.Screen
+        name="ai"
+        options={{
+          href: null,
+          title: 'DinDin AI',
         }}
       />
     </Tabs>

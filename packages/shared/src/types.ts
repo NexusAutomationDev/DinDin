@@ -325,3 +325,124 @@ export interface ApiResponse<T = unknown> {
   error?: string;
   message?: string;
 }
+
+// === BUDGET ===
+export type BudgetRuleType = "needs" | "wants" | "savings" | "custom";
+
+export interface Budget {
+  id: string;
+  categoryId: string;
+  category?: Category;
+  limitAmount: number; // em centavos
+  month: string; // YYYY-MM
+  ruleType: BudgetRuleType;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface BudgetSummaryItem {
+  categoryId: string;
+  category: Category;
+  limitAmount: number;
+  spentAmount: number;
+  remainingAmount: number;
+  percentageUsed: number; // 0-100+
+  isExceeded: boolean;
+}
+
+export interface UpsertBudgetDTO {
+  categoryId: string;
+  limitAmount: number; // em centavos
+  month: string; // YYYY-MM
+  ruleType?: BudgetRuleType;
+}
+
+// === DEBT ===
+export type DebtType =
+  | "cartao_credito"
+  | "emprestimo"
+  | "cheque_especial"
+  | "financiamento"
+  | "outro";
+
+export interface Debt {
+  id: string;
+  name: string;
+  emoji: string;
+  totalAmount: number; // valor original em centavos
+  currentBalance: number; // saldo devedor atual em centavos
+  interestRate: number; // % ao mes
+  minimumPayment: number; // em centavos
+  creditor?: string | null;
+  dueDay: number; // 1-31
+  type: DebtType;
+  isActive: boolean;
+  payments?: DebtPayment[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface DebtPayment {
+  id: string;
+  debtId: string;
+  amount: number; // em centavos
+  paidAt: string; // YYYY-MM-DD
+  note?: string | null;
+  createdAt: Date;
+}
+
+export interface DebtPayoffPlan {
+  method: "snowball" | "avalanche";
+  totalMonths: number;
+  totalInterestPaid: number; // em centavos
+  totalAmountPaid: number; // em centavos
+  order: string[]; // debt IDs na ordem de quitacao
+}
+
+export interface CreateDebtDTO {
+  name: string;
+  emoji: string;
+  totalAmount: number; // em centavos
+  currentBalance: number; // em centavos
+  interestRate: number; // % ao mes
+  minimumPayment: number; // em centavos
+  creditor?: string;
+  dueDay: number; // 1-31
+  type: DebtType;
+}
+
+export interface UpdateDebtDTO {
+  name?: string;
+  emoji?: string;
+  totalAmount?: number;
+  currentBalance?: number;
+  interestRate?: number;
+  minimumPayment?: number;
+  creditor?: string;
+  dueDay?: number;
+  type?: DebtType;
+  isActive?: boolean;
+}
+
+export interface PayDebtDTO {
+  amount: number; // em centavos
+  paidAt?: string; // YYYY-MM-DD
+  note?: string;
+}
+
+// === AI CHAT ===
+export type AiMessageRole = "user" | "assistant";
+
+export interface AiMessage {
+  id: string;
+  role: AiMessageRole;
+  content: string;
+  isRead: boolean;
+  trigger?: string | null;
+  metadata?: Record<string, unknown> | null;
+  createdAt: Date;
+}
+
+export interface SendAiMessageDTO {
+  content: string;
+}

@@ -36,6 +36,10 @@ model User {
   deviceTokens             DeviceToken[]
   notificationPreference   NotificationPreference?
   userBadges               UserBadge[]
+  budgets                  Budget[]
+  debts                    Debt[]
+  debtPayments             DebtPayment[]
+  aiMessages               AiMessage[]
 
   @@map("users")
 }
@@ -86,6 +90,7 @@ model Category {
   transactions            Transaction[]
   recurringTransactions   RecurringTransaction[]
   scheduledTransactions   ScheduledTransaction[]
+  budgets                 Budget[]
 
   @@map("categories")
 }
@@ -290,4 +295,98 @@ model TokenBlacklist {
   @@index([token])
   @@index([expiresAt])
   @@map("token_blacklist")
+}
+
+// === BUDGET ===
+model Budget {
+  id          String         @id @default(uuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category       @relation(fields: [categoryId], references: [id])
+  limitAmount Int            // limite em centavos
+  month       String         // YYYY-MM (ex: "2026-03")
+  ruleType    BudgetRuleType @default(custom)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([userId, categoryId, month])
+  @@index([userId, month])
+  @@map("budgets")
+}
+
+enum BudgetRuleType {
+  needs    // 50% - necessidades
+  wants    // 30% - desejos
+  savings  // 20% - poupanca
+  custom
+}
+
+// === DEBT ===
+model Debt {
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  emoji          String
+  totalAmount    Int       // valor original em centavos
+  currentBalance Int       // saldo devedor atual em centavos
+  interestRate   Float     // % ao mes
+  minimumPayment Int       // pagamento minimo em centavos
+  creditor       String?
+  dueDay         Int       // dia de vencimento (1-31)
+  type           DebtType
+  isActive       Boolean   @default(true)
+  payments       DebtPayment[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([userId, isActive])
+  @@map("debts")
+}
+
+model DebtPayment {
+  id        String   @id @default(uuid())
+  debtId    String
+  debt      Debt     @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    Int      // em centavos
+  paidAt    DateTime @db.Date
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([debtId])
+  @@index([userId])
+  @@map("debt_payments")
+}
+
+enum DebtType {
+  cartao_credito
+  emprestimo
+  cheque_especial
+  financiamento
+  outro
+}
+
+// === AI MESSAGE ===
+model AiMessage {
+  id        String        @id @default(uuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      AiMessageRole
+  content   String        @db.Text
+  isRead    Boolean       @default(false)
+  trigger   String?       // ex: "budget_exceeded", "user_initiated"
+  metadata  Json?
+  createdAt DateTime      @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, isRead])
+  @@map("ai_messages")
+}
+
+enum AiMessageRole {
+  user
+  assistant
 }

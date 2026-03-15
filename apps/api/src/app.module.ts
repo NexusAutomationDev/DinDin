@@ -17,6 +17,9 @@ import { ScheduledTransactionsModule } from "./scheduled-transactions";
 import { NotificationsModule } from "./notifications";
 import { BadgesModule } from "./badges";
 import { AuditModule } from "./audit";
+import { BudgetsModule } from "./budgets";
+import { DebtsModule } from "./debts";
+import { AiModule } from "./ai";
 
 @Module({
   imports: [
@@ -59,6 +62,9 @@ import { AuditModule } from "./audit";
     NotificationsModule,
     BadgesModule,
     AuditModule,
+    BudgetsModule,
+    DebtsModule,
+    AiModule,
   ],
   providers: [
     {
