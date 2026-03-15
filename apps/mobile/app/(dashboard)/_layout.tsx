@@ -102,6 +102,34 @@ export default function DashboardLayout() {
           title: 'DinDin AI',
         }}
       />
+      <Tabs.Screen
+        name="investments"
+        options={{
+          href: null,
+          title: 'Investimentos',
+        }}
+      />
+      <Tabs.Screen
+        name="net-worth"
+        options={{
+          href: null,
+          title: 'Patrimônio',
+        }}
+      />
+      <Tabs.Screen
+        name="planning"
+        options={{
+          href: null,
+          title: 'Planejamento',
+        }}
+      />
+      <Tabs.Screen
+        name="income"
+        options={{
+          href: null,
+          title: 'Renda',
+        }}
+      />
     </Tabs>
   );
 }

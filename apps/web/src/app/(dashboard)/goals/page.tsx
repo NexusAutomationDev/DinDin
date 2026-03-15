@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect, useTransition, useCallback } from "react";
 import { toast } from "sonner";
 import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoalList, GoalForm, GoalEditDialog } from "@/components/features/goals";
+import { EmergencyFundCard } from "@/components/features/emergency-fund/EmergencyFundCard";
 import { fetchGoalsWithOffline, createGoalWithOffline } from "@/lib/offline";
-import type { Goal, GoalType } from "@dindin/shared";
+import { getEmergencyFundStatus } from "@/app/actions/emergency-fund";
+import type { Goal, GoalType, EmergencyFundStatus } from "@dindin/shared";
 
 export default function GoalsPage() {
   const [formOpen, setFormOpen] = useState(false);
@@ -15,16 +17,21 @@ export default function GoalsPage() {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
+  const [emergencyStatus, setEmergencyStatus] = useState<EmergencyFundStatus | null>(null);
 
-  const loadGoals = async () => {
-    const result = await fetchGoalsWithOffline();
+  const loadGoals = useCallback(async () => {
+    const [result, ef] = await Promise.all([
+      fetchGoalsWithOffline(),
+      getEmergencyFundStatus(),
+    ]);
     setGoals(result.data);
+    if (ef.success && ef.data) setEmergencyStatus(ef.data);
     setIsLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
     loadGoals(); // eslint-disable-line react-hooks/set-state-in-effect -- intentional: initial data load
-  }, []);
+  }, [loadGoals]);
 
   const handleSave = (data: {
     title: string;
@@ -89,6 +96,11 @@ export default function GoalsPage() {
           Nova meta
         </Button>
       </div>
+
+      {/* Fundo de Emergência */}
+      {emergencyStatus && (
+        <EmergencyFundCard status={emergencyStatus} onSuccess={loadGoals} />
+      )}
 
       {/* Lista */}
       <GoalList goals={goals} onGoalClick={handleGoalClick} isLoading={isLoading} />

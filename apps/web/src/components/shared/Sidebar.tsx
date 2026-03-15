@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, ArrowLeftRight, PieChart, Target, Trophy, Settings, Wallet, CreditCard, MessageCircle } from "lucide-react";
+import { Home, ArrowLeftRight, PieChart, Target, Trophy, Settings, Wallet, CreditCard, MessageCircle, TrendingUp, BarChart3, LineChart, Banknote } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UnreadBadge } from "@/components/features/ai";
 import { useAiPolling } from "@/lib/hooks/useAiPolling";
@@ -14,6 +14,10 @@ const navItems = [
   { href: "/goals", icon: Target, label: "Metas" },
   { href: "/budget", icon: Wallet, label: "Orçamento" },
   { href: "/debts", icon: CreditCard, label: "Dívidas" },
+  { href: "/investments", icon: TrendingUp, label: "Investimentos" },
+  { href: "/net-worth", icon: BarChart3, label: "Patrimônio" },
+  { href: "/planning", icon: LineChart, label: "Planejamento" },
+  { href: "/income", icon: Banknote, label: "Renda" },
   { href: "/badges", icon: Trophy, label: "Conquistas" },
   { href: "/settings", icon: Settings, label: "Configurações" },
 ];

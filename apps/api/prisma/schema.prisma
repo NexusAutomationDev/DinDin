@@ -40,6 +40,10 @@ model User {
   debts                    Debt[]
   debtPayments             DebtPayment[]
   aiMessages               AiMessage[]
+  investments              Investment[]
+  investmentEntries        InvestmentEntry[]
+  longTermPlan             LongTermPlan?
+  incomeSources            IncomeSource[]
 
   @@map("users")
 }
@@ -155,6 +159,7 @@ enum GoalType {
   weekly
   monthly
   event
+  emergency_fund
 }
 
 // === RECURRING TRANSACTION ===
@@ -389,4 +394,112 @@ model AiMessage {
 enum AiMessageRole {
   user
   assistant
+}
+
+// === INVESTMENT ===
+model Investment {
+  id            String            @id @default(uuid())
+  userId        String
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  emoji         String            @default("📈")
+  type          InvestmentType
+  institution   String?
+  initialAmount Int               // centavos — total aportado
+  currentValue  Int               // centavos — valor atual (atualizado manualmente)
+  isActive      Boolean           @default(true)
+  entries       InvestmentEntry[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([userId, isActive])
+  @@map("investments")
+}
+
+model InvestmentEntry {
+  id           String              @id @default(uuid())
+  investmentId String
+  investment   Investment          @relation(fields: [investmentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         InvestmentEntryType
+  amount       Int                 // centavos
+  note         String?
+  date         DateTime            @db.Date
+  createdAt    DateTime            @default(now())
+
+  @@index([investmentId])
+  @@map("investment_entries")
+}
+
+enum InvestmentType {
+  poupanca
+  cdb
+  lci_lca
+  tesouro_direto
+  acoes
+  fii
+  crypto
+  previdencia
+  outro
+}
+
+enum InvestmentEntryType {
+  deposit    // aporte
+  withdrawal // resgate
+  yield      // rendimento registrado manualmente
+}
+
+// === LONG-TERM PLAN ===
+model LongTermPlan {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentAge           Int      @default(30)
+  retirementAge        Int      @default(65)
+  desiredMonthlyIncome Int      // centavos — renda desejada na aposentadoria
+  expectedReturnRate   Float    @default(8.0)  // % ao ano
+  inflationRate        Float    @default(4.0)  // % ao ano
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("long_term_plans")
+}
+
+// === INCOME SOURCE ===
+model IncomeSource {
+  id         String          @id @default(uuid())
+  userId     String
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  emoji      String          @default("💰")
+  type       IncomeSourceType
+  amount     Int             // centavos — valor mensal esperado
+  frequency  IncomeFrequency @default(monthly)
+  goalAmount Int?            // centavos — meta de renda para esta fonte
+  isActive   Boolean         @default(true)
+  notes      String?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([userId, isActive])
+  @@map("income_sources")
+}
+
+enum IncomeSourceType {
+  salary
+  freelance
+  dividends
+  rent
+  pension
+  business
+  other
+}
+
+enum IncomeFrequency {
+  weekly
+  biweekly
+  monthly
+  yearly
+  variable
 }

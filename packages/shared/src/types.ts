@@ -1,7 +1,7 @@
 // === ENUMS ===
 export type TransactionType = "income" | "expense";
 export type CategoryType = "income" | "expense";
-export type GoalType = "weekly" | "monthly" | "event";
+export type GoalType = "weekly" | "monthly" | "event" | "emergency_fund";
 export type RecurringTransactionStatus = "active" | "paused";
 export type ScheduledTransactionStatus = "pending" | "completed" | "cancelled";
 
@@ -445,4 +445,216 @@ export interface AiMessage {
 
 export interface SendAiMessageDTO {
   content: string;
+}
+
+// === EMERGENCY FUND ===
+export interface EmergencyFundStatus {
+  targetAmount: number; // 6x gastos médios mensais (centavos)
+  currentAmount: number; // saldo atual da meta emergency_fund (centavos)
+  monthsCovered: number; // currentAmount / avgMonthlyExpenses
+  targetMonths: number; // sempre 6
+  avgMonthlyExpenses: number; // média dos últimos 3 meses (centavos)
+  percentage: number; // currentAmount / targetAmount * 100
+  goalId: string | null; // id da Goal emergency_fund se existir
+}
+
+// === INVESTMENTS ===
+export type InvestmentType =
+  | "poupanca"
+  | "cdb"
+  | "lci_lca"
+  | "tesouro_direto"
+  | "acoes"
+  | "fii"
+  | "crypto"
+  | "previdencia"
+  | "outro";
+
+export type InvestmentEntryType = "deposit" | "withdrawal" | "yield";
+
+export interface Investment {
+  id: string;
+  name: string;
+  emoji: string;
+  type: InvestmentType;
+  institution?: string | null;
+  initialAmount: number; // total aportado (centavos)
+  currentValue: number; // valor atual (centavos)
+  gainAmount: number; // currentValue - initialAmount
+  gainPercentage: number; // gainAmount / initialAmount * 100
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface InvestmentEntry {
+  id: string;
+  investmentId: string;
+  type: InvestmentEntryType;
+  amount: number; // centavos
+  note?: string | null;
+  date: string; // YYYY-MM-DD
+}
+
+export interface InvestmentSummary {
+  totalInvested: number; // soma de initialAmount dos ativos ativos
+  totalCurrentValue: number; // soma de currentValue dos ativos ativos
+  totalGain: number; // totalCurrentValue - totalInvested
+  gainPercentage: number; // totalGain / totalInvested * 100
+  byType: { type: InvestmentType; amount: number; percentage: number }[];
+}
+
+export interface CreateInvestmentDTO {
+  name: string;
+  emoji?: string;
+  type: InvestmentType;
+  institution?: string;
+  initialAmount: number; // centavos
+  currentValue: number; // centavos
+}
+
+export interface UpdateInvestmentDTO {
+  name?: string;
+  emoji?: string;
+  institution?: string;
+  currentValue?: number;
+  isActive?: boolean;
+}
+
+export interface CreateInvestmentEntryDTO {
+  type: InvestmentEntryType;
+  amount: number; // centavos
+  note?: string;
+  date?: string; // YYYY-MM-DD
+}
+
+// === SCORE DE SAÚDE FINANCEIRA ===
+export interface FinancialHealthScore {
+  total: number; // 0–100
+  breakdown: {
+    budget: number; // 0–20
+    savings: number; // 0–20
+    debt: number; // 0–20
+    emergency: number; // 0–20
+    streak: number; // 0–20
+  };
+  level: "crítico" | "atenção" | "regular" | "bom" | "excelente";
+}
+
+// === PATRIMÔNIO LÍQUIDO ===
+export interface NetWorth {
+  assets: number; // investimentos + goals (centavos)
+  liabilities: number; // debts.currentBalance (centavos)
+  netWorth: number; // assets - liabilities
+  breakdown: {
+    investments: number;
+    goals: number;
+    debts: number;
+  };
+}
+
+// === PLANEJAMENTO DE LONGO PRAZO ===
+export interface LongTermPlan {
+  id: string;
+  currentAge: number;
+  retirementAge: number;
+  desiredMonthlyIncome: number; // centavos
+  expectedReturnRate: number;   // % ao ano
+  inflationRate: number;        // % ao ano
+}
+
+export interface UpsertLongTermPlanDTO {
+  currentAge: number;
+  retirementAge: number;
+  desiredMonthlyIncome: number; // centavos
+  expectedReturnRate?: number;
+  inflationRate?: number;
+}
+
+export interface RetirementSimulation {
+  yearsToRetirement: number;
+  requiredPatrimony: number;          // centavos
+  monthlyContributionNeeded: number;  // centavos
+  currentPatrimony: number;           // centavos
+  monthlyContributionCurrent: number; // centavos
+  isOnTrack: boolean;
+  plan: LongTermPlan;
+}
+
+export interface FinancialIndependenceSimulation {
+  currentMonthlyExpenses: number;    // centavos
+  requiredPatrimony: number;         // centavos — 25x gastos anuais
+  currentPatrimony: number;          // centavos
+  yearsToFI: number;
+  monthlyContributionNeeded: number; // centavos
+  isAchieved: boolean;
+}
+
+export interface CompoundInterestProjection {
+  finalAmount: number;      // centavos
+  totalContributed: number; // centavos
+  totalInterest: number;    // centavos
+  yearlyBreakdown: { year: number; amount: number; contributed: number }[];
+}
+
+export interface CompoundInterestDTO {
+  initialAmount: number;       // centavos
+  monthlyContribution: number; // centavos
+  annualRate: number;          // % ao ano
+  years: number;
+}
+
+// === FONTES DE RENDA ===
+export type IncomeSourceType =
+  | "salary"
+  | "freelance"
+  | "dividends"
+  | "rent"
+  | "pension"
+  | "business"
+  | "other";
+
+export type IncomeFrequency = "weekly" | "biweekly" | "monthly" | "yearly" | "variable";
+
+export interface IncomeSource {
+  id: string;
+  name: string;
+  emoji: string;
+  type: IncomeSourceType;
+  amount: number; // centavos
+  frequency: IncomeFrequency;
+  goalAmount?: number | null;
+  isActive: boolean;
+  notes?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IncomeSummary {
+  totalMonthlyIncome: number; // centavos normalizados para mês
+  totalGoalAmount: number;    // centavos
+  progressToGoal: number;     // %
+  byType: { type: IncomeSourceType; amount: number; percentage: number }[];
+  avgMonthlyExpenses: number; // centavos
+  savingsRate: number;        // %
+}
+
+export interface CreateIncomeSourceDTO {
+  name: string;
+  emoji?: string;
+  type: IncomeSourceType;
+  amount: number;
+  frequency?: IncomeFrequency;
+  goalAmount?: number;
+  notes?: string;
+}
+
+export interface UpdateIncomeSourceDTO {
+  name?: string;
+  emoji?: string;
+  amount?: number;
+  frequency?: IncomeFrequency;
+  goalAmount?: number;
+  isActive?: boolean;
+  notes?: string;
 }
