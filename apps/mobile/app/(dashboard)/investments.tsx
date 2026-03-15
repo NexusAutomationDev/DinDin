@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/hooks/useTheme';
 import { getInvestments, getInvestmentSummary, deleteInvestment } from '../../lib/api/investments';
-import type { Investment, InvestmentSummary, InvestmentType } from '@dindin/shared';
+import type { Investment, InvestmentSummary } from '@dindin/shared';
 
 function formatMoney(cents: number) {
   return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

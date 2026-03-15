@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -209,7 +209,7 @@ function FITab() {
                 style={[
                   styles.progressFill,
                   {
-                    width: `${pct}%` as any,
+                    width: `${pct}%` as `${number}%`,
                     backgroundColor: pct >= 50 ? '#6366F1' : '#F97316',
                   },
                 ]}
@@ -373,7 +373,7 @@ type TabKey = (typeof TABS)[number]['key'];
 export default function PlanningScreen() {
   const { colors } = useTheme();
   const [tab, setTab] = useState<TabKey>('retirement');
-  const [refreshing, setRefreshing] = useState(false);
+  const [refreshing] = useState(false);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>

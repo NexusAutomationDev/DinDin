@@ -54,7 +54,7 @@ function HealthScoreCard({ score }: { score: FinancialHealthScore }) {
       </View>
 
       <View style={styles.progressBg}>
-        <View style={[styles.progressFill, { width: `${pct}%` as any, backgroundColor: color }]} />
+        <View style={[styles.progressFill, { width: `${pct}%` as `${number}%`, backgroundColor: color }]} />
       </View>
 
       <View style={styles.breakdownRow}>
@@ -62,7 +62,7 @@ function HealthScoreCard({ score }: { score: FinancialHealthScore }) {
           <View key={key} style={styles.breakdownItem}>
             <Text style={{ fontSize: 16 }}>{BREAKDOWN_META[key].emoji}</Text>
             <View style={styles.breakdownBar}>
-              <View style={[styles.breakdownFill, { width: `${(val / 20) * 100}%` as any, backgroundColor: color }]} />
+              <View style={[styles.breakdownFill, { width: `${(val / 20) * 100}%` as `${number}%`, backgroundColor: color }]} />
             </View>
             <Text style={styles.breakdownVal}>{val}/20</Text>
           </View>

@@ -143,7 +143,7 @@ function IncomeCard({
               style={[
                 styles.progressFill,
                 {
-                  width: `${Math.min(100, (monthlyAmount / source.goalAmount) * 100)}%` as any,
+                  width: `${Math.min(100, (monthlyAmount / source.goalAmount) * 100)}%` as `${number}%`,
                 },
               ]}
             />
