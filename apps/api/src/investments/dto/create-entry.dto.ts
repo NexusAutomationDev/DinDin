@@ -4,11 +4,11 @@ const ENTRY_TYPES = ['deposit', 'withdrawal', 'yield'] as const;
 
 export class CreateInvestmentEntryDto {
   @IsIn(ENTRY_TYPES)
-  type: typeof ENTRY_TYPES[number];
+  type!: typeof ENTRY_TYPES[number];
 
   @IsInt()
   @IsPositive()
-  amount: number;
+  amount!: number;
 
   @IsOptional()
   @IsString()

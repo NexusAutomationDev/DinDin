@@ -1,6 +1,6 @@
 import { Controller, Get, Post } from '@nestjs/common';
 import { EmergencyFundService } from './emergency-fund.service';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentUser } from '../auth/current-user.decorator';
 
 @Controller('emergency-fund')
 export class EmergencyFundController {

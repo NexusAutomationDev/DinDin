@@ -1,4 +1,4 @@
-import { apiClient } from './client';
+import { apiClient } from '../utils/api-client';
 import type { FinancialHealthScore, NetWorth } from '@dindin/shared';
 
 export async function getFinancialHealthScore(): Promise<FinancialHealthScore> {

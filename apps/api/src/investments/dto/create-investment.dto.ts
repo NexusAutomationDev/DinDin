@@ -9,14 +9,14 @@ export class CreateInvestmentDto {
   @IsString()
   @MinLength(1)
   @MaxLength(100)
-  name: string;
+  name!: string;
 
   @IsOptional()
   @IsString()
   emoji?: string;
 
   @IsIn(INVESTMENT_TYPES)
-  type: typeof INVESTMENT_TYPES[number];
+  type!: typeof INVESTMENT_TYPES[number];
 
   @IsOptional()
   @IsString()
@@ -25,9 +25,9 @@ export class CreateInvestmentDto {
 
   @IsInt()
   @IsPositive()
-  initialAmount: number;
+  initialAmount!: number;
 
   @IsInt()
   @IsPositive()
-  currentValue: number;
+  currentValue!: number;
 }

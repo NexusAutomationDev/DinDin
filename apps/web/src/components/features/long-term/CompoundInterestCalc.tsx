@@ -108,7 +108,7 @@ export function CompoundInterestCalc() {
                 />
                 <YAxis tickFormatter={formatMoneyShort} tick={{ fontSize: 10 }} width={60} />
                 <Tooltip
-                  formatter={(value: number) => formatMoney(value * 100)}
+                  formatter={(value) => formatMoney((value as number) * 100)}
                   labelFormatter={(label) => label}
                 />
                 <Legend wrapperStyle={{ fontSize: 11 }} />

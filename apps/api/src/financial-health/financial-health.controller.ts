@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { FinancialHealthService } from './financial-health.service';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentUser } from '../auth/current-user.decorator';
 
 @Controller('financial-health')
 export class FinancialHealthController {

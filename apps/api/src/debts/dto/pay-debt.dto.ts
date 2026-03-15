@@ -3,7 +3,7 @@ import { IsDateString, IsInt, IsOptional, IsString, MaxLength, Min } from 'class
 export class PayDebtDto {
   @IsInt()
   @Min(1)
-  amount: number; // em centavos
+  amount!: number; // em centavos
 
   @IsOptional()
   @IsDateString()

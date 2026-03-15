@@ -7,18 +7,18 @@ export class CreateIncomeSourceDto {
   @IsString()
   @MinLength(1)
   @MaxLength(100)
-  name: string;
+  name!: string;
 
   @IsOptional()
   @IsString()
   emoji?: string;
 
   @IsIn(TYPES)
-  type: typeof TYPES[number];
+  type!: typeof TYPES[number];
 
   @IsInt()
   @IsPositive()
-  amount: number; // centavos
+  amount!: number; // centavos
 
   @IsOptional()
   @IsIn(FREQS)

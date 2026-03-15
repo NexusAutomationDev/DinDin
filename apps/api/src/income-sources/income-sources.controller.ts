@@ -2,7 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param } from '@nestjs/common'
 import { IncomeSourcesService } from './income-sources.service';
 import { CreateIncomeSourceDto } from './dto/create-income-source.dto';
 import { UpdateIncomeSourceDto } from './dto/update-income-source.dto';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentUser } from '../auth/current-user.decorator';
 
 @Controller('income-sources')
 export class IncomeSourcesController {

@@ -119,7 +119,7 @@ export class AiService {
         content: dto.content,
         isRead: false,
         trigger: dto.trigger,
-        metadata: dto.metadata ?? undefined,
+        metadata: (dto.metadata ?? undefined) as object | undefined,
       },
     });
 

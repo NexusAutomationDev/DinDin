@@ -4,16 +4,16 @@ export class UpsertLongTermPlanDto {
   @IsInt()
   @Min(18)
   @Max(80)
-  currentAge: number;
+  currentAge!: number;
 
   @IsInt()
   @Min(40)
   @Max(90)
-  retirementAge: number;
+  retirementAge!: number;
 
   @IsInt()
   @Min(1)
-  desiredMonthlyIncome: number; // centavos
+  desiredMonthlyIncome!: number; // centavos
 
   @IsOptional()
   @IsNumber()

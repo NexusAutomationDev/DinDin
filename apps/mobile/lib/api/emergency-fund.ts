@@ -1,4 +1,4 @@
-import { apiClient } from './client';
+import { apiClient } from '../utils/api-client';
 import type { EmergencyFundStatus } from '@dindin/shared';
 
 export async function getEmergencyFundStatus(): Promise<EmergencyFundStatus> {

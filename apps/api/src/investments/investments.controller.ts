@@ -3,7 +3,7 @@ import { InvestmentsService } from './investments.service';
 import { CreateInvestmentDto } from './dto/create-investment.dto';
 import { UpdateInvestmentDto } from './dto/update-investment.dto';
 import { CreateInvestmentEntryDto } from './dto/create-entry.dto';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentUser } from '../auth/current-user.decorator';
 
 @Controller('investments')
 export class InvestmentsController {

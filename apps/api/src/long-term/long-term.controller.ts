@@ -2,7 +2,7 @@ import { Controller, Get, Put, Post, Body } from '@nestjs/common';
 import { LongTermService } from './long-term.service';
 import { UpsertLongTermPlanDto } from './dto/upsert-plan.dto';
 import { CompoundInterestDto } from './dto/compound-interest.dto';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentUser } from '../auth/current-user.decorator';
 
 @Controller('long-term')
 export class LongTermController {
