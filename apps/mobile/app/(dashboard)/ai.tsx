@@ -83,7 +83,7 @@ export default function AiScreen() {
   async function handleClear() {
     if (isClearing || isSending) return;
     setIsClearing(true);
-    try { await archiveAiMessages(); } catch {}
+    try { await archiveAiMessages(); } catch { /* ignore */ }
     setMessages([]);
     setIsClearing(false);
   }
@@ -131,7 +131,7 @@ export default function AiScreen() {
     try {
       const AsyncStorage = require('@react-native-async-storage/async-storage').default;
       token = await AsyncStorage.getItem('@dindin:access_token');
-    } catch {}
+    } catch { /* ignore */ }
 
     const fd = new FormData();
     if (content) fd.append('content', content);
@@ -203,7 +203,7 @@ export default function AiScreen() {
             } else if (event.type === 'error') {
               setMessages((prev) => prev.filter((m) => m.id !== tempAssistantId));
             }
-          } catch {}
+          } catch { /* ignore malformed SSE line */ }
         }
       }
     } catch {

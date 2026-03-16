@@ -27,6 +27,10 @@ export default [
         clearTimeout: 'readonly',
         setInterval: 'readonly',
         clearInterval: 'readonly',
+        fetch: 'readonly',
+        FormData: 'readonly',
+        TextDecoder: 'readonly',
+        URL: 'readonly',
         // React
         React: 'readonly',
         JSX: 'readonly',
