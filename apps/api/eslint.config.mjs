@@ -32,6 +32,9 @@ export default [
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
       "@typescript-eslint/no-explicit-any": "off",
       "no-console": "off",
+      // TypeScript already handles undefined references — no-undef causes
+      // false positives for global types like Express.Multer.File
+      "no-undef": "off",
     },
   },
 ];

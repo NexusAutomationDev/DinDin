@@ -800,7 +800,7 @@ export class AiService {
     res: import('express').Response,
   ): Promise<void> {
     const send = (data: object) => {
-      try { res.write(`data: ${JSON.stringify(data)}\n\n`); } catch {}
+      try { res.write(`data: ${JSON.stringify(data)}\n\n`); } catch { /* ignore write errors on closed connection */ }
     };
 
     try {
@@ -979,7 +979,7 @@ export class AiService {
       this.logger.error('Erro no streaming de IA', error);
       send({ type: 'error', message: 'Erro ao processar. Tenta de novo!' });
     } finally {
-      try { res.end(); } catch {}
+      try { res.end(); } catch { /* ignore end errors on already closed connection */ }
     }
   }
 
