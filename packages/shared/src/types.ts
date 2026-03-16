@@ -447,6 +447,11 @@ export interface SendAiMessageDTO {
   content: string;
 }
 
+export interface SendAiMessageResponse {
+  userMessage: AiMessage;
+  assistantMessage: AiMessage;
+}
+
 // === EMERGENCY FUND ===
 export interface EmergencyFundStatus {
   targetAmount: number; // 6x gastos médios mensais (centavos)

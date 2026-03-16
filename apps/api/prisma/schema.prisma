@@ -44,6 +44,7 @@ model User {
   investmentEntries        InvestmentEntry[]
   longTermPlan             LongTermPlan?
   incomeSources            IncomeSource[]
+  userProfile              UserProfile?
 
   @@map("users")
 }
@@ -381,13 +382,15 @@ model AiMessage {
   user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   role      AiMessageRole
   content   String        @db.Text
-  isRead    Boolean       @default(false)
-  trigger   String?       // ex: "budget_exceeded", "user_initiated"
-  metadata  Json?
-  createdAt DateTime      @default(now())
+  isRead      Boolean       @default(false)
+  isArchived  Boolean       @default(false)
+  trigger     String?
+  metadata    Json?
+  createdAt   DateTime      @default(now())
 
   @@index([userId, createdAt])
   @@index([userId, isRead])
+  @@index([userId, isArchived])
   @@map("ai_messages")
 }
 
@@ -502,4 +505,26 @@ enum IncomeFrequency {
   monthly
   yearly
   variable
+}
+
+// === USER PROFILE (informações pessoais para a IA) ===
+model UserProfile {
+  id                     String   @id @default(uuid())
+  userId                 String   @unique
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profissao              String?
+  empresa                String?
+  vinculoEmpregaticio    String?  // CLT, PJ, MEI, autonomo, empresario, servidor, desempregado
+  regimeTributario       String?  // simples_nacional, lucro_presumido, mei, irpf_autonomo
+  faturamentoBrutoMensal Int?     // centavos — faturamento bruto PJ/MEI (antes dos impostos)
+  rendaBrutaMensal       Int?     // centavos — renda bruta CLT (salário bruto)
+  taxaHoraria            Int?     // centavos — valor da hora de trabalho
+  horasPorDia            Float?
+  diasPorMes             Int?
+  sonhos                 String?
+  anotacoes              String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@map("user_profiles")
 }

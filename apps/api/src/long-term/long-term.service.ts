@@ -213,7 +213,7 @@ export class LongTermService {
     });
   }
 
-  private buildDefaultPlan(userId: string): LongTermPlan {
+  private buildDefaultPlan(_userId: string): LongTermPlan {
     return {
       id: '',
       currentAge: 30,

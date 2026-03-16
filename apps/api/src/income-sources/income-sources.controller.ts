@@ -3,6 +3,7 @@ import { IncomeSourcesService } from './income-sources.service';
 import { CreateIncomeSourceDto } from './dto/create-income-source.dto';
 import { UpdateIncomeSourceDto } from './dto/update-income-source.dto';
 import { CurrentUser } from '../auth/current-user.decorator';
+import { User } from '@dindin/shared';
 
 @Controller('income-sources')
 export class IncomeSourcesController {
@@ -10,31 +11,31 @@ export class IncomeSourcesController {
 
   // Rota fixa ANTES de /:id
   @Get('summary')
-  getSummary(@CurrentUser() userId: string) {
-    return this.incomeSourcesService.getSummary(userId);
+  getSummary(@CurrentUser() user: User) {
+    return this.incomeSourcesService.getSummary(user.id);
   }
 
   @Get()
-  findAll(@CurrentUser() userId: string) {
-    return this.incomeSourcesService.findAll(userId);
+  findAll(@CurrentUser() user: User) {
+    return this.incomeSourcesService.findAll(user.id);
   }
 
   @Post()
-  create(@CurrentUser() userId: string, @Body() dto: CreateIncomeSourceDto) {
-    return this.incomeSourcesService.create(userId, dto);
+  create(@CurrentUser() user: User, @Body() dto: CreateIncomeSourceDto) {
+    return this.incomeSourcesService.create(user.id, dto);
   }
 
   @Put(':id')
   update(
-    @CurrentUser() userId: string,
+    @CurrentUser() user: User,
     @Param('id') id: string,
     @Body() dto: UpdateIncomeSourceDto,
   ) {
-    return this.incomeSourcesService.update(userId, id, dto);
+    return this.incomeSourcesService.update(user.id, id, dto);
   }
 
   @Delete(':id')
-  delete(@CurrentUser() userId: string, @Param('id') id: string) {
-    return this.incomeSourcesService.delete(userId, id);
+  delete(@CurrentUser() user: User, @Param('id') id: string) {
+    return this.incomeSourcesService.delete(user.id, id);
   }
 }
