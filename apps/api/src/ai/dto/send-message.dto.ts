@@ -1,7 +1,8 @@
-import { IsString, MaxLength } from 'class-validator';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class SendMessageDto {
+  @IsOptional()
   @IsString()
   @MaxLength(4000)
-  content: string;
+  content?: string;
 }

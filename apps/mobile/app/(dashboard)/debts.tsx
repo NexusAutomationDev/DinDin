@@ -9,7 +9,6 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { theme } from '@dindin/mobile-ui';
 import { useTheme } from '../../lib/hooks/useTheme';
 import { getDebts, getPayoffPlan, payDebt } from '../../lib/api/debts';
 import type { Debt, DebtPayoffPlan } from '@dindin/shared';
@@ -54,7 +53,7 @@ function DebtCard({ debt, onPay }: { debt: Debt; onPay: () => void }) {
       <Text style={styles.balanceSub}>{debt.interestRate.toFixed(1)}% ao mês · vence dia {debt.dueDay}</Text>
 
       <View style={styles.progressBg}>
-        <View style={[styles.progressFill, { width: `${paidPct}%` as any }]} />
+        <View style={[styles.progressFill, { width: `${paidPct}%` as `${number}%` }]} />
       </View>
       <Text style={styles.cardMuted}>{paidPct}% quitado · mínimo {formatMoney(debt.minimumPayment)}/mês</Text>
 

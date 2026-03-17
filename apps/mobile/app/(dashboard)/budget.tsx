@@ -4,12 +4,9 @@ import {
   StyleSheet,
   ScrollView,
   RefreshControl,
-  TouchableOpacity,
-  Alert,
   Text,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { theme } from '@dindin/mobile-ui';
 import { useTheme } from '../../lib/hooks/useTheme';
 import { getBudgetSummary } from '../../lib/api/budgets';
 import type { BudgetSummaryItem } from '@dindin/shared';
@@ -38,7 +35,7 @@ function BudgetCard({ item }: { item: BudgetSummaryItem }) {
 
       {/* Barra de progresso */}
       <View style={styles.progressBg}>
-        <View style={[styles.progressFill, { width: `${pct}%` as any, backgroundColor: barColor }]} />
+        <View style={[styles.progressFill, { width: `${pct}%` as `${number}%`, backgroundColor: barColor }]} />
       </View>
 
       <View style={styles.cardFooter}>

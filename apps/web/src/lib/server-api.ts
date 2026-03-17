@@ -67,13 +67,14 @@ async function refreshAccessToken(): Promise<boolean> {
 type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
+  formData?: FormData;
 };
 
 export async function serverRequest<T>(
   endpoint: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const { method = "GET", body } = options;
+  const { method = "GET", body, formData } = options;
 
   const headers: Record<string, string> = {};
   const accessToken = await getAccessToken();
@@ -85,11 +86,14 @@ export async function serverRequest<T>(
   if (body) {
     headers["Content-Type"] = "application/json";
   }
+  // formData: não setar Content-Type — o fetch define automaticamente com boundary
+
+  const fetchBody = formData ? formData : body ? JSON.stringify(body) : undefined;
 
   let response = await fetch(`${API_URL}${endpoint}`, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: fetchBody,
     cache: "no-store",
   });
 
@@ -102,7 +106,7 @@ export async function serverRequest<T>(
       response = await fetch(`${API_URL}${endpoint}`, {
         method,
         headers,
-        body: body ? JSON.stringify(body) : undefined,
+        body: fetchBody,
         cache: "no-store",
       });
     } else {
@@ -127,6 +131,7 @@ export async function serverRequest<T>(
 export const serverApi = {
   get: <T>(endpoint: string) => serverRequest<T>(endpoint, { method: "GET" }),
   post: <T>(endpoint: string, body: unknown) => serverRequest<T>(endpoint, { method: "POST", body }),
+  postForm: <T>(endpoint: string, formData: FormData) => serverRequest<T>(endpoint, { method: "POST", formData }),
   put: <T>(endpoint: string, body: unknown) => serverRequest<T>(endpoint, { method: "PUT", body }),
   patch: <T>(endpoint: string, body: unknown) => serverRequest<T>(endpoint, { method: "PATCH", body }),
   delete: <T>(endpoint: string) => serverRequest<T>(endpoint, { method: "DELETE" }),

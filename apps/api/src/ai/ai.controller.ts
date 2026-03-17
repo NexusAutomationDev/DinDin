@@ -1,18 +1,21 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
-  Headers,
   Patch,
   Post,
   Query,
+  Res,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { AiService } from './ai.service';
 import { SendMessageDto } from './dto/send-message.dto';
-import { WebhookMessageDto } from './dto/webhook-message.dto';
 import { QueryMessagesDto } from './dto/query-messages.dto';
 import { CurrentUser } from '../auth/current-user.decorator';
-import { Public } from '../auth/public.decorator';
 import { User } from '@dindin/shared';
 
 @Controller('ai')
@@ -25,30 +28,49 @@ export class AiController {
   }
 
   @Post('messages')
-  sendMessage(@CurrentUser() user: User, @Body() dto: SendMessageDto) {
-    return this.aiService.sendMessage(user.id, dto);
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 20 * 1024 * 1024 } }))
+  sendMessage(
+    @CurrentUser() user: User,
+    @Body() dto: SendMessageDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    return this.aiService.sendMessage(user.id, dto, file);
   }
 
-  // GET /ai/messages/unread - retorna contagem de mensagens nao lidas
+  @Post('messages/stream')
+  @SkipThrottle()
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 20 * 1024 * 1024 } }))
+  async sendMessageStream(
+    @CurrentUser() user: User,
+    @Body() dto: SendMessageDto,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Res() res: import('express').Response,
+  ) {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders();
+    await this.aiService.sendMessageStream(user.id, dto, file, res);
+  }
+
   @Get('messages/unread')
   getUnreadCount(@CurrentUser() user: User) {
     return this.aiService.getUnreadCount(user.id);
   }
 
-  // PATCH /ai/messages/read - marca todas como lidas
   @Patch('messages/read')
   markAllRead(@CurrentUser() user: User) {
     return this.aiService.markAllRead(user.id);
   }
 
-  // POST /ai/webhook/message - chamado pelo n8n para salvar resposta da IA
-  // Rota publica, validacao feita via x-webhook-secret header
-  @Public()
-  @Post('webhook/message')
-  handleWebhookCallback(
-    @Headers('x-webhook-secret') secret: string | undefined,
-    @Body() dto: WebhookMessageDto,
-  ) {
-    return this.aiService.handleWebhookCallback(secret, dto);
+  @Patch('messages/archive')
+  archiveMessages(@CurrentUser() user: User) {
+    return this.aiService.archiveMessages(user.id);
+  }
+
+  @Delete('memory')
+  clearMemory(@CurrentUser() user: User) {
+    return this.aiService.clearMemory(user.id);
   }
 }

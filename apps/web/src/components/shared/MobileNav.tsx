@@ -2,19 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, ArrowLeftRight, PieChart, Target, MessageCircle, Wallet } from "lucide-react";
+import { Home, ArrowLeftRight, PieChart, Target, MessageCircle, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UnreadBadge } from "@/components/features/ai";
 import { useAiPolling } from "@/lib/hooks/useAiPolling";
 
 // Mobile nav: 6 itens max para caber na tela
-// Budget, Debts e Badges ficam acessíveis via menu ou Settings
 const navItems = [
   { href: "/dashboard", icon: Home, label: "Início" },
   { href: "/transactions", icon: ArrowLeftRight, label: "Transações" },
   { href: "/summary", icon: PieChart, label: "Resumo" },
   { href: "/goals", icon: Target, label: "Metas" },
-  { href: "/budget", icon: Wallet, label: "Orçamento" },
+  { href: "/investments", icon: TrendingUp, label: "Invest." },
 ];
 
 export function MobileNav() {

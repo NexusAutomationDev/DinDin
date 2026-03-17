@@ -20,6 +20,11 @@ import { AuditModule } from "./audit";
 import { BudgetsModule } from "./budgets";
 import { DebtsModule } from "./debts";
 import { AiModule } from "./ai";
+import { EmergencyFundModule } from "./emergency-fund/emergency-fund.module";
+import { InvestmentsModule } from "./investments/investments.module";
+import { FinancialHealthModule } from "./financial-health/financial-health.module";
+import { LongTermModule } from "./long-term/long-term.module";
+import { IncomeSourcesModule } from "./income-sources/income-sources.module";
 
 @Module({
   imports: [
@@ -65,6 +70,11 @@ import { AiModule } from "./ai";
     BudgetsModule,
     DebtsModule,
     AiModule,
+    EmergencyFundModule,
+    InvestmentsModule,
+    FinancialHealthModule,
+    LongTermModule,
+    IncomeSourcesModule,
   ],
   providers: [
     {

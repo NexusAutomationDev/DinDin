@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import {
   BalanceCard,
@@ -10,13 +10,18 @@ import {
   StreakBadge,
 } from "@/components/features/dashboard";
 import { QuickAddSheet } from "@/components/features/transactions";
+import { HealthScoreWidget } from "@/components/features/financial-health/HealthScoreWidget";
+import { NetWorthCard } from "@/components/features/financial-health/NetWorthCard";
 import { createTransaction } from "@/app/actions/transactions";
+import { getFinancialHealthScore, getNetWorth } from "@/app/actions/financial-health";
 import type {
   TransactionType,
   Transaction,
   BalanceInfo,
   DailySummary as DailySummaryType,
   UserStreak,
+  FinancialHealthScore,
+  NetWorth,
 } from "@dindin/shared";
 
 interface DashboardContentProps {
@@ -36,6 +41,16 @@ export function DashboardContent({
   const [transactionType, setTransactionType] = useState<TransactionType>("expense");
   const [refreshKey, setRefreshKey] = useState(0);
   const [, startTransition] = useTransition();
+  const [healthScore, setHealthScore] = useState<FinancialHealthScore | null>(null);
+  const [netWorth, setNetWorth] = useState<NetWorth | null>(null);
+
+  const loadWidgets = useCallback(async () => {
+    const [score, nw] = await Promise.all([getFinancialHealthScore(), getNetWorth()]);
+    if (score.success && score.data) setHealthScore(score.data);
+    if (nw.success && nw.data) setNetWorth(nw.data);
+  }, []);
+
+  useEffect(() => { loadWidgets(); }, [loadWidgets]);
 
   const handleAddExpense = () => {
     setTransactionType("expense");
@@ -92,6 +107,10 @@ export function DashboardContent({
 
       {/* Últimas transações */}
       <RecentTransactions initialData={initialTransactions} refreshKey={refreshKey} />
+
+      {/* Score de Saúde + Patrimônio */}
+      {healthScore && <HealthScoreWidget score={healthScore} />}
+      {netWorth && netWorth.assets > 0 && <NetWorthCard netWorth={netWorth} />}
 
       {/* Sheet para adicionar */}
       <QuickAddSheet

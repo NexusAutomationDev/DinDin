@@ -9,10 +9,14 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
+import Markdown from 'react-native-markdown-display';
+import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/hooks/useTheme';
-import { getAiMessages, sendAiMessage, markAllRead } from '../../lib/api/ai';
+import { getAiMessages, markAllRead, archiveAiMessages, type AiFile } from '../../lib/api/ai';
 import type { AiMessage } from '@dindin/shared';
 
 const QUICK_PROMPTS = [
@@ -37,9 +41,11 @@ function MessageBubble({ message }: { message: AiMessage }) {
       )}
       <View style={{ maxWidth: '80%', alignItems: isUser ? 'flex-end' : 'flex-start' }}>
         <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleAi]}>
-          <Text style={[styles.bubbleText, isUser ? styles.bubbleTextUser : styles.bubbleTextAi]}>
-            {message.content}
-          </Text>
+          {isUser ? (
+            <Text style={[styles.bubbleText, styles.bubbleTextUser]}>{message.content}</Text>
+          ) : (
+            <Markdown style={markdownStyles}>{message.content}</Markdown>
+          )}
         </View>
         <Text style={styles.time}>{time}</Text>
       </View>
@@ -53,57 +59,161 @@ export default function AiScreen() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSending, setIsSending] = useState(false);
+  const [isClearing, setIsClearing] = useState(false);
+  const [attachedFile, setAttachedFile] = useState<AiFile | null>(null);
   const flatListRef = useRef<FlatList>(null);
-  const mountedRef = useRef(true);
 
-  const load = useCallback(async (silent = false) => {
-    if (!silent) setIsLoading(true);
+  const load = useCallback(async () => {
+    setIsLoading(true);
     try {
       const data = await getAiMessages();
-      if (mountedRef.current) setMessages(data.data);
+      setMessages(data.data);
     } catch (error) {
       console.warn('Failed to load AI messages:', error);
     } finally {
-      if (!silent) setIsLoading(false);
+      setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    mountedRef.current = true;
     load();
     markAllRead().catch(() => {});
-
-    // Polling de 5s
-    const interval = setInterval(() => load(true), 5000);
-    return () => {
-      mountedRef.current = false;
-      clearInterval(interval);
-    };
   }, [load]);
+
+  async function handleClear() {
+    if (isClearing || isSending) return;
+    setIsClearing(true);
+    try { await archiveAiMessages(); } catch { /* ignore */ }
+    setMessages([]);
+    setIsClearing(false);
+  }
+
+
+  async function pickImage() {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') { Alert.alert('Permissão necessária', 'Permita o acesso à galeria nas configurações.'); return; }
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
+    if (!result.canceled && result.assets[0]) {
+      const asset = result.assets[0];
+      setAttachedFile({ uri: asset.uri, name: asset.fileName ?? 'imagem.jpg', mimeType: asset.mimeType ?? 'image/jpeg' });
+    }
+  }
+
+  async function pickDocument() {
+    const result = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'text/plain', 'text/csv'] });
+    if (!result.canceled && result.assets[0]) {
+      const asset = result.assets[0];
+      setAttachedFile({ uri: asset.uri, name: asset.name, mimeType: asset.mimeType ?? 'application/octet-stream' });
+    }
+  }
+
+  function showAttachOptions() {
+    Alert.alert('Anexar', 'Escolha o tipo de arquivo', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: '🖼️ Imagem da galeria', onPress: pickImage },
+      { text: '📄 Documento (PDF/TXT)', onPress: pickDocument },
+    ]);
+  }
 
   async function handleSend(text?: string) {
     const content = (text ?? input).trim();
-    if (!content || isSending) return;
+    if (!content && !attachedFile || isSending) return;
 
     setInput('');
+    const fileToSend = attachedFile;
+    setAttachedFile(null);
     setIsSending(true);
 
-    const tempMsg: AiMessage = {
-      id: `temp_${Date.now()}`,
-      role: 'user',
-      content,
-      isRead: true,
-      createdAt: new Date(),
-    };
-    setMessages((prev) => [...prev, tempMsg]);
+    const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3001';
+
+    // Get token from AsyncStorage
+    let token: string | null = null;
+    try {
+      const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+      token = await AsyncStorage.getItem('@dindin:access_token');
+    } catch { /* ignore */ }
+
+    const fd = new FormData();
+    if (content) fd.append('content', content);
+    if (fileToSend) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      fd.append('file', { uri: fileToSend.uri, name: fileToSend.name, type: fileToSend.mimeType } as any);
+    }
+
+    const tempAssistantId = `temp_ai_${Date.now()}`;
 
     try {
-      await sendAiMessage(content);
-      setTimeout(() => load(true), 1000);
+      const response = await fetch(`${API_URL}/api/ai/messages/stream`, {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: fd,
+      });
+
+      if (!response.ok || !response.body) throw new Error('Stream failed');
+
+      // Add assistant placeholder
+      setMessages((prev) => [
+        ...prev,
+        { id: tempAssistantId, role: 'assistant' as const, content: '...', isRead: true, createdAt: new Date() },
+      ]);
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let assistantContent = '';
+      let buffer = '';
+      let isToolPhase = false;
+      let isFirstChunk = true;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          try {
+            const event = JSON.parse(line.slice(6));
+            if (event.type === 'tool') {
+              isToolPhase = true;
+              isFirstChunk = true;
+              const labels: Record<string, string> = {
+                criar_transacao: '📝 Lançando...', criar_meta: '🎯 Criando meta...',
+                salvar_perfil: '💾 Salvando...', criar_divida: '💳 Registrando...',
+              };
+              assistantContent = labels[event.name] ?? '⚙️ Processando...';
+              setMessages((prev) => prev.map((m) => m.id === tempAssistantId ? { ...m, content: assistantContent } : m));
+            } else if (event.type === 'chunk') {
+              if (isToolPhase && isFirstChunk) {
+                assistantContent = event.content;
+                isToolPhase = false;
+              } else {
+                assistantContent += event.content;
+              }
+              isFirstChunk = false;
+              setMessages((prev) => prev.map((m) => m.id === tempAssistantId ? { ...m, content: assistantContent } : m));
+            } else if (event.type === 'done') {
+              setMessages((prev) => [
+                ...prev.filter((m) => m.id !== tempAssistantId),
+                event.userMessage,
+                event.assistantMessage,
+              ]);
+            } else if (event.type === 'error') {
+              setMessages((prev) => prev.filter((m) => m.id !== tempAssistantId));
+            }
+          } catch { /* ignore malformed SSE line */ }
+        }
+      }
     } catch {
-      // ignora erro silenciosamente
+      setMessages((prev) => [
+        ...prev.filter((m) => m.id !== tempAssistantId),
+        { id: `err_${Date.now()}`, role: 'assistant' as const, content: '❌ Erro de conexão. Tenta de novo!', isRead: true, createdAt: new Date() },
+      ]);
     } finally {
       setIsSending(false);
+      setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
     }
   }
 
@@ -116,7 +226,14 @@ export default function AiScreen() {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>DinDin AI 🤖</Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={styles.title}>DinDin AI 🤖</Text>
+            {messages.length > 0 && (
+              <TouchableOpacity onPress={handleClear} disabled={isClearing || isSending} style={styles.clearBtn}>
+                <Text style={styles.clearBtnText}>🗑️ Nova conversa</Text>
+              </TouchableOpacity>
+            )}
+          </View>
           <Text style={styles.subtitle}>Seu consultor financeiro</Text>
         </View>
 
@@ -170,21 +287,34 @@ export default function AiScreen() {
           ))}
         </View>
 
+        {/* Preview arquivo anexado */}
+        {attachedFile && (
+          <View style={styles.attachPreview}>
+            <Text style={styles.attachName} numberOfLines={1}>📎 {attachedFile.name}</Text>
+            <TouchableOpacity onPress={() => setAttachedFile(null)}>
+              <Text style={styles.attachRemove}>✕</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Input */}
         <View style={styles.inputRow}>
+          <TouchableOpacity style={styles.attachBtn} onPress={showAttachOptions} disabled={isSending}>
+            <Text style={styles.attachBtnText}>📎</Text>
+          </TouchableOpacity>
           <TextInput
             style={styles.input}
             value={input}
             onChangeText={setInput}
-            placeholder="Pergunte qualquer coisa..."
+            placeholder={attachedFile ? 'Mensagem (opcional)...' : 'Pergunte qualquer coisa...'}
             placeholderTextColor="#9CA3AF"
             multiline
             maxLength={4000}
           />
           <TouchableOpacity
-            style={[styles.sendBtn, (!input.trim() || isSending) && styles.sendBtnDisabled]}
+            style={[styles.sendBtn, (!input.trim() && !attachedFile || isSending) && styles.sendBtnDisabled]}
             onPress={() => handleSend()}
-            disabled={!input.trim() || isSending}
+            disabled={(!input.trim() && !attachedFile) || isSending}
           >
             <Text style={styles.sendBtnText}>→</Text>
           </TouchableOpacity>
@@ -193,6 +323,19 @@ export default function AiScreen() {
     </SafeAreaView>
   );
 }
+
+const markdownStyles = {
+  body: { color: '#111827', fontSize: 14, lineHeight: 20 },
+  paragraph: { marginBottom: 6, marginTop: 0 },
+  bullet_list: { marginBottom: 6 },
+  ordered_list: { marginBottom: 6 },
+  list_item: { marginBottom: 2 },
+  strong: { fontWeight: '700' as const },
+  table: { borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 6 },
+  th: { backgroundColor: '#F3F4F6', padding: 6, fontWeight: '700' as const, fontSize: 12 },
+  td: { padding: 6, fontSize: 12, borderTopWidth: 1, borderColor: '#E5E7EB' },
+  code_inline: { backgroundColor: '#F3F4F6', borderRadius: 3, paddingHorizontal: 4, fontSize: 12, fontFamily: 'monospace' },
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -217,11 +360,18 @@ const styles = StyleSheet.create({
   quickRow: { flexDirection: 'row', paddingHorizontal: 12, gap: 8, paddingVertical: 8, flexWrap: 'wrap' },
   quickBtn: { backgroundColor: '#F9FAFB', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
   quickText: { fontSize: 12, color: '#374151' },
+  attachPreview: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 12, marginBottom: 4, backgroundColor: '#F3F4F6', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  attachName: { flex: 1, fontSize: 12, color: '#6B7280' },
+  attachRemove: { fontSize: 14, color: '#9CA3AF', paddingLeft: 8 },
+  attachBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  attachBtnText: { fontSize: 18 },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingBottom: 12, paddingTop: 4, borderTopWidth: 1, borderTopColor: '#F3F4F6' },
   input: { flex: 1, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, color: '#111827', backgroundColor: '#F9FAFB', maxHeight: 100 },
   sendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#3B82F6', alignItems: 'center', justifyContent: 'center' },
   sendBtnDisabled: { backgroundColor: '#D1D5DB' },
   sendBtnText: { color: '#FFFFFF', fontSize: 20, fontWeight: 'bold' },
+  clearBtn: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: '#FEE2E2' },
+  clearBtnText: { fontSize: 12, color: '#DC2626' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   emptyEmoji: { fontSize: 48, marginBottom: 12 },
   emptyTitle: { fontSize: 16, fontWeight: '600', color: '#111827', marginBottom: 6 },
