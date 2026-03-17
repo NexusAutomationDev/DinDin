@@ -13,6 +13,38 @@ export interface ReleaseNote {
 
 export const releases: ReleaseNote[] = [
   {
+    version: "1.3.0",
+    date: "2026-03-17",
+    title: "IA, Orcamento e Investimentos",
+    features: [
+      {
+        emoji: "🤖",
+        title: "Chat com IA",
+        description: "Converse com a IA para tirar duvidas e receber dicas financeiras personalizadas",
+      },
+      {
+        emoji: "📋",
+        title: "Orcamento mensal",
+        description: "Defina limites de gastos por categoria e acompanhe em tempo real",
+      },
+      {
+        emoji: "💳",
+        title: "Controle de dividas",
+        description: "Gerencie suas dividas e acompanhe o progresso de pagamento",
+      },
+      {
+        emoji: "📈",
+        title: "Investimentos",
+        description: "Acompanhe seus investimentos e veja o rendimento",
+      },
+      {
+        emoji: "🏥",
+        title: "Saude financeira",
+        description: "Veja seu score de saude financeira e receba recomendacoes",
+      },
+    ],
+  },
+  {
     version: "1.2.0",
     date: "2026-01-25",
     title: "Transacoes Agendadas",
@@ -80,7 +112,7 @@ export const releases: ReleaseNote[] = [
   },
 ];
 
-export const CURRENT_VERSION = "1.2.0";
+export const CURRENT_VERSION = "1.3.0";
 
 export function getLatestRelease(): ReleaseNote {
   return releases[0];
