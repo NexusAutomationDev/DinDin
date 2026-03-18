@@ -94,24 +94,26 @@ function LoginForm() {
       toast.success("Login realizado com sucesso!");
       logger.info("Redirecionando para:", redirect);
       window.location.href = redirect;
-    } catch (error: any) {
+    } catch (error) {
       logger.error("Google login error:", {
         error,
-        message: error?.message,
-        code: error?.code,
-        status: error?.status,
+        message: error instanceof Error ? error.message : String(error),
+        code: (error as { code?: string })?.code,
+        status: error instanceof ApiError ? error.status : undefined,
       });
 
       // Tratamento de erros específicos
+      const errorMessage = error instanceof Error ? error.message : String(error);
+
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
-      } else if (error?.message?.includes("cancelado")) {
+      } else if (errorMessage.includes("cancelado")) {
         toast.error("Login cancelado");
-      } else if (error?.message?.includes("Popup bloqueado")) {
+      } else if (errorMessage.includes("Popup bloqueado")) {
         toast.error("Popup bloqueado. Permita popups neste site.");
-      } else if (error?.message?.includes("não autorizado")) {
+      } else if (errorMessage.includes("não autorizado")) {
         toast.error("Erro de configuração. Contate o suporte.");
-      } else if (error?.message) {
+      } else if (error instanceof Error) {
         // Mostra a mensagem de erro específica
         toast.error(error.message);
       } else {

@@ -65,8 +65,10 @@ export class FirebaseService implements OnModuleInit {
       const decodedToken = await this.app.auth().verifyIdToken(idToken);
       this.logger.log(`Token verificado com sucesso para usuário: ${decodedToken.email || decodedToken.uid}`);
       return decodedToken;
-    } catch (error: any) {
-      this.logger.error(`Erro ao verificar ID token: ${error.message}`, error.stack);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      const errorStack = error instanceof Error ? error.stack : undefined;
+      this.logger.error(`Erro ao verificar ID token: ${errorMessage}`, errorStack);
       throw error;
     }
   }

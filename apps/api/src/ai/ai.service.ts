@@ -598,7 +598,7 @@ export class AiService {
           content: [
             { type: 'text' as const, text: textContent || 'Analise este documento e extraia as informações financeiras relevantes.' },
             {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+               
               type: 'file' as any,
               file: { filename: file!.originalname, file_data: `data:${mime};base64,${base64}` },
             },
@@ -758,7 +758,7 @@ export class AiService {
 
     for (const toolCall of assistantMessage.tool_calls ?? []) {
       if (toolCall.type !== 'function') continue;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       const fn = (toolCall as any).function as { name: string; arguments: string };
       let result: string;
       try {
@@ -852,7 +852,7 @@ export class AiService {
             content: [
               { type: 'text' as const, text: textContent || 'Analise este documento e extraia as informações financeiras relevantes.' },
               {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                 
                 type: 'file' as any,
                 file: { filename: file!.originalname, file_data: `data:${mime};base64,${base64}` },
               },

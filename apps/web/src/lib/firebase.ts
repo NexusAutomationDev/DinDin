@@ -100,22 +100,23 @@ export async function signInWithGoogle() {
         photoURL: result.user.photoURL,
       },
     };
-  } catch (error: any) {
+  } catch (error) {
+    const firebaseError = error as { code?: string; message?: string; stack?: string };
     logger.error("Erro no signInWithGoogle:", {
-      code: error?.code,
-      message: error?.message,
-      stack: error?.stack,
+      code: firebaseError?.code,
+      message: firebaseError?.message,
+      stack: firebaseError?.stack,
       fullError: error,
     });
 
     // Traduz erros comuns do Firebase
-    if (error?.code === "auth/popup-closed-by-user") {
+    if (firebaseError?.code === "auth/popup-closed-by-user") {
       throw new Error("Login cancelado pelo usuário");
-    } else if (error?.code === "auth/popup-blocked") {
+    } else if (firebaseError?.code === "auth/popup-blocked") {
       throw new Error("Popup bloqueado. Permita popups neste site.");
-    } else if (error?.code === "auth/cancelled-popup-request") {
+    } else if (firebaseError?.code === "auth/cancelled-popup-request") {
       throw new Error("Solicitação de login cancelada");
-    } else if (error?.code === "auth/unauthorized-domain") {
+    } else if (firebaseError?.code === "auth/unauthorized-domain") {
       throw new Error("Domínio não autorizado no Firebase Console");
     }
 

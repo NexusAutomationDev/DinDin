@@ -100,31 +100,26 @@ export class AuthService {
     console.log("[AuthService] Iniciando firebaseLogin...");
 
     // Verifica token do Firebase
-    try {
-      console.log("[AuthService] Verificando token do Firebase...");
-      const decodedToken = await this.firebaseService.verifyIdToken(dto.idToken);
-      console.log("[AuthService] Token verificado com sucesso:", {
-        uid: decodedToken.uid,
-        email: decodedToken.email,
-        provider: decodedToken.firebase?.sign_in_provider,
-      });
+    console.log("[AuthService] Verificando token do Firebase...");
+    const decodedToken = await this.firebaseService.verifyIdToken(dto.idToken);
+    console.log("[AuthService] Token verificado com sucesso:", {
+      uid: decodedToken.uid,
+      email: decodedToken.email,
+      provider: decodedToken.firebase?.sign_in_provider,
+    });
 
-      const provider = decodedToken.firebase.sign_in_provider;
-      const providerAccountId = decodedToken.uid;
-      const email = decodedToken.email;
-      const name = decodedToken.name || email?.split("@")[0] || "Usuario";
-      const avatarUrl = decodedToken.picture;
+    const provider = decodedToken.firebase.sign_in_provider;
+    const providerAccountId = decodedToken.uid;
+    const email = decodedToken.email;
+    const name = decodedToken.name || email?.split("@")[0] || "Usuario";
+    const avatarUrl = decodedToken.picture;
 
-      if (!email) {
-        console.error("[AuthService] Email não encontrado no token");
-        throw new UnauthorizedException("Email nao encontrado no token");
-      }
-
-      console.log("[AuthService] Processando login para:", { email, provider });
-    } catch (error) {
-      console.error("[AuthService] Erro ao verificar token do Firebase:", error);
-      throw error;
+    if (!email) {
+      console.error("[AuthService] Email não encontrado no token");
+      throw new UnauthorizedException("Email nao encontrado no token");
     }
+
+    console.log("[AuthService] Processando login para:", { email, provider });
 
     const emailHash = this.cryptoService.hashEmail(email);
     const emailEncrypted = this.cryptoService.encrypt(email);
