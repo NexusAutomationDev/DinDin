@@ -96,12 +96,39 @@ jobs:
 
     steps:
       - name: Wait for Docker Hub to sync
-        run: sleep 5
+        run: sleep 10
 
-      - name: Trigger Portainer webhook for API
+      - name: Login to Portainer
+        id: portainer-login
         run: |
-          curl -X POST https://portainer.biellil.com.br/api/webhooks/9251c0a9-968f-4014-97a2-3e845d8ef0c8
+          TOKEN=$(curl -s -X POST "${{ secrets.PORTAINER_URL }}/api/auth" \
+            -H "Content-Type: application/json" \
+            -d '{"username":"${{ secrets.PORTAINER_USERNAME }}","password":"${{ secrets.PORTAINER_PASSWORD }}"}' \
+            | jq -r '.jwt')
+          echo "token=$TOKEN" >> $GITHUB_OUTPUT
 
-      - name: Trigger Portainer webhook for Web
+      - name: Get current stack
+        id: get-stack
         run: |
-          curl -X POST https://portainer.biellil.com.br/api/webhooks/1235af71-33a5-4bc2-808e-eca87758b1a9
+          STACK=$(curl -s -X GET "${{ secrets.PORTAINER_URL }}/api/stacks/31/file" \
+            -H "Authorization: Bearer ${{ steps.portainer-login.outputs.token }}" \
+            | jq -r '.StackFileContent')
+          echo "content<<EOF" >> $GITHUB_OUTPUT
+          echo "$STACK" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Update stack with new images
+        run: |
+          STACK_CONTENT='${{ steps.get-stack.outputs.content }}'
+          PAYLOAD=$(jq -n \
+            --arg stack "$STACK_CONTENT" \
+            '{
+              "stackFileContent": $stack,
+              "prune": false,
+              "pullImage": true
+            }')
+
+          curl -s -X PUT "${{ secrets.PORTAINER_URL }}/api/stacks/31?endpointId=1" \
+            -H "Authorization: Bearer ${{ steps.portainer-login.outputs.token }}" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD"
