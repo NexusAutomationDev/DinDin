@@ -7,6 +7,7 @@ import {
   signOut as firebaseSignOut,
   type Auth,
 } from "firebase/auth";
+import { logger } from "./logger";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -17,6 +18,26 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
+// Valida configuração do Firebase
+function validateFirebaseConfig() {
+  const requiredKeys = [
+    "apiKey",
+    "authDomain",
+    "projectId",
+    "storageBucket",
+    "messagingSenderId",
+    "appId",
+  ];
+
+  const missing = requiredKeys.filter((key) => !firebaseConfig[key as keyof typeof firebaseConfig]);
+
+  if (missing.length > 0) {
+    const error = `Firebase config incompleto. Faltam: ${missing.join(", ")}`;
+    logger.error(error);
+    throw new Error(error);
+  }
+}
+
 // Inicializa Firebase apenas no cliente
 let app: FirebaseApp | undefined;
 let auth: Auth | undefined;
@@ -26,15 +47,24 @@ function getFirebaseAuth(): Auth {
     throw new Error("Firebase auth can only be used on the client side");
   }
 
-  if (!app) {
-    app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-  }
+  try {
+    validateFirebaseConfig();
 
-  if (!auth) {
-    auth = getAuth(app);
-  }
+    if (!app) {
+      logger.info("Inicializando Firebase...");
+      app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+      logger.info("Firebase inicializado com sucesso");
+    }
 
-  return auth;
+    if (!auth) {
+      auth = getAuth(app);
+    }
+
+    return auth;
+  } catch (error) {
+    logger.error("Erro ao inicializar Firebase:", error);
+    throw error;
+  }
 }
 
 // Providers
@@ -45,23 +75,52 @@ appleProvider.addScope("email");
 appleProvider.addScope("name");
 
 export async function signInWithGoogle() {
-  const firebaseAuth = getFirebaseAuth();
+  try {
+    logger.info("Iniciando login com Google...");
+    const firebaseAuth = getFirebaseAuth();
 
-  // Faz logout antes para evitar conflitos com sessão existente
-  if (firebaseAuth.currentUser) {
-    await firebaseSignOut(firebaseAuth);
+    // Faz logout antes para evitar conflitos com sessão existente
+    if (firebaseAuth.currentUser) {
+      logger.info("Fazendo logout da sessão anterior...");
+      await firebaseSignOut(firebaseAuth);
+    }
+
+    logger.info("Abrindo popup de login do Google...");
+    const result = await signInWithPopup(firebaseAuth, googleProvider);
+
+    logger.info("Login bem-sucedido, obtendo ID token...");
+    const idToken = await result.user.getIdToken();
+
+    logger.info("ID token obtido com sucesso");
+    return {
+      idToken,
+      user: {
+        email: result.user.email,
+        name: result.user.displayName,
+        photoURL: result.user.photoURL,
+      },
+    };
+  } catch (error: any) {
+    logger.error("Erro no signInWithGoogle:", {
+      code: error?.code,
+      message: error?.message,
+      stack: error?.stack,
+      fullError: error,
+    });
+
+    // Traduz erros comuns do Firebase
+    if (error?.code === "auth/popup-closed-by-user") {
+      throw new Error("Login cancelado pelo usuário");
+    } else if (error?.code === "auth/popup-blocked") {
+      throw new Error("Popup bloqueado. Permita popups neste site.");
+    } else if (error?.code === "auth/cancelled-popup-request") {
+      throw new Error("Solicitação de login cancelada");
+    } else if (error?.code === "auth/unauthorized-domain") {
+      throw new Error("Domínio não autorizado no Firebase Console");
+    }
+
+    throw error;
   }
-
-  const result = await signInWithPopup(firebaseAuth, googleProvider);
-  const idToken = await result.user.getIdToken();
-  return {
-    idToken,
-    user: {
-      email: result.user.email,
-      name: result.user.displayName,
-      photoURL: result.user.photoURL,
-    },
-  };
 }
 
 export async function signInWithApple() {

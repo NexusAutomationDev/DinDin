@@ -60,10 +60,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const loginWithGoogle = useCallback(async () => {
-    const { idToken } = await signInWithGoogle();
-    const userData = await authService.firebaseLogin({ idToken });
-    setUser(userData);
-    // Redirect handled by the page
+    try {
+      console.log("[AuthProvider] Iniciando signInWithGoogle...");
+      const { idToken } = await signInWithGoogle();
+      console.log("[AuthProvider] ID Token obtido, enviando para backend...");
+      const userData = await authService.firebaseLogin({ idToken });
+      console.log("[AuthProvider] Login bem-sucedido, user:", userData);
+      setUser(userData);
+      // Redirect handled by the page
+    } catch (error) {
+      console.error("[AuthProvider] Erro no loginWithGoogle:", error);
+      throw error;
+    }
   }, []);
 
   const loginWithApple = useCallback(async () => {

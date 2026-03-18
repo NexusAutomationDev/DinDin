@@ -54,11 +54,21 @@ export class FirebaseService implements OnModuleInit {
 
   async verifyIdToken(idToken: string): Promise<admin.auth.DecodedIdToken> {
     if (!this.app) {
+      this.logger.error("Firebase app not initialized");
       throw new ServiceUnavailableException(
         "Firebase authentication is not configured"
       );
     }
-    return this.app.auth().verifyIdToken(idToken);
+
+    try {
+      this.logger.log("Verificando ID token do Firebase...");
+      const decodedToken = await this.app.auth().verifyIdToken(idToken);
+      this.logger.log(`Token verificado com sucesso para usuário: ${decodedToken.email || decodedToken.uid}`);
+      return decodedToken;
+    } catch (error: any) {
+      this.logger.error(`Erro ao verificar ID token: ${error.message}`, error.stack);
+      throw error;
+    }
   }
 
   async getUser(uid: string): Promise<admin.auth.UserRecord> {
