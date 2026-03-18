@@ -47,9 +47,12 @@ COPY --from=builder /app/apps/api/src/ai/prompt.xml ./apps/api/src/ai/prompt.xml
 COPY --from=builder /app/apps/api/node_modules ./apps/api/node_modules
 COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
 
+# Copy entrypoint script
+COPY apps/api/docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 WORKDIR /app/apps/api
 
 EXPOSE 3001
 
-# Run migrations and start app
-CMD sh -c "pnpm db:push && node dist/apps/api/src/main.js"
+ENTRYPOINT ["docker-entrypoint.sh"]
