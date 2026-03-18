@@ -108,27 +108,24 @@ jobs:
           echo "token=$TOKEN" >> $GITHUB_OUTPUT
 
       - name: Get current stack
-        id: get-stack
         run: |
-          STACK=$(curl -s -X GET "${{ secrets.PORTAINER_URL }}/api/stacks/31/file" \
+          curl -s -X GET "${{ secrets.PORTAINER_URL }}/api/stacks/31/file" \
             -H "Authorization: Bearer ${{ steps.portainer-login.outputs.token }}" \
-            | jq -r '.StackFileContent')
-          echo "content<<EOF" >> $GITHUB_OUTPUT
-          echo "$STACK" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+            | jq -r '.StackFileContent' > /tmp/stack.yml
 
       - name: Update stack with new images
         run: |
-          STACK_CONTENT='${{ steps.get-stack.outputs.content }}'
-          PAYLOAD=$(jq -n \
-            --arg stack "$STACK_CONTENT" \
+          jq -n \
+            --rawfile stack /tmp/stack.yml \
             '{
               "stackFileContent": $stack,
               "prune": false,
               "pullImage": true
-            }')
+            }' > /tmp/payload.json
 
           curl -s -X PUT "${{ secrets.PORTAINER_URL }}/api/stacks/31?endpointId=1" \
             -H "Authorization: Bearer ${{ steps.portainer-login.outputs.token }}" \
             -H "Content-Type: application/json" \
-            -d "$PAYLOAD"
+            -d @/tmp/payload.json
+
+          echo "✅ Stack updated successfully"
