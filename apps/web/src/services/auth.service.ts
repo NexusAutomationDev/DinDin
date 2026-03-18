@@ -37,9 +37,20 @@ export const authService = {
   },
 
   async firebaseLogin(input: FirebaseLoginInput): Promise<User> {
-    const response = await api.post<AuthResponse>("/auth/firebase", input);
-    auth.setTokens(response.accessToken, response.refreshToken);
-    return response.user;
+    console.log("[authService] Enviando ID token para backend...");
+    try {
+      const response = await api.post<AuthResponse>("/auth/firebase", input);
+      console.log("[authService] Resposta recebida do backend:", {
+        user: response.user,
+        hasAccessToken: !!response.accessToken,
+        hasRefreshToken: !!response.refreshToken,
+      });
+      auth.setTokens(response.accessToken, response.refreshToken);
+      return response.user;
+    } catch (error) {
+      console.error("[authService] Erro ao fazer login com Firebase:", error);
+      throw error;
+    }
   },
 
   async logout(): Promise<void> {

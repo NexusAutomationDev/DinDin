@@ -89,16 +89,37 @@ function LoginForm() {
   const handleGoogleLogin = async () => {
     setIsGoogleLoading(true);
     try {
+      logger.info("Iniciando processo de login com Google...");
       await loginWithGoogle();
       toast.success("Login realizado com sucesso!");
+      logger.info("Redirecionando para:", redirect);
       window.location.href = redirect;
-    } catch (error) {
-      logger.error("Google login error:", error);
+    } catch (error: any) {
+      logger.error("Google login error:", {
+        error,
+        message: error?.message,
+        code: error?.code,
+        status: error?.status,
+      });
+
+      // Tratamento de erros específicos
       if (error instanceof ApiError && error.status === 429) {
         toast.error("Muitas tentativas. Aguarde 1 minuto.");
+      } else if (error?.message?.includes("cancelado")) {
+        toast.error("Login cancelado");
+      } else if (error?.message?.includes("Popup bloqueado")) {
+        toast.error("Popup bloqueado. Permita popups neste site.");
+      } else if (error?.message?.includes("não autorizado")) {
+        toast.error("Erro de configuração. Contate o suporte.");
+      } else if (error?.message) {
+        // Mostra a mensagem de erro específica
+        toast.error(error.message);
       } else {
-        toast.error("Erro ao fazer login com Google");
+        toast.error("Erro ao fazer login com Google. Verifique o console.");
       }
+
+      // Exibe erro detalhado no console
+      console.error("Detalhes do erro de login:", error);
     } finally {
       setIsGoogleLoading(false);
     }
