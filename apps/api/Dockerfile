@@ -45,9 +45,11 @@ COPY --from=builder /app/apps/api/package.json ./apps/api/
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
 COPY --from=builder /app/apps/api/src/ai/prompt.xml ./apps/api/src/ai/prompt.xml
 COPY --from=builder /app/apps/api/node_modules ./apps/api/node_modules
+COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
 
 WORKDIR /app/apps/api
 
 EXPOSE 3001
 
-CMD ["node", "dist/apps/api/src/main.js"]
+# Run migrations and start app
+CMD sh -c "pnpm db:push && node dist/apps/api/src/main.js"
