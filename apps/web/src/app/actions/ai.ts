@@ -38,26 +38,6 @@ export async function sendAiMessage(content: string, file?: File): Promise<Actio
   }
 }
 
-export async function getUnreadCount(): Promise<ActionResult<{ count: number }>> {
-  try {
-    const result = await serverApi.get<{ count: number }>("/ai/messages/unread");
-    return { success: true, data: result };
-  } catch (error) {
-    if (error instanceof ServerApiError) return { success: false, error: error.message };
-    return { success: false, error: "Erro ao buscar contagem" };
-  }
-}
-
-export async function markAllRead(): Promise<ActionResult> {
-  try {
-    await serverApi.patch("/ai/messages/read", {});
-    return { success: true };
-  } catch (error) {
-    if (error instanceof ServerApiError) return { success: false, error: error.message };
-    return { success: false, error: "Erro ao marcar como lido" };
-  }
-}
-
 export async function archiveAiMessages(): Promise<ActionResult> {
   try {
     await serverApi.patch("/ai/messages/archive", {});

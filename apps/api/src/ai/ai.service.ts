@@ -662,21 +662,6 @@ export class AiService {
     };
   }
 
-  async getUnreadCount(userId: string): Promise<{ count: number }> {
-    const count = await this.prisma.aiMessage.count({
-      where: { userId, role: 'assistant', isRead: false },
-    });
-    return { count };
-  }
-
-  async markAllRead(userId: string): Promise<{ success: boolean }> {
-    await this.prisma.aiMessage.updateMany({
-      where: { userId, isRead: false },
-      data: { isRead: true },
-    });
-    return { success: true };
-  }
-
   async archiveMessages(userId: string): Promise<{ success: boolean }> {
     await this.prisma.aiMessage.updateMany({
       where: { userId, isArchived: false },
