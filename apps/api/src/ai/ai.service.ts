@@ -620,6 +620,9 @@ export class AiService {
     let aiContent = 'Poxa, tive um problema aqui. Tenta de novo em um instante! 😅';
 
     try {
+      this.logger.log(
+        `[OpenAI] sendMessage userId=${userId} model=${this.model} historyLen=${chatHistory.length} hasFile=${hasFile}`,
+      );
       const completion = await this.openai.chat.completions.create({
         model: this.model,
         messages: [
@@ -632,6 +635,12 @@ export class AiService {
         max_tokens: 1024,
         temperature: 0.7,
       });
+
+      if (completion.usage) {
+        this.logger.log(
+          `[OpenAI] sendMessage:done userId=${userId} promptTokens=${completion.usage.prompt_tokens} completionTokens=${completion.usage.completion_tokens} totalTokens=${completion.usage.total_tokens}`,
+        );
+      }
 
       const choice = completion.choices[0];
 
@@ -761,6 +770,9 @@ export class AiService {
       });
     }
 
+    this.logger.log(
+      `[OpenAI] handleToolCalls:followup userId=${userId} historyLen=${chatHistory.length} toolResults=${toolResults.length}`,
+    );
     // Re-chama a OpenAI com o resultado da ação para gerar a resposta final ao usuário
     const followUp = await this.openai.chat.completions.create({
       model: this.model,
@@ -774,6 +786,12 @@ export class AiService {
       max_tokens: 1024,
       temperature: 0.7,
     });
+
+    if (followUp.usage) {
+      this.logger.log(
+        `[OpenAI] handleToolCalls:followup:done userId=${userId} promptTokens=${followUp.usage.prompt_tokens} completionTokens=${followUp.usage.completion_tokens} totalTokens=${followUp.usage.total_tokens}`,
+      );
+    }
 
     return followUp.choices[0]?.message?.content ?? 'Pronto! Ação realizada com sucesso. 🎉';
   }
@@ -856,6 +874,9 @@ export class AiService {
 
       send({ type: 'thinking' });
 
+      this.logger.log(
+        `[OpenAI] sendMessageStream:initial userId=${userId} model=${this.model} historyLen=${chatHistory.length} hasFile=${hasFile}`,
+      );
       // Primeira chamada: streaming, com tools
       const stream1 = await this.openai.chat.completions.create({
         model: this.model,
@@ -926,6 +947,9 @@ export class AiService {
         };
 
         finalContent = '';
+        this.logger.log(
+          `[OpenAI] sendMessageStream:followup userId=${userId} historyLen=${chatHistory.length} toolResults=${toolResults.length}`,
+        );
         const stream2 = await this.openai.chat.completions.create({
           model: this.model,
           messages: [
