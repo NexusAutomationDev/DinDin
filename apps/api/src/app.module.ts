@@ -25,6 +25,7 @@ import { InvestmentsModule } from "./investments/investments.module";
 import { FinancialHealthModule } from "./financial-health/financial-health.module";
 import { LongTermModule } from "./long-term/long-term.module";
 import { IncomeSourcesModule } from "./income-sources/income-sources.module";
+import { PaymentsModule } from "./payments/payments.module";
 
 @Module({
   imports: [
@@ -75,6 +76,7 @@ import { IncomeSourcesModule } from "./income-sources/income-sources.module";
     FinancialHealthModule,
     LongTermModule,
     IncomeSourcesModule,
+    PaymentsModule,
   ],
   providers: [
     {

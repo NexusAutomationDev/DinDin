@@ -25,6 +25,23 @@ const QUICK_PROMPTS = [
   'Onde investir R$500?',
 ];
 
+const AI_ENABLED = process.env.EXPO_PUBLIC_AI_ENABLED !== 'false';
+
+function AiComingSoon() {
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: '#FFFFFF' }]} edges={['top']}>
+      <View style={styles.center}>
+        <Text style={styles.emptyEmoji}>🤖</Text>
+        <Text style={[styles.emptyTitle, { fontSize: 22, marginBottom: 8 }]}>DinDin AI</Text>
+        <Text style={[styles.emptyTitle, { color: '#6B7280', marginBottom: 8 }]}>Em breve</Text>
+        <Text style={styles.emptySubtitle}>
+          Estamos preparando seu consultor financeiro pessoal. Aguarde novidades!
+        </Text>
+      </View>
+    </SafeAreaView>
+  );
+}
+
 function MessageBubble({ message }: { message: AiMessage }) {
   const isUser = message.role === 'user';
   const time = new Date(message.createdAt).toLocaleTimeString('pt-BR', {
@@ -54,6 +71,11 @@ function MessageBubble({ message }: { message: AiMessage }) {
 }
 
 export default function AiScreen() {
+  if (!AI_ENABLED) return <AiComingSoon />;
+  return <AiChat />;
+}
+
+function AiChat() {
   const { colors } = useTheme();
   const [messages, setMessages] = useState<AiMessage[]>([]);
   const [input, setInput] = useState('');

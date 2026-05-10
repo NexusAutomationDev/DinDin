@@ -45,6 +45,7 @@ model User {
   longTermPlan             LongTermPlan?
   incomeSources            IncomeSource[]
   userProfile              UserProfile?
+  subscription             Subscription?
 
   @@map("users")
 }
@@ -505,6 +506,77 @@ enum IncomeFrequency {
   monthly
   yearly
   variable
+}
+
+// === PAYMENTS ===
+
+model Plan {
+  id            String        @id @default(uuid())
+  name          String        // "Premium Mensal", "Premium Anual"
+  mpPlanId      String        @unique // ID do plano no Mercado Pago (preapproval_plan)
+  price         Int           // centavos
+  currency      String        @default("BRL")
+  interval      PlanInterval
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+enum PlanInterval {
+  monthly
+  yearly
+}
+
+model Subscription {
+  id               String             @id @default(uuid())
+  userId           String             @unique
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId           String
+  plan             Plan               @relation(fields: [planId], references: [id])
+  mpSubscriptionId String?            @unique // ID da assinatura no MP (preapproval)
+  status           SubscriptionStatus @default(pending)
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  payments         Payment[]
+
+  @@index([userId])
+  @@map("subscriptions")
+}
+
+enum SubscriptionStatus {
+  pending    // aguardando pagamento
+  authorized // ativa
+  paused     // pausada
+  cancelled  // cancelada
+}
+
+model Payment {
+  id             String        @id @default(uuid())
+  subscriptionId String?
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
+  userId         String
+  mpPaymentId    String        @unique // ID do pagamento no MP
+  amount         Int           // centavos
+  status         PaymentStatus
+  statusDetail   String?
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+
+  @@index([userId])
+  @@index([mpPaymentId])
+  @@map("payments")
+}
+
+enum PaymentStatus {
+  pending
+  approved
+  rejected
+  cancelled
+  refunded
 }
 
 // === USER PROFILE (informações pessoais para a IA) ===

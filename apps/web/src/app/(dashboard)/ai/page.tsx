@@ -9,7 +9,27 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/services/api";
 
+const AI_ENABLED = process.env.NEXT_PUBLIC_AI_ENABLED !== "false";
+
+function AiComingSoon() {
+  return (
+    <div className="flex flex-col items-center justify-center h-[calc(100vh-140px)] text-center gap-4 px-6">
+      <span className="text-6xl">🤖</span>
+      <h1 className="text-2xl font-bold">DinDin AI</h1>
+      <p className="text-lg font-medium text-muted-foreground">Em breve</p>
+      <p className="text-sm text-muted-foreground max-w-sm">
+        Estamos preparando seu consultor financeiro pessoal. Aguarde novidades!
+      </p>
+    </div>
+  );
+}
+
 export default function AiPage() {
+  if (!AI_ENABLED) return <AiComingSoon />;
+  return <AiChat />;
+}
+
+function AiChat() {
   const [messages, setMessages] = useState<AiMessage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSending, setIsSending] = useState(false);
