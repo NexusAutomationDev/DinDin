@@ -54,16 +54,6 @@ export class AiController {
     await this.aiService.sendMessageStream(user.id, dto, file, res);
   }
 
-  @Get('messages/unread')
-  getUnreadCount(@CurrentUser() user: User) {
-    return this.aiService.getUnreadCount(user.id);
-  }
-
-  @Patch('messages/read')
-  markAllRead(@CurrentUser() user: User) {
-    return this.aiService.markAllRead(user.id);
-  }
-
   @Patch('messages/archive')
   archiveMessages(@CurrentUser() user: User) {
     return this.aiService.archiveMessages(user.id);

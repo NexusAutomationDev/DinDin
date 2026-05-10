@@ -28,15 +28,6 @@ export async function sendAiMessage(content: string, file?: AiFile): Promise<Sen
   return response.data;
 }
 
-export async function getUnreadCount(): Promise<{ count: number }> {
-  const response = await apiClient.get<{ count: number }>('/ai/messages/unread');
-  return response.data;
-}
-
-export async function markAllRead(): Promise<void> {
-  await apiClient.patch('/ai/messages/read', {});
-}
-
 export async function archiveAiMessages(): Promise<void> {
   await apiClient.patch('/ai/messages/archive', {});
 }

@@ -1,8 +1,7 @@
-import { Injectable, Logger, NotFoundException, BadRequestException } from "@nestjs/common";
+import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
 import { PrismaService, TransactionType as PrismaTransactionType, Prisma } from "../prisma";
 import { UsersService } from "../users";
 import { BadgesService } from "../badges";
-import { BudgetsService } from "../budgets";
 import {
   CreateTransactionDto,
   UpdateTransactionDto,
@@ -12,13 +11,10 @@ import { Transaction, TransactionType } from "@dindin/shared";
 
 @Injectable()
 export class TransactionsService {
-  private readonly logger = new Logger(TransactionsService.name);
-
   constructor(
     private prisma: PrismaService,
     private usersService: UsersService,
     private badgesService: BadgesService,
-    private budgetsService: BudgetsService,
   ) {}
 
   async findAll(userId: string, query: QueryTransactionsDto) {
@@ -102,16 +98,6 @@ export class TransactionsService {
 
     // Check for new badges
     await this.badgesService.checkAndUnlockBadges(userId);
-
-    // Fire-and-forget: verifica se ultrapassou o orçamento da categoria
-    if (dto.type === 'expense') {
-      const month = (dto.date ? new Date(dto.date) : new Date())
-        .toISOString()
-        .slice(0, 7); // YYYY-MM
-      this.budgetsService
-        .checkAndAlert(userId, dto.categoryId, month)
-        .catch((err) => this.logger.warn('Budget alert falhou', err));
-    }
 
     return this.buildTransactionResponse(transaction);
   }

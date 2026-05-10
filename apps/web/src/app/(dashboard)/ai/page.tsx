@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ChatMessage, ChatInput } from "@/components/features/ai";
 import { PageHelp } from "@/components/shared/PageHelp";
-import { getAiMessages, markAllRead, archiveAiMessages } from "@/app/actions/ai";
+import { getAiMessages, archiveAiMessages } from "@/app/actions/ai";
 import { AiMessage } from "@dindin/shared";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,6 @@ function AiChat() {
 
   useEffect(() => {
     load();
-    markAllRead();
   }, [load]);
 
   // Scroll para o final quando chegam novas mensagens

@@ -16,7 +16,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/hooks/useTheme';
-import { getAiMessages, markAllRead, archiveAiMessages, type AiFile } from '../../lib/api/ai';
+import { getAiMessages, archiveAiMessages, type AiFile } from '../../lib/api/ai';
 import type { AiMessage } from '@dindin/shared';
 
 const QUICK_PROMPTS = [
@@ -99,7 +99,6 @@ function AiChat() {
 
   useEffect(() => {
     load();
-    markAllRead().catch(() => {});
   }, [load]);
 
   async function handleClear() {

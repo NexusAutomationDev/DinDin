@@ -1,19 +1,11 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { HttpService } from '@nestjs/axios';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpsertBudgetDto } from './dto/upsert-budget.dto';
 import { Budget, BudgetSummaryItem } from '@dindin/shared';
 
 @Injectable()
 export class BudgetsService {
-  private readonly logger = new Logger(BudgetsService.name);
-
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly configService: ConfigService,
-    private readonly httpService: HttpService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async findAll(userId: string): Promise<Budget[]> {
     const budgets = await this.prisma.budget.findMany({
@@ -139,62 +131,4 @@ export class BudgetsService {
     });
   }
 
-  async checkAndAlert(
-    userId: string,
-    categoryId: string,
-    month: string,
-  ): Promise<void> {
-    const budget = await this.prisma.budget.findUnique({
-      where: { userId_categoryId_month: { userId, categoryId, month } },
-      include: { category: true },
-    });
-
-    if (!budget) return;
-
-    const [year, m] = month.split('-').map(Number);
-    const startOfMonth = new Date(Date.UTC(year, m - 1, 1));
-    const endOfMonth = new Date(Date.UTC(year, m, 1));
-
-    const agg = await this.prisma.transaction.aggregate({
-      where: {
-        userId,
-        categoryId,
-        type: 'expense',
-        date: { gte: startOfMonth, lt: endOfMonth },
-      },
-      _sum: { amount: true },
-    });
-
-    const spent = agg._sum.amount ?? 0;
-    if (spent < budget.limitAmount) return;
-
-    const webhookUrl = this.configService.get<string>('N8N_WEBHOOK_URL');
-    const secret = this.configService.get<string>('N8N_WEBHOOK_SECRET');
-
-    if (!webhookUrl) {
-      this.logger.warn('N8N_WEBHOOK_URL não configurado — alerta de budget ignorado');
-      return;
-    }
-
-    await this.httpService.axiosRef.post(
-      webhookUrl,
-      {
-        event: 'budget_exceeded',
-        userId,
-        categoryId,
-        categoryName: budget.category.name,
-        categoryEmoji: budget.category.emoji,
-        limitAmount: budget.limitAmount,
-        spentAmount: spent,
-        overage: spent - budget.limitAmount,
-        month,
-      },
-      {
-        headers: { 'x-webhook-secret': secret ?? '' },
-        timeout: 5000,
-      },
-    );
-
-    this.logger.log(`Budget alert enviado para userId=${userId} categoria=${budget.category.name}`);
-  }
 }

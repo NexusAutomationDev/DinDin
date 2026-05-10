@@ -3,10 +3,9 @@ import { TransactionsController } from "./transactions.controller";
 import { TransactionsService } from "./transactions.service";
 import { UsersModule } from "../users";
 import { BadgesModule } from "../badges";
-import { BudgetsModule } from "../budgets";
 
 @Module({
-  imports: [UsersModule, BadgesModule, BudgetsModule],
+  imports: [UsersModule, BadgesModule],
   controllers: [TransactionsController],
   providers: [TransactionsService],
   exports: [TransactionsService],
