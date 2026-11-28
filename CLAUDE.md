@@ -8,7 +8,7 @@ App de controle de gastos para jovens. Simples, visual, com emojis.
 - **Frontend Mobile**: React Native + Expo
 - **Backend**: NestJS 11 + TypeScript
 - **Monorepo**: pnpm workspaces + Turborepo
-- **Database**: PostgreSQL + Prisma
+- **Database**: PostgreSQL + Prisma 
 
 ## Regras de Desenvolvimento
 
